@@ -1,0 +1,29 @@
+# 데이터 (원본 · 가공 모두 커밋 금지)
+data/
+*.csv
+*.xlsx
+*.xls
+*.parquet
+*.feather
+*.pkl
+*.zip
+
+# 비밀
+.env
+.env.*
+!.env.example
+
+# OS · 에디터
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Node
+node_modules/
+dist/
+build/
+.next/
+coverage/
+npm-debug.log*
