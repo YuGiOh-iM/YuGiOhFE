@@ -7,6 +7,7 @@
   --ink: #2a1013;
   --muted: #6d4a4c;
   --line: #e6d8c8;
+  --grey: #8a8480; /* 비교용 예측선. 색각이 달라도 --red와 구분된다 */
   color: var(--ink);
   font-family: 'IBM Plex Sans KR', sans-serif;
   line-height: 1.6;
@@ -120,4 +121,86 @@ thead th { color: var(--muted); font-weight: 500; border-bottom: 2px solid var(-
   .map-labels small { display: none; }
   .map-failed { left: 20px; right: 20px; width: auto; }
   .picker ul { height: auto; }
+}
+
+/* ---- 예산 검토서 ---- */
+.sheet-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 0 0 20px; }
+.sheet-top button { min-height: 44px; border-color: var(--green); color: var(--green); font-weight: 600; cursor: pointer; }
+.sheet-name { margin: 0; color: var(--muted); }
+.sheet-name b { color: var(--ink); }
+.sheet h1 { max-width: 20em; margin: 10px 0 12px; font: 400 clamp(30px, 4.4vw, 46px) / 1.2 'Do Hyeon', sans-serif; color: var(--red); }
+.sheet h2 { font-size: 22px; }
+.answer { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px 48px; margin-top: 24px; padding: 24px 28px; background: var(--cream); border-radius: 6px; }
+.answer .split { margin: 0; }
+.answer .split-bar { height: 52px; margin-bottom: 14px; }
+.answer .split dl, .amounts { font-size: 15px; }
+.answer .split dd:not(.range) { font-size: 30px; }
+.answer .split .range { font-size: 14px; }
+.amounts { display: grid; align-content: space-between; gap: 12px; margin: 0; padding-left: 28px; border-left: 1px solid var(--line); }
+.amounts dd { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3; }
+
+.daily { margin: 0; }
+.daily-plot { height: 300px; }
+.chart-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 14px; }
+.chart-key li::before { content: ''; display: inline-block; width: 22px; margin-right: 7px; vertical-align: middle; border-top: 3px solid var(--red); }
+.chart-key [data-key='predicted']::before { border-top: 2px dashed var(--grey); }
+.chart-key [data-key='range']::before { height: 12px; border: 0; background: rgb(138 132 128 / 0.3); }
+.chart-key [data-key='during']::before { height: 12px; border: 0; background: rgb(255 210 122 / 0.5); }
+.day-tip { display: grid; padding: 8px 12px; border-radius: 4px; background: var(--ink); color: #fff; font-size: 14px; }
+.daily-table { margin-top: 8px; font-size: 15px; }
+.daily-table summary { min-height: 32px; cursor: pointer; }
+
+.history { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
+.history li { flex: 1 0 74px; max-width: 220px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.history-budget { align-self: stretch; height: 156px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; border-bottom: 2px solid var(--ink); font-size: 15px; }
+.history-budget i { width: 56px; border-radius: 4px 4px 0 0; background: #cdbfae; }
+.history [aria-current] .history-budget i { background: var(--red); }
+.history-lift strong { display: block; font-size: 20px; line-height: 1.3; }
+.history-lift small { font-size: 13px; color: var(--muted); }
+
+.checks { margin: 0; padding: 0; list-style: none; }
+.checks li { display: flex; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--line); }
+.checks label { flex: 1; display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; cursor: pointer; }
+.checks input { flex: none; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--green); }
+
+@media (max-width: 820px) {
+  .answer { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .answer .split dd:not(.range) { font-size: 24px; }
+  .amounts { padding: 16px 0 0; border: 0; border-top: 1px solid var(--line); }
+  .daily-plot { height: 240px; }
+  .history { gap: 6px; }
+  .history-budget { font-size: 13px; }
+  .history-budget i { width: 44px; }
+  .history-lift strong { font-size: 17px; }
+}
+
+@media print {
+  @page { size: A4; margin: 10mm; }
+  * { print-color-adjust: exact; }
+  :root { font-size: 12px; line-height: 1.4; }
+  header, .sheet-top, .sheet-next, .daily-table { display: none; }
+  .page, footer { max-width: none; padding: 0; }
+  .sample-notice { padding: 4px; }
+  footer, .note, th, td, .chart-key, .answer .split dl, .amounts, .checks { font-size: 12px; }
+  section { margin: 12px 0; break-inside: avoid; }
+  .sheet { zoom: 0.88; }
+  .sheet p { margin: 4px 0; }
+  .history li { gap: 2px; padding-bottom: 4px; }
+  .history-lift strong { font-size: 15px; }
+  .sheet h1 { margin: 4px 0; font-size: 26px; }
+  .sheet h2 { margin-bottom: 6px; font-size: 14px; }
+  .answer { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); padding: 12px 16px; }
+  .answer .split-bar { height: 28px; margin-bottom: 8px; }
+  .answer .split dd:not(.range) { font-size: 20px; }
+  .answer .split .range, .history-lift small { font-size: 12px; }
+  .amounts { padding: 0 0 0 16px; border: 0; border-left: 1px solid var(--line); }
+  .amounts dd { font-size: 15px; }
+  /* 그래프는 화면 크기로 그려져 있어서 종이 폭에 맞게 그림째 줄인다. */
+  .daily-plot { height: 170px; }
+  .daily-plot .recharts-responsive-container > div, .daily-plot .recharts-wrapper, .daily-plot .recharts-surface { width: 100% !important; height: 100% !important; }
+  th, td { padding: 3px 8px; }
+  .badge { font-size: 11px; }
+  .history-budget { height: 84px; font-size: 11px; }
+  .checks label { padding: 4px 0; }
+  .checks input { width: 14px; height: 14px; margin-top: 1px; }
 }
