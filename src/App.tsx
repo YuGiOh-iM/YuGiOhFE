@@ -1,4 +1,4 @@
-import { Link, NavLink, Route, Routes } from 'react-router'
+import { Link, NavLink, Outlet, Route, Routes } from 'react-router'
 import { useSummary } from './api/queries'
 import { BudgetSheet } from './pages/BudgetSheet'
 import { FestivalList } from './pages/FestivalList'
@@ -18,18 +18,20 @@ export function App() {
           축제가 없었다면?
         </Link>
         <nav>
-          <NavLink to="/festivals">축제 고르기</NavLink>
+          <NavLink to="/festivals">축제 표로 보기</NavLink>
           <NavLink to="/plan">새 축제 계획</NavLink>
         </nav>
       </header>
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/festivals" element={<FestivalList />} />
-          <Route path="/festivals/:eventId" element={<BudgetSheet />} />
-          <Route path="/festivals/:eventId/review" element={<Review />} />
-          <Route path="/plan" element={<Plan />} />
-          <Route path="*" element={<p>없는 화면입니다. 위 메뉴에서 다시 골라 주세요.</p>} />
+          <Route element={<Page />}>
+            <Route path="/festivals" element={<FestivalList />} />
+            <Route path="/festivals/:eventId" element={<BudgetSheet />} />
+            <Route path="/festivals/:eventId/review" element={<Review />} />
+            <Route path="/plan" element={<Plan />} />
+            <Route path="*" element={<p>없는 화면입니다. 위 메뉴에서 다시 골라 주세요.</p>} />
+          </Route>
         </Routes>
       </main>
       <footer>
@@ -39,3 +41,10 @@ export function App() {
     </>
   )
 }
+
+/** 첫 화면의 지도는 화면을 가득 채우고, 나머지 화면은 읽기 좋은 폭으로 모은다. */
+const Page = () => (
+  <div className="page">
+    <Outlet />
+  </div>
+)
