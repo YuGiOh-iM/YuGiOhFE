@@ -1,87 +1,142 @@
-import { Link } from 'react-router'
-import { useFestival, useSummary } from '../api/queries'
+import { useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import type { FestivalItem } from '../api/client'
+import { useFestivals, useSummary } from '../api/queries'
 import { Loaded } from '../components'
 import { interval, pct, pctPoint } from '../format'
+import { FestivalCard } from '../map/FestivalCard'
+import { FestivalMap } from '../map/FestivalMap'
+import { FestivalPicker } from '../map/FestivalPicker'
+import { matches, sameFestival } from '../map/search'
+
+const ALL = {}
 
 export function Home() {
-  const summary = useSummary()
+  const festivals = useFestivals(ALL)
   return (
     <>
-      <h1>축제 때 늘어난 매출, 정말 축제 때문일까요?</h1>
-      <p className="lead">축제 기간의 실제 카드 매출을 축제가 없었다면 나왔을 매출과 비교합니다.</p>
-      <Loaded query={summary}>
-        {(data) => (
-          <>
-            {data.featured_event_id && <Featured eventId={data.featured_event_id} />}
-            {data.inflation_median !== null && data.inflation_min !== null && data.inflation_max !== null && (
-              <section>
-                <h2>전후 비교는 효과를 얼마나 부풀릴까요?</h2>
-                <p>
-                  <strong className="number">{pctPoint(data.inflation_median)}</strong> 중앙값, 축제마다{' '}
-                  {pctPoint(data.inflation_min)} ~ {pctPoint(data.inflation_max)}
-                </p>
-                <p className="note">
-                  효과가 없어도 우연히 '공개'로 나올 수 있는 축제는 약 {data.expected_false_positive.toFixed(1)}건입니다.
-                </p>
-              </section>
-            )}
-            {data.types.length > 0 && (
-              <section>
-                <h2>유형별 평균 순증률</h2>
-                <ul>
-                  {data.types.map((type) => (
-                    <li key={type.type}>
-                      {type.type} {type.count}건: {pct(type.lift_pct)} (90% 구간 {interval(type.lift_low, type.lift_high)})
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </>
-        )}
-      </Loaded>
-      <section className="cards">
-        <Link className="card" to="/festivals">
-          <strong>내년 예산을 검토해요</strong>
-          축제를 골라 순증액과 판정을 확인합니다.
-        </Link>
-        <Link className="card" to="/plan">
-          <strong>내년 축제를 계획해요</strong>
-          조건이 비슷한 지난 축제와 비교합니다.
-        </Link>
-      </section>
+      {festivals.data ? (
+        <Finder festivals={festivals.data.items} />
+      ) : (
+        <section className="finder">
+          <div className="finder-panel">
+            <Intro />
+            <Loaded query={festivals}>{() => null}</Loaded>
+          </div>
+        </section>
+      )}
+      <Findings />
     </>
   )
 }
 
-function Featured({ eventId }: { eventId: string }) {
-  const query = useFestival(eventId)
+const Intro = () => (
+  <div className="intro">
+    <h1>
+      축제가 없었다면,
+      <br />
+      이만큼 팔렸을까요?
+    </h1>
+    <p>경기도 축제가 정말 매출을 늘렸는지, 축제별로 확인해 보세요.</p>
+  </div>
+)
+
+function Finder({ festivals }: { festivals: FestivalItem[] }) {
+  // 고른 시와 축제를 주소에 남겨서, 검토서에서 돌아오거나 공유해도 그대로 보이게 한다.
+  const [params, setParams] = useSearchParams()
+  const city = params.get('city') ?? ''
+  const picked = festivals.find((item) => item.event_id === params.get('festival'))
+  const [query, setQuery] = useState('')
+  const [hovered, setHovered] = useState<string | null>(null)
+  const panel = useRef<HTMLDivElement>(null)
+
+  const items = useMemo(() => festivals.filter((item) => matches(item, city, query)), [festivals, city, query])
+  const cities = useMemo(
+    () => [...new Set(festivals.map((item) => item.city))].sort((a, b) => a.localeCompare(b, 'ko')),
+    [festivals],
+  )
+  const mapState = useMemo(
+    () => ({ city, picked: picked?.event_id ?? null, hovered, shown: new Set(items.map((item) => item.event_id)) }),
+    [city, picked, hovered, items],
+  )
+
+  const chooseCity = (next: string) => {
+    setQuery('')
+    setParams(next ? { city: next } : {}, { replace: true })
+  }
+  const search = (next: string) => {
+    setQuery(next)
+    // 시를 골라 둔 채로 다른 시의 축제를 찾아도 나오게 한다.
+    if (city) setParams({}, { replace: true })
+  }
+  const pick = (eventId: string) => {
+    setHovered(null)
+    setParams({ ...(city && { city }), festival: eventId }, { replace: picked !== undefined })
+  }
+
   return (
-    <Loaded query={query}>
-      {({ festival, results }) => {
-        const total = results.find((result) => result.category === '전체')
-        if (!total) return null
-        return (
-          <section>
-            <h2>
-              {festival.name} {festival.year}, {festival.main_dong_name} 전체 업종
-            </h2>
-            <dl className="compare">
-              <div>
-                <dt>축제 전과 비교하면</dt>
-                <dd className="number">{pct(total.naive_pct)}</dd>
-              </div>
-              <div>
-                <dt>축제가 없었을 때와 비교하면</dt>
-                <dd className="number">{pct(total.lift_pct)}</dd>
-                <dd>
-                  {total.status}, 90% 구간 {interval(total.lift_low, total.lift_high)}
-                </dd>
-              </div>
-            </dl>
-          </section>
-        )
-      }}
-    </Loaded>
+    <section className="finder">
+      <FestivalMap festivals={festivals} state={mapState} panel={panel} onCity={chooseCity} onFestival={pick} />
+      <div className="finder-panel" ref={panel}>
+        <Intro />
+        {picked ? (
+          <FestivalCard
+            festival={picked}
+            years={sameFestival(festivals, picked)}
+            onPick={pick}
+            onBack={() => setParams(city ? { city } : {}, { replace: true })}
+          />
+        ) : (
+          <FestivalPicker
+            cities={cities}
+            items={items}
+            city={city}
+            query={query}
+            onCity={chooseCity}
+            onQuery={search}
+            onPick={pick}
+            onHover={setHovered}
+          />
+        )}
+        <p className="legend">
+          트리 장식 하나가 축제 한 번입니다. 흰색은 봄, 파란색은 여름, 금색은 가을이고 클수록 결산이 큽니다. 지도 경계는 통계청
+          자료입니다.
+        </p>
+      </div>
+    </section>
+  )
+}
+
+/** 축제 전체를 모아 본 결과. 분석이 끝난 값만 보여 준다. */
+function Findings() {
+  const { data } = useSummary()
+  if (!data) return null
+  const { inflation_median: median, inflation_min: min, inflation_max: max } = data
+  return (
+    <div className="page">
+      {median !== null && min !== null && max !== null && (
+        <section>
+          <h2>전후 비교는 효과를 얼마나 부풀릴까요?</h2>
+          <p>
+            <strong className="number">{pctPoint(median)}</strong> 중앙값, 축제마다 {pctPoint(min)} ~ {pctPoint(max)}
+          </p>
+          <p className="note">
+            효과가 없어도 우연히 '공개'로 나올 수 있는 축제는 약 {data.expected_false_positive.toFixed(1)}건입니다.
+          </p>
+        </section>
+      )}
+      {data.types.length > 0 && (
+        <section>
+          <h2>유형별 평균 순증률</h2>
+          <ul>
+            {data.types.map((type) => (
+              <li key={type.type}>
+                {type.type} {type.count}건: {pct(type.lift_pct)} (90% 구간 {interval(type.lift_low, type.lift_high)})
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   )
 }
