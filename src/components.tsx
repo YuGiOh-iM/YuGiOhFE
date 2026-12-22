@@ -1,0 +1,54 @@
+import type { UseQueryResult } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
+import type { Status } from './api/client'
+import { ApiError } from './api/queries'
+
+/** 불러오는 중과 오류를 한곳에서 처리하고, 값이 있을 때만 내용을 그린다. */
+export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; children: (data: T) => ReactNode }) {
+  if (query.data !== undefined) return children(query.data)
+  if (!query.isError) return <p role="status">불러오는 중입니다.</p>
+  const status = query.error instanceof ApiError ? query.error.status : null
+  return (
+    <div role="alert">
+      <p>{errorMessage(status)}</p>
+      {status !== 404 && (
+        <button type="button" onClick={() => query.refetch()}>
+          다시 불러오기
+        </button>
+      )}
+    </div>
+  )
+}
+
+function errorMessage(status: number | null) {
+  if (status === 404) return '없는 축제입니다. 축제 목록에서 다시 골라 주세요.'
+  if (status === 503) return '분석 결과가 아직 준비되지 않았습니다.'
+  return '결과를 불러오지 못했습니다. 잠시 뒤에 다시 불러와 주세요.'
+}
+
+export function StatusBadge({ status }: { status: Status | null }) {
+  return <span className="badge" data-status={status ?? '분석 전'}>{status ?? '분석 전'}</span>
+}
+
+type SelectProps = {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  options: readonly (readonly [value: string, label: string])[]
+}
+
+export function Select({ label, value, onChange, options }: SelectProps) {
+  return (
+    <label className="field">
+      {label}
+      <select value={value} onChange={(event) => onChange(event.target.value)}>
+        <option value="">전체</option>
+        {options.map(([optionValue, optionLabel]) => (
+          <option key={optionValue} value={optionValue}>
+            {optionLabel}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
