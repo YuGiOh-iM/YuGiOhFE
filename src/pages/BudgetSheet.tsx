@@ -1,95 +1,141 @@
+import { lazy, Suspense } from 'react'
 import { Link, useParams } from 'react-router'
-import { useFestival } from '../api/queries'
+import type { FestivalDetail } from '../api/client'
+import { useFestival, useFestivals } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
 import { budget, eokChange, interval, pct } from '../format'
+import { sameFestival } from '../map/search'
 import { verdict } from '../options'
+import { checksFor } from '../sheet/checks'
+import { YearHistory } from '../sheet/YearHistory'
+import { Split } from '../Split'
+
+// 그래프 도구가 커서 검토서를 열 때만 받는다.
+const DailyChart = lazy(() => import('../sheet/DailyChart'))
+const ALL = {}
 
 export function BudgetSheet() {
   const { eventId = '' } = useParams()
   const query = useFestival(eventId)
+  return <Loaded query={query}>{(detail) => <Sheet key={eventId} detail={detail} />}</Loaded>
+}
+
+function Sheet({ detail }: { detail: FestivalDetail }) {
+  const { festival, results, daily } = detail
+  const festivals = useFestivals(ALL)
+  const years = festivals.data ? sameFestival(festivals.data.items, festival) : []
+  const total = results.find((result) => result.category === '전체')
   return (
-    <Loaded query={query}>
-      {({ festival, results, nearby, overlaps }) => (
-        <>
-          <h1>
-            {festival.name} {festival.year}
-          </h1>
-          <p className="note">
-            {festival.city} {festival.main_dong_name}, {festival.start} ~ {festival.end}, 결산 {budget(festival.budget_mwon)}
-          </p>
-          <section>
-            <h2>
-              판정 <StatusBadge status={festival.status} />
-            </h2>
-            <p>{verdict(festival.status, festival.lift_pct)}</p>
-            {festival.status_reason && <p>사유: {festival.status_reason}</p>}
-            {festival.lift_per_100m_won !== null && (
-              <p>예산 1억 원당 순증 추정액: {eokChange(festival.lift_per_100m_won)}</p>
+    <article className="sheet">
+      <p className="sheet-top">
+        <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>지도로 돌아가기</Link>
+        <button type="button" onClick={() => window.print()}>
+          인쇄하거나 PDF로 저장
+        </button>
+      </p>
+      <p className="sheet-name">
+        <b>
+          {festival.name} {festival.year}
+        </b>{' '}
+        {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} ({festival.days}일), 결산{' '}
+        {budget(festival.budget_mwon)}
+      </p>
+      <h1>{verdict(festival.status, festival.lift_pct)}</h1>
+      <p>
+        판정 <StatusBadge status={festival.status} />
+        {festival.status_reason && ` 사유: ${festival.status_reason}`}
+      </p>
+
+      {total && (
+        <section className="answer">
+          <div>
+            <Split result={total} />
+            {total.lift_pct > 0 && total.naive_pct > total.lift_pct && (
+              <p className="note">막대 전체가 축제 전보다 늘어난 매출이고, 초록색이 그중 축제 덕분으로 추정되는 몫입니다.</p>
             )}
-          </section>
-          {results.length > 0 && (
-            <section>
-              <h2>업종별 결과</h2>
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>업종</th>
-                      <th>축제 전과 비교</th>
-                      <th>축제가 없었을 때와 비교 (90% 구간)</th>
-                      <th>순증 추정액</th>
-                      <th>판정</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {results.map((result) => (
-                      <tr key={result.category}>
-                        <td>{result.category}</td>
-                        <td>{pct(result.naive_pct)}</td>
-                        <td>
-                          {pct(result.lift_pct)} ({interval(result.lift_low, result.lift_high)})
-                        </td>
-                        <td>{eokChange(result.lift_won)}</td>
-                        <td>
-                          <StatusBadge status={result.status} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
-          {nearby.length > 0 && (
-            <section>
-              <h2>인접 동 변화</h2>
-              <ul>
-                {nearby.map((dong) => (
-                  <li key={dong.dong_name}>
-                    {dong.dong_name}: {pct(dong.change_pct)} ({eokChange(dong.change_won)})
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {overlaps.length > 0 && (
-            <section>
-              <h2>겹친 일</h2>
-              <ul>
-                {overlaps.map((overlap, index) => (
-                  <li key={index}>
-                    {overlap.kind}: {overlap.note}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <p>
-            <Link to={`${festivalPath(eventId)}/review`}>이 축제 돌아보기</Link>
-          </p>
-        </>
+          </div>
+          <dl className="amounts">
+            <div>
+              <dt>순증 추정액</dt>
+              <dd>{eokChange(total.lift_won)}</dd>
+            </div>
+            <div>
+              <dt>예산 1억 원당 순증 추정액</dt>
+              <dd>{festival.lift_per_100m_won === null ? '계산할 수 없음' : eokChange(festival.lift_per_100m_won)}</dd>
+            </div>
+          </dl>
+        </section>
       )}
-    </Loaded>
+
+      {daily.length > 0 && (
+        <section>
+          <h2>날짜별 매출은 예측보다 높았을까요?</h2>
+          <Suspense fallback={<p className="daily-plot">그래프를 불러오는 중입니다.</p>}>
+            <DailyChart daily={daily} start={festival.start} end={festival.end} />
+          </Suspense>
+        </section>
+      )}
+
+      {results.length > 1 && (
+        <section>
+          <h2>어떤 업종이 달라졌을까요?</h2>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>업종</th>
+                  <th>축제 전과 비교</th>
+                  <th>축제가 없었을 때와 비교 (90% 구간)</th>
+                  <th>순증 추정액</th>
+                  <th>판정</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map((result) => (
+                  <tr key={result.category}>
+                    <td>{result.category}</td>
+                    <td>{pct(result.naive_pct)}</td>
+                    <td>
+                      <b>{pct(result.lift_pct)}</b> ({interval(result.lift_low, result.lift_high)})
+                    </td>
+                    <td>{eokChange(result.lift_won)}</td>
+                    <td>
+                      <StatusBadge status={result.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {years.length > 1 && (
+        <section>
+          <h2>예산을 더 쓴 해에 순증도 컸을까요?</h2>
+          <YearHistory years={years} current={festival.event_id} />
+          <p className="note">막대는 결산, 아래 숫자는 순증률 추정과 90% 구간입니다.</p>
+        </section>
+      )}
+
+      <section>
+        <h2>예산을 바꾸기 전에 확인하세요</h2>
+        <ul className="checks">
+          {checksFor(detail).map((check) => (
+            <li key={check.text}>
+              <label>
+                <input type="checkbox" />
+                <span>{check.text}</span>
+              </label>
+              {check.source && <a href={check.source}>출처</a>}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="sheet-next">
+        <Link to={`${festivalPath(festival.event_id)}/review`}>이 축제 돌아보기</Link>
+      </p>
+    </article>
   )
 }

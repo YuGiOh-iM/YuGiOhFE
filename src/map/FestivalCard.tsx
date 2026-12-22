@@ -4,8 +4,9 @@ import type { FestivalItem } from '../api/client'
 import { useFestival } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
-import { budget, interval, pct } from '../format'
+import { budget } from '../format'
 import { verdict } from '../options'
+import { Split } from '../Split'
 
 type Props = {
   festival: FestivalItem
@@ -42,7 +43,7 @@ export function FestivalCard({ festival, years, onPick, onBack }: Props) {
         <Loaded query={detail}>
           {({ results }) => {
             const total = results.find((result) => result.category === '전체')
-            return total ? <Split before={total.naive_pct} lift={total.lift_pct} low={total.lift_low} high={total.lift_high} /> : null
+            return total ? <Split result={total} /> : null
           }}
         </Loaded>
       )}
@@ -65,30 +66,5 @@ export function FestivalCard({ festival, years, onPick, onBack }: Props) {
         예산 검토서 보기
       </Link>
     </article>
-  )
-}
-
-/** 늘어난 매출을 축제가 없어도 늘었을 몫과 축제 덕분으로 나눈다. 둘로 나눌 수 없으면 숫자만 쓴다. */
-function Split({ before, lift, low, high }: { before: number; lift: number; low: number; high: number }) {
-  return (
-    <div className="split">
-      {lift > 0 && before > lift && (
-        <div className="split-bar" aria-hidden="true">
-          <i style={{ flexGrow: (before - lift) * 100 }} />
-          <b style={{ flexGrow: lift * 100 }} />
-        </div>
-      )}
-      <dl>
-        <div>
-          <dt>축제 전과 비교하면</dt>
-          <dd>{pct(before)}</dd>
-        </div>
-        <div>
-          <dt>축제가 없었을 때와 비교하면</dt>
-          <dd>{pct(lift)}</dd>
-          <dd className="range">90% 구간 {interval(low, high)}</dd>
-        </div>
-      </dl>
-    </div>
   )
 }

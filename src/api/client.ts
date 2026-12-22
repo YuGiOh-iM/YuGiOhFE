@@ -2,6 +2,9 @@ import createClient from 'openapi-fetch'
 import type { components, paths } from './schema'
 
 export type FestivalItem = components['schemas']['FestivalItem']
+export type FestivalDetail = components['schemas']['FestivalDetailResponse']
+export type ResultItem = components['schemas']['ResultItem']
+export type DailyItem = components['schemas']['DailyItem']
 export type Status = components['schemas']['Status']
 
 export const api = createClient<paths>({
