@@ -8,6 +8,7 @@ import { budget, eokChange, interval, pct } from '../format'
 import { sameFestival } from '../map/search'
 import { verdict } from '../options'
 import { checksFor } from '../sheet/checks'
+import { Nearby } from '../sheet/Nearby'
 import { YearHistory } from '../sheet/YearHistory'
 import { Split } from '../Split'
 
@@ -108,6 +109,13 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
               </tbody>
             </table>
           </div>
+        </section>
+      )}
+
+      {detail.nearby && (
+        <section>
+          <h2>옆 동네 손님이 옮겨 온 걸까요?</h2>
+          <Nearby nearby={detail.nearby} />
         </section>
       )}
 

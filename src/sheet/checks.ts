@@ -1,5 +1,5 @@
 import type { FestivalDetail } from '../api/client'
-import { eokChange, pct, period } from '../format'
+import { period } from '../format'
 
 export type Check = { text: string; source?: string }
 
@@ -16,12 +16,9 @@ export function checksFor({ festival, overlaps, nearby }: FestivalDetail): Check
       ? [{ text: `공휴일과 겹쳤습니다: ${festival.holiday_overlap.join(', ')}` }]
       : []),
     ...(others.length > 0 ? [{ text: `오래 열린 다른 축제와 겹쳤습니다: ${others.join(', ')}` }] : []),
-    ...nearby.map(({ dong_name, change_pct, change_won }) => ({
-      text:
-        change_won < 0
-          ? `옆 동네 ${dong_name}의 매출 변화는 ${pct(change_pct)} (${eokChange(change_won)})입니다. 손님이 옮겨 온 것인지 확인하세요.`
-          : `옆 동네 ${dong_name}의 매출은 ${pct(change_pct)} (${eokChange(change_won)})로, 줄지 않았습니다.`,
-    })),
+    ...(nearby?.verdict === '줄었다'
+      ? [{ text: '옆 동네 매출이 줄었습니다. 손님이 축제가 열린 동으로 옮겨 온 것인지 확인하세요.' }]
+      : []),
     { text: '카드 매출에 없는 현금 매출과 주민 만족은 따로 확인하세요.' },
   ]
 }

@@ -112,16 +112,27 @@ function Findings() {
   const { data } = useSummary()
   if (!data) return null
   const { inflation_median: median, inflation_min: min, inflation_max: max } = data
+  const { placebo_median: placebo, placebo_low: low, placebo_high: high } = data
   return (
     <div className="page">
-      {median !== null && min !== null && max !== null && (
+      {(data.headline !== null || median !== null) && (
         <section>
-          <h2>전후 비교는 효과를 얼마나 부풀릴까요?</h2>
-          <p>
-            <strong className="number">{pctPoint(median)}</strong> 중앙값, 축제마다 {pctPoint(min)} ~ {pctPoint(max)}
-          </p>
+          <h2>{data.headline ?? '전후 비교는 얼마나 정확할까요?'}</h2>
+          {median !== null && min !== null && max !== null && (
+            <p>
+              축제 전후만 비교하면 모델이 추정한 효과와 보통 <strong className="number">{pctPoint(median)}</strong> 차이
+              납니다. 축제마다 {pctPoint(min)} ~ {pctPoint(max)}로 다릅니다.
+            </p>
+          )}
+          {placebo !== null && low !== null && high !== null && (
+            <p>
+              축제가 없던 동에서도 전후 비교는 보통 {pctPoint(placebo)}, 90%는 {pctPoint(low)} ~ {pctPoint(high)} 안에서
+              빗나갔습니다.
+            </p>
+          )}
           <p className="note">
-            효과가 없어도 우연히 '공개'로 나올 수 있는 축제는 약 {data.expected_false_positive.toFixed(1)}건입니다.
+            효과가 없어도 우연히 증가나 감소로 판정될 수 있는 축제는 최대 {data.expected_false_positive.toFixed(1)}
+            건입니다.
           </p>
         </section>
       )}

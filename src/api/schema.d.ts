@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * A-01 전체 요약
-         * @description 첫 화면(S-01)에 쓰는 부풀림 중앙값, 상태별 축제 수, 유형별 평균 효과입니다.
+         * @description 첫 화면(S-01)에 쓰는 전후 비교 문구와 차이, 가짜 축제 비교, 상태별 축제 수, 유형별 평균 효과입니다.
          */
         get: operations["get_summary_api_summary_get"];
         put?: never;
@@ -161,8 +161,8 @@ export interface components {
             daily: components["schemas"]["DailyItem"][];
             /** Composition */
             composition: components["schemas"]["CompositionItem"][];
-            /** Nearby */
-            nearby: components["schemas"]["NearbyItem"][];
+            /** @description 인접 동 합계. 계산하지 못한 축제는 null */
+            nearby: components["schemas"]["Nearby"] | null;
             /** Overlaps */
             overlaps: components["schemas"]["OverlapItem"][];
             /**
@@ -307,21 +307,59 @@ export interface components {
          * @enum {string}
          */
         Length: "short" | "week";
-        /** NearbyItem */
-        NearbyItem: {
-            /** Dong Name */
-            dong_name: string;
+        /**
+         * Nearby
+         * @description 같은 시 인접 동을 모두 합친 매출의 변화. 축제가 없었을 때의 예측과 비교한 값이다.
+         */
+        Nearby: {
             /**
              * Change Pct
-             * @description 인접 동의 매출 변화율
+             * @description 인접 동 합계의 변화율
              */
             change_pct: number;
             /**
+             * Change Low
+             * @description 변화율 90% 구간의 아래쪽
+             */
+            change_low: number;
+            /**
+             * Change High
+             * @description 변화율 90% 구간의 위쪽
+             */
+            change_high: number;
+            /**
              * Change Won
-             * @description 인접 동의 매출 변화액(원)
+             * @description 인접 동 합계의 변화액(원)
              */
             change_won: number;
+            /** @description 인접 동 합계의 판정. `구분 안 됨`은 이동이 없다는 뜻이 아니다 */
+            verdict: components["schemas"]["NearbyVerdict"];
+            /**
+             * Combined Pct
+             * @description 개최 동과 인접 동을 합친 순증률
+             */
+            combined_pct: number;
+            /**
+             * Combined Low
+             * @description 합친 순증률 90% 구간의 아래쪽
+             */
+            combined_low: number;
+            /**
+             * Combined High
+             * @description 합친 순증률 90% 구간의 위쪽
+             */
+            combined_high: number;
+            /**
+             * Combined Won
+             * @description 개최 동과 인접 동을 합친 순증액(원)
+             */
+            combined_won: number;
         };
+        /**
+         * NearbyVerdict
+         * @enum {string}
+         */
+        NearbyVerdict: "늘었다" | "줄었다" | "구분 안 됨";
         /** OverlapItem */
         OverlapItem: {
             /**
@@ -456,21 +494,42 @@ export interface components {
              */
             data_end: string;
             /**
+             * Headline
+             * @description 전후 비교 결과를 한 문장으로 쓴 첫 화면 문구. 분석에서 정한 그대로 보여 준다
+             * @example 전후 비교는 축제마다 다른 방향으로 빗나갑니다
+             */
+            headline: string | null;
+            /**
              * Inflation Median
-             * @description 전후 비교가 부풀린 폭의 중앙값. 화면에서는 %p
+             * @description 전후 비교에서 모델이 추정한 효과를 뺀 값의 중앙값. 화면에서는 %p. 양수면 전후 비교가 효과를 크게, 음수면 작게 본 것이다
              */
             inflation_median: number | null;
             /** Inflation Min */
             inflation_min: number | null;
             /** Inflation Max */
             inflation_max: number | null;
+            /**
+             * Placebo Median
+             * @description 축제가 없던 동(가짜 축제)에서 전후 비교가 빗나간 폭의 중앙값. 화면에서는 %p
+             */
+            placebo_median: number | null;
+            /**
+             * Placebo Low
+             * @description 빗나간 폭 90% 범위의 아래쪽
+             */
+            placebo_low: number | null;
+            /**
+             * Placebo High
+             * @description 빗나간 폭 90% 범위의 위쪽
+             */
+            placebo_high: number | null;
             /** Status Counts */
             status_counts: {
                 [key: string]: number;
             };
             /**
              * Expected False Positive
-             * @description 예상 오탐 건수. 분석 축제 수 × 0.05
+             * @description 효과가 없어도 우연히 증가나 감소로 판정될 수 있는 최대 건수. 분석 축제 수 × 0.10
              */
             expected_false_positive: number;
             /**
