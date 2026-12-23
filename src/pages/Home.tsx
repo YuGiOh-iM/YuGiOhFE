@@ -1,9 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { FestivalItem } from '../api/client'
-import { useFestivals, useSummary } from '../api/queries'
+import { useFestivals } from '../api/queries'
 import { Loaded } from '../components'
-import { interval, pct, pctPoint } from '../format'
 import { FestivalCard } from '../map/FestivalCard'
 import { FestivalMap } from '../map/FestivalMap'
 import { FestivalPicker } from '../map/FestivalPicker'
@@ -13,20 +12,14 @@ const ALL = {}
 
 export function Home() {
   const festivals = useFestivals(ALL)
+  if (festivals.data) return <Finder festivals={festivals.data.items} />
   return (
-    <>
-      {festivals.data ? (
-        <Finder festivals={festivals.data.items} />
-      ) : (
-        <section className="finder">
-          <div className="finder-panel">
-            <Intro />
-            <Loaded query={festivals}>{() => null}</Loaded>
-          </div>
-        </section>
-      )}
-      <Findings />
-    </>
+    <section className="finder">
+      <div className="finder-panel">
+        <Intro />
+        <Loaded query={festivals}>{() => null}</Loaded>
+      </div>
+    </section>
   )
 }
 
@@ -99,55 +92,10 @@ function Finder({ festivals }: { festivals: FestivalItem[] }) {
           />
         )}
         <p className="legend">
-          트리 장식 하나가 축제 한 번입니다. 흰색은 봄, 파란색은 여름, 금색은 가을이고 클수록 결산이 큽니다. 지도 경계는 통계청
-          자료입니다.
+          트리 장식 하나가 축제 한 번입니다. 흰색은 봄, 파란색은 여름, 금색은 가을이고 클수록 결산이 큽니다. 지도 경계는
+          통계청 자료입니다.
         </p>
       </div>
     </section>
-  )
-}
-
-/** 축제 전체를 모아 본 결과. 분석이 끝난 값만 보여 준다. */
-function Findings() {
-  const { data } = useSummary()
-  if (!data) return null
-  const { inflation_median: median, inflation_min: min, inflation_max: max } = data
-  const { placebo_median: placebo, placebo_low: low, placebo_high: high } = data
-  return (
-    <div className="page">
-      {(data.headline !== null || median !== null) && (
-        <section>
-          <h2>{data.headline ?? '전후 비교는 얼마나 정확할까요?'}</h2>
-          {median !== null && min !== null && max !== null && (
-            <p>
-              축제 전후만 비교하면 모델이 추정한 효과와 보통 <strong className="number">{pctPoint(median)}</strong> 차이
-              납니다. 축제마다 {pctPoint(min)} ~ {pctPoint(max)}로 다릅니다.
-            </p>
-          )}
-          {placebo !== null && low !== null && high !== null && (
-            <p>
-              축제가 없던 동에서도 전후 비교는 보통 {pctPoint(placebo)}, 90%는 {pctPoint(low)} ~ {pctPoint(high)} 안에서
-              빗나갔습니다.
-            </p>
-          )}
-          <p className="note">
-            효과가 없어도 우연히 증가나 감소로 판정될 수 있는 축제는 최대 {data.expected_false_positive.toFixed(1)}
-            건입니다.
-          </p>
-        </section>
-      )}
-      {data.types.length > 0 && (
-        <section>
-          <h2>유형별 평균 순증률</h2>
-          <ul>
-            {data.types.map((type) => (
-              <li key={type.type}>
-                {type.type} {type.count}건: {pct(type.lift_pct)} (90% 구간 {interval(type.lift_low, type.lift_high)})
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
   )
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { useFestival } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
+import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { budget } from '../format'
 import { verdict } from '../options'
@@ -26,18 +27,22 @@ export function FestivalCard({ festival, years, onPick, onBack }: Props) {
 
   return (
     <article className="picked">
-      <button type="button" className="back" onClick={onBack}>
-        목록으로
-      </button>
-      <h2 ref={heading} tabIndex={-1}>
-        {festival.name} {festival.year}
-      </h2>
-      <p>
-        {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} ({festival.days}일)
-      </p>
-      <p>결산 {budget(festival.budget_mwon)}</p>
+      <div className="picked-top">
+        <button type="button" className="back" onClick={onBack}>
+          목록으로
+        </button>
+        <h2 ref={heading} tabIndex={-1}>
+          <Ornament date={festival.start} />
+          {festival.name} {festival.year}
+        </h2>
+        <p>
+          {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} ({festival.days}
+          일)
+        </p>
+        <p>결산 {budget(festival.budget_mwon)}</p>
+      </div>
       <p className="verdict">
-        <StatusBadge status={festival.status} /> {verdict(festival.status, festival.lift_pct)}
+        <StatusBadge status={festival.status} lift={festival.lift_pct} /> {verdict(festival.status, festival.lift_pct)}
       </p>
       {festival.status !== null && (
         <Loaded query={detail}>

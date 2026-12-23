@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Season } from './season'
 
 /** 장식 색은 축제가 열린 계절이다. 첫 화면 아래 설명과 맞춘다. */
 const SEASONS = {
@@ -6,17 +7,7 @@ const SEASONS = {
   summer: { color: '#1d8fa6', metalness: 0.85, roughness: 0.16 },
   autumn: { color: '#e0a02c', metalness: 1, roughness: 0.17 },
   winter: { color: '#c3ccd6', metalness: 1, roughness: 0.2 },
-} as const
-type Season = keyof typeof SEASONS
-
-export function seasonOf(date: string): Season {
-  const month = Number(date.slice(5, 7))
-  if (month >= 3 && month <= 5) return 'spring'
-  if (month >= 6 && month <= 8) return 'summer'
-  if (month >= 9 && month <= 11) return 'autumn'
-  return 'winter'
-}
-
+} as const satisfies Record<Season, object>
 export const PATTERNS = 5
 
 function pattern(kind: number, season: Season) {

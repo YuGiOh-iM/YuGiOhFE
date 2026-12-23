@@ -1,36 +1,55 @@
-import { Link, NavLink, Outlet, Route, Routes } from 'react-router'
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigationType } from 'react-router'
+import { useLayoutEffect } from 'react'
 import { useSummary } from './api/queries'
+import { Budget } from './pages/Budget'
 import { BudgetSheet } from './pages/BudgetSheet'
-import { FestivalList } from './pages/FestivalList'
 import { Home } from './pages/Home'
+import { Memo } from './pages/Memo'
 import { Plan } from './pages/Plan'
 import { Review } from './pages/Review'
 
 export function App() {
   const { data: summary } = useSummary()
+  const { pathname, search } = useLocation()
+  const moved = useNavigationType() === 'PUSH'
+  // 긴 화면의 아래쪽 단추로 넘어가도 새 화면은 맨 위에서 시작한다. 뒤로 가기는 브라우저에 맡긴다.
+  useLayoutEffect(() => {
+    if (moved) window.scrollTo(0, 0)
+    // 같은 화면에서 조건만 바꿀 때는 움직이지 않는다.
+  }, [pathname])
+  // 돌아보기는 축제 주소 아래에 있지만 기획의 첫 단계다.
+  const review = useMatch('/festivals/:eventId/review') !== null
+  const planning = review || pathname.startsWith('/plan')
+  const budgeting = !review && (pathname.startsWith('/budget') || pathname.startsWith('/festivals'))
   return (
     <>
-      {summary?.model_version.startsWith('sample') && (
-        <p className="sample-notice">예시 데이터입니다. 축제와 숫자는 모두 지어낸 값입니다.</p>
-      )}
       <header>
         <Link className="brand" to="/">
           축제가 없었다면?
         </Link>
         <nav>
-          <NavLink to="/festivals">축제 표로 보기</NavLink>
-          <NavLink to="/plan">새 축제 계획</NavLink>
+          <Link to="/budget" aria-current={budgeting || undefined}>
+            예산 검토
+          </Link>
+          <Link to="/plan" aria-current={planning || undefined}>
+            축제 기획
+          </Link>
         </nav>
+        {summary?.model_version.startsWith('sample') && (
+          <p className="sample-notice">예시 데이터입니다. 축제와 숫자는 모두 지어낸 값입니다.</p>
+        )}
       </header>
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route element={<Page />}>
-            <Route path="/festivals" element={<FestivalList />} />
+            <Route path="/budget" element={<Budget />} />
+            <Route path="/festivals" element={<Navigate to={`/budget${search}`} replace />} />
             <Route path="/festivals/:eventId" element={<BudgetSheet />} />
             <Route path="/festivals/:eventId/review" element={<Review />} />
             <Route path="/plan" element={<Plan />} />
-            <Route path="*" element={<p>없는 화면입니다. 위 메뉴에서 다시 골라 주세요.</p>} />
+            <Route path="/plan/memo" element={<Memo />} />
+            <Route path="*" element={<p className="list-count">없는 화면입니다. 위 메뉴에서 다시 골라 주세요.</p>} />
           </Route>
         </Routes>
       </main>

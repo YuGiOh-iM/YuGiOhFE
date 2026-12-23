@@ -2,6 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import type { Status } from './api/client'
 import { ApiError } from './api/queries'
+import { statusLabel } from './options'
 
 /** 불러오는 중과 오류를 한곳에서 처리하고, 값이 있을 때만 내용을 그린다. */
 export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; children: (data: T) => ReactNode }) {
@@ -26,8 +27,39 @@ function errorMessage(status: number | null) {
   return '결과를 불러오지 못했습니다. 잠시 뒤에 다시 불러와 주세요.'
 }
 
-export function StatusBadge({ status }: { status: Status | null }) {
-  return <span className="badge" data-status={status ?? '분석 전'}>{status ?? '분석 전'}</span>
+/** API의 판정을 처음 보는 사람도 아는 말로 바꿔 쓴다. */
+export function StatusBadge({ status, lift }: { status: Status | null; lift: number | null }) {
+  const label = statusLabel(status, lift)
+  return (
+    <span className="badge" data-status={label}>
+      {label}
+    </span>
+  )
+}
+
+type ChoicesProps = {
+  name: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  options: readonly (readonly [value: string, label: string])[]
+}
+
+/** 고를 것이 적을 때 모두 펼쳐 두는 선택 줄 */
+export function Choices({ name, label, value, onChange, options }: ChoicesProps) {
+  return (
+    <fieldset>
+      <legend>{label}</legend>
+      <div className="segments">
+        {options.map(([option, text]) => (
+          <label key={option}>
+            <input type="radio" name={name} checked={option === value} onChange={() => onChange(option)} />
+            <span>{text}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
 }
 
 type SelectProps = {

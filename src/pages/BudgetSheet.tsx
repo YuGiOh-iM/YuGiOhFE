@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import type { FestivalDetail } from '../api/client'
 import { useFestival, useFestivals } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
+import { Hero } from '../decor/Hero'
 import { festivalPath } from '../FestivalTable'
 import { budget, eokChange, interval, pct } from '../format'
 import { sameFestival } from '../map/search'
@@ -29,45 +30,53 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
-      <p className="sheet-top">
-        <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>지도로 돌아가기</Link>
-        <button type="button" onClick={() => window.print()}>
-          인쇄하거나 PDF로 저장
-        </button>
-      </p>
-      <p className="sheet-name">
-        <b>
-          {festival.name} {festival.year}
-        </b>{' '}
-        {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} ({festival.days}일), 결산{' '}
-        {budget(festival.budget_mwon)}
-      </p>
-      <h1>{verdict(festival.status, festival.lift_pct)}</h1>
-      <p>
-        판정 <StatusBadge status={festival.status} />
-        {festival.status_reason && ` 사유: ${festival.status_reason}`}
-      </p>
+      <Hero>
+        <p className="hero-top">
+          <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>지도로 돌아가기</Link>
+        </p>
+        <p className="hero-name">
+          <b>
+            {festival.name} {festival.year}
+          </b>{' '}
+          {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} ({festival.days}
+          일), 결산 {budget(festival.budget_mwon)}
+        </p>
+        <h1>{verdict(festival.status, festival.lift_pct)}</h1>
+        <p className="hero-status">
+          <StatusBadge status={festival.status} lift={festival.lift_pct} />
+          {festival.status_reason && ` 사유: ${festival.status_reason}`}
+        </p>
 
-      {total && (
-        <section className="answer">
-          <div>
-            <Split result={total} />
-            {total.lift_pct > 0 && total.naive_pct > total.lift_pct && (
-              <p className="note">막대 전체가 축제 전보다 늘어난 매출이고, 초록색이 그중 축제 덕분으로 추정되는 몫입니다.</p>
-            )}
+        {total && (
+          <div className="answer">
+            <div>
+              <Split result={total} />
+              {total.lift_pct > 0 && total.naive_pct > total.lift_pct && (
+                <p className="note">
+                  막대 전체가 축제 전보다 늘어난 매출이고, 오른쪽 부분이 그중 축제 덕분으로 추정되는 몫입니다.
+                </p>
+              )}
+            </div>
+            <dl className="amounts">
+              <div>
+                <dt>순증 추정액</dt>
+                <dd>{eokChange(total.lift_won)}</dd>
+              </div>
+              <div>
+                <dt>예산 1억 원당 순증 추정액</dt>
+                <dd>
+                  {festival.lift_per_100m_won === null ? '계산할 수 없음' : eokChange(festival.lift_per_100m_won)}
+                </dd>
+              </div>
+            </dl>
           </div>
-          <dl className="amounts">
-            <div>
-              <dt>순증 추정액</dt>
-              <dd>{eokChange(total.lift_won)}</dd>
-            </div>
-            <div>
-              <dt>예산 1억 원당 순증 추정액</dt>
-              <dd>{festival.lift_per_100m_won === null ? '계산할 수 없음' : eokChange(festival.lift_per_100m_won)}</dd>
-            </div>
-          </dl>
-        </section>
-      )}
+        )}
+        <p className="hero-actions">
+          <button type="button" onClick={() => window.print()}>
+            인쇄하거나 PDF로 저장
+          </button>
+        </p>
+      </Hero>
 
       {daily.length > 0 && (
         <section>
@@ -102,7 +111,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
                     </td>
                     <td>{eokChange(result.lift_won)}</td>
                     <td>
-                      <StatusBadge status={result.status} />
+                      <StatusBadge status={result.status} lift={result.lift_pct} />
                     </td>
                   </tr>
                 ))}
@@ -127,7 +136,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         </section>
       )}
 
-      <section>
+      <section className="before-change">
         <h2>예산을 바꾸기 전에 확인하세요</h2>
         <ul className="checks">
           {checksFor(detail).map((check) => (
@@ -141,9 +150,15 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           ))}
         </ul>
       </section>
-      <p className="sheet-next">
-        <Link to={`${festivalPath(festival.event_id)}/review`}>이 축제 돌아보기</Link>
-      </p>
+      <section className="next-step">
+        <div>
+          <h2>언제, 어디에서 더 썼을까요?</h2>
+          <p>시간대, 업종, 연령, 성별로 축제 때의 소비 모습을 살펴보세요.</p>
+        </div>
+        <Link className="open" to={`${festivalPath(festival.event_id)}/review`}>
+          이 축제 돌아보기
+        </Link>
+      </section>
     </article>
   )
 }

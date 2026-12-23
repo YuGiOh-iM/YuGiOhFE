@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import type { FestivalItem } from './api/client'
 import { StatusBadge } from './components'
+import { Ornament } from './decor/Ornament'
 import { budget, interval, pct } from './format'
 
 export const festivalPath = (eventId: string) => `/festivals/${encodeURIComponent(eventId)}`
@@ -24,7 +25,12 @@ export function FestivalTable({ items }: { items: FestivalItem[] }) {
           {items.map((item) => (
             <tr key={item.event_id}>
               <td>
-                {item.city} {item.name} {item.year}
+                <span className="with-ornament">
+                  <Ornament date={item.start} />
+                  <b>
+                    {item.city} {item.name} {item.year}
+                  </b>
+                </span>
               </td>
               <td>
                 {item.start} ~ {item.end}
@@ -32,7 +38,7 @@ export function FestivalTable({ items }: { items: FestivalItem[] }) {
               <td>{item.main_dong_name ?? '모름'}</td>
               <td>{budget(item.budget_mwon)}</td>
               <td>
-                <StatusBadge status={item.status} />
+                <StatusBadge status={item.status} lift={item.lift_pct} />
               </td>
               <td>{publishedLift(item)}</td>
               <td className="links">

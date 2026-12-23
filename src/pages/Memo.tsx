@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { useFestivals, useSimilar } from '../api/queries'
+import { Loaded, StatusBadge } from '../components'
+import { Hero } from '../decor/Hero'
+import { budget, interval, pct } from '../format'
+import { verdict } from '../options'
+import { chosenLabels, toFilter } from '../plan/conditions'
+import { PlanSteps } from '../plan/PlanSteps'
+import { isEstimated, tally } from '../plan/scale'
+
+const FIELDS = [
+  ['name', '축제 이름', '예: 2027 봄 축제'],
+  ['goal', '무엇을 위한 축제인가요?', '예: 평일 저녁에도 상점가를 찾게 한다'],
+  ['budget', '예산은 얼마이고, 그렇게 정한 까닭은 무엇인가요?', '예: 12억 원. 비슷한 지난 축제의 가운데 값에 맞췄다'],
+  ['change', '지난 축제와 무엇을 다르게 하나요?', '예: 야간 행사를 하루 늘린다'],
+] as const
+type Draft = Partial<Record<(typeof FIELDS)[number][0], string>>
+const SAVED = 'plan-memo'
+const ROWS = 5
+const ALL = {}
+
+function load(): Draft {
+  try {
+    return JSON.parse(localStorage.getItem(SAVED) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+
+/** 기획자가 적은 내용에 비슷한 지난 축제의 근거를 붙여 한 장으로 인쇄한다. */
+export function Memo() {
+  const [params] = useSearchParams()
+  const from = params.get('from')
+  const similar = useSimilar(toFilter(params))
+  const past = useFestivals(ALL).data?.items.find((item) => item.event_id === from)
+  const [draft, setDraft] = useState(load)
+  useEffect(() => {
+    try {
+      localStorage.setItem(SAVED, JSON.stringify(draft))
+    } catch {
+      // 저장이 막힌 브라우저에서도 쓰고 인쇄할 수 있다.
+    }
+  }, [draft])
+  const chosen = chosenLabels(params)
+
+  return (
+    <article className="sheet memo">
+      <Hero>
+        <PlanSteps current={2} from={from} search={params.toString()} />
+        <h1>{draft.name?.trim() || '새 축제 기획 메모'}</h1>
+        <p className="lead">
+          {chosen.length > 0 ? chosen.join(', ') : '조건을 고르지 않아 모든 지난 축제와 견줍니다.'}
+        </p>
+        <p className="hero-actions">
+          <button type="button" onClick={() => window.print()}>
+            인쇄하거나 PDF로 저장
+          </button>
+        </p>
+      </Hero>
+
+      <section className="memo-form">
+        <h2>기획 내용</h2>
+        {FIELDS.map(([key, label, example]) => (
+          <label key={key} data-field={key}>
+            {label}
+            <textarea
+              rows={key === 'name' ? 1 : 2}
+              placeholder={example}
+              value={draft[key] ?? ''}
+              onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+            />
+          </label>
+        ))}
+        <p className="note">적은 내용은 이 브라우저에만 남고 서버로 보내지 않습니다.</p>
+      </section>
+
+      {past && (
+        <section>
+          <h2>지난 축제는 어땠나요?</h2>
+          <p>
+            <b>
+              {past.name} {past.year}
+            </b>{' '}
+            {past.start} ~ {past.end}, 결산 {budget(past.budget_mwon)}
+          </p>
+          <p>
+            <StatusBadge status={past.status} lift={past.lift_pct} /> {verdict(past.status, past.lift_pct)}
+            {isEstimated(past) &&
+              ` 매출 효과 추정 ${pct(past.lift_pct)} (90% 구간 ${interval(past.lift_low, past.lift_high)})`}
+          </p>
+        </section>
+      )}
+
+      <section>
+        <h2>비슷한 지난 축제</h2>
+        <Loaded query={similar}>
+          {(data) => {
+            if (data.count === 0) return <p>조건이 모두 맞는 지난 축제가 없습니다.</p>
+            const recent = data.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS)
+            return (
+              <>
+                <p>
+                  {data.count}건의 결산 가운데 값은 <b>{budget(data.budget_median_mwon)}</b>입니다.{' '}
+                  {data.lift_min !== null && data.lift_max !== null && (
+                    <>
+                      효과를 추정한 {data.analyzed_count}건은 매출이 <b>{interval(data.lift_min, data.lift_max)}</b>{' '}
+                      달라진 것으로 추정됐습니다({tally(data.items)}).
+                    </>
+                  )}
+                </p>
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>축제</th>
+                        <th>기간</th>
+                        <th>결산</th>
+                        <th>매출 효과 추정 (90% 구간)</th>
+                        <th>판정</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recent.map((item) => (
+                        <tr key={item.event_id}>
+                          <td>
+                            {item.city} {item.name} {item.year}
+                          </td>
+                          <td>{item.days}일</td>
+                          <td>{budget(item.budget_mwon)}</td>
+                          <td>
+                            {isEstimated(item)
+                              ? `${pct(item.lift_pct)} (${interval(item.lift_low, item.lift_high)})`
+                              : '추정 없음'}
+                          </td>
+                          <td>
+                            <StatusBadge status={item.status} lift={item.lift_pct} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {data.count > ROWS && <p className="note">최근 {ROWS}건만 적었습니다.</p>}
+              </>
+            )
+          }}
+        </Loaded>
+        <p className="note">지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다. 카드 매출만 다룹니다.</p>
+      </section>
+    </article>
+  )
+}
