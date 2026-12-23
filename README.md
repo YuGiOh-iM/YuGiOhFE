@@ -7,7 +7,7 @@ iM Digital Banker Academy 유희왕 팀 프로젝트이며 기간은 2026-12-21 
 
 **배포 주소**: https://yugiohfe.vercel.app · API는 https://yugiohbe.vercel.app/docs (Swagger)
 
-> 상태 (2026-12-23): 화면 5개가 API와 연결되어 있고 첫 화면은 3D 지도로 축제를 찾습니다. 예산 검토서는 날짜별 그래프가 있고, 브라우저 인쇄로 A4 PDF를 만듭니다. 돌아보기와 새 축제 계획 화면은 주소로 이어져 있어 지난 축제와 같은 조건으로 계획을 열 수 있습니다.
+> 상태 (2026-12-23): 화면 6개가 API와 연결되어 있고 첫 화면은 3D 지도로 축제를 찾습니다. 예산 검토서는 날짜별 그래프가 있고, 브라우저 인쇄로 A4 PDF를 만듭니다. 축제 기획은 돌아보기, 비슷한 축제 찾기, 기획 메모가 주소로 이어져 있어 지난 축제의 조건을 들고 넘어갑니다.
 
 ## 실행
 
@@ -27,10 +27,13 @@ npm run dev        # http://localhost:5173
 | ID | 주소 | 화면 | 파일 |
 |---|---|---|---|
 | S-01 | `/` | 첫 화면 | `src/pages/Home.tsx` |
-| S-02 | `/festivals` | 축제 고르기 | `src/pages/FestivalList.tsx` |
+| S-02 | `/budget` | 예산 검토: 시별 축제 비교 | `src/pages/Budget.tsx` |
 | S-03 | `/festivals/:eventId` | 예산 검토서 | `src/pages/BudgetSheet.tsx` |
 | S-04 | `/festivals/:eventId/review` | 축제 돌아보기 | `src/pages/Review.tsx` |
-| S-05 | `/plan` | 새 축제 계획 | `src/pages/Plan.tsx` |
+| S-05 | `/plan` | 축제 기획: 비슷한 축제 찾기 | `src/pages/Plan.tsx` |
+| S-06 | `/plan/memo` | 기획 메모 한 장 | `src/pages/Memo.tsx` |
+
+메뉴는 하는 일에 따라 둘입니다. **예산 검토**는 S-02에서 S-03으로, **축제 기획**은 S-04, S-05, S-06 순서로 이어집니다. 옛 주소 `/festivals`는 `/budget`으로 보냅니다.
 
 화면마다 보여 줄 것은 노션 [화면 명세](https://app.notion.com/p/43d248efae2081c8b583f3fa1ece45a4)에 있습니다. 숫자 표시는 `src/format.ts`에 모아 둡니다.
 
@@ -39,6 +42,7 @@ npm run dev        # http://localhost:5173
 ## 표시 규칙
 
 - `공개` 상태인 축제만 순위에 넣습니다. `효과 불분명`은 상세 화면에서 수치와 구간을 보여 주고, `검증 부족`은 사유를 표시합니다. `장기`(11일 이상)는 목록에만 표시합니다.
+- 화면에는 판정을 처음 보는 사람도 아는 말로 씁니다. `공개`는 증가 추정이나 감소 추정, `검증 부족`은 자료 부족, `장기`는 11일 이상입니다(`src/options.ts`).
 - 순증률은 항상 불확실성 구간과 함께 보여 줍니다.
 - "지역 내 카드 매출 순증 추정"이라고 씁니다. "효과 증명"이나 "외지인 소비"라고 쓰지 않습니다.
 - 시간대 · 연령 · 성별 변화는 축제 전 같은 요일과 비교한 구성비 차이(`%p`)입니다. 축제 효과 추정치와 구분해 표기합니다.

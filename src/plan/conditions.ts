@@ -22,11 +22,18 @@ export function toFilter(params: URLSearchParams): SimilarFilter {
   return known as SimilarFilter
 }
 
+/** 고른 조건을 읽을 말로 바꾼다. 예: 기간 1~3일 */
+export const chosenLabels = (params: URLSearchParams) =>
+  CONDITIONS.flatMap(({ key, label, options }) => {
+    const chosen = options.find(([option]) => option === params.get(key))
+    return chosen ? [`${label} ${chosen[1]}`] : []
+  })
+
 const SEASONS = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter']
 
-/** 지난 축제와 같은 조건으로 계획 화면을 여는 주소 */
-export function planPath(festival: Pick<FestivalItem, 'type' | 'start' | 'main_dong_name' | 'holiday_overlap'>) {
-  const params = new URLSearchParams()
+/** 지난 축제에서 시작해 같은 조건으로 계획 화면을 여는 주소 */
+export function planPath(festival: Pick<FestivalItem, 'event_id' | 'type' | 'start' | 'main_dong_name' | 'holiday_overlap'>) {
+  const params = new URLSearchParams({ from: festival.event_id })
   if (festival.type !== '장기') params.set('length', festival.type === '주말 단발형' ? 'short' : 'week')
   const month = Number(festival.start.slice(5, 7))
   params.set('season', SEASONS[month - 1] ?? '')

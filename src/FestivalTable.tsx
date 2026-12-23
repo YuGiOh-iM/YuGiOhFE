@@ -38,7 +38,7 @@ export function FestivalTable({ items }: { items: FestivalItem[] }) {
               <td>{item.main_dong_name ?? '모름'}</td>
               <td>{budget(item.budget_mwon)}</td>
               <td>
-                <StatusBadge status={item.status} />
+                <StatusBadge status={item.status} lift={item.lift_pct} />
               </td>
               <td>{publishedLift(item)}</td>
               <td className="links">

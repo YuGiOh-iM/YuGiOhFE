@@ -43,7 +43,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         </p>
         <h1>{verdict(festival.status, festival.lift_pct)}</h1>
         <p className="hero-status">
-          <StatusBadge status={festival.status} />
+          <StatusBadge status={festival.status} lift={festival.lift_pct} />
           {festival.status_reason && ` 사유: ${festival.status_reason}`}
         </p>
 
@@ -111,7 +111,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
                     </td>
                     <td>{eokChange(result.lift_won)}</td>
                     <td>
-                      <StatusBadge status={result.status} />
+                      <StatusBadge status={result.status} lift={result.lift_pct} />
                     </td>
                   </tr>
                 ))}

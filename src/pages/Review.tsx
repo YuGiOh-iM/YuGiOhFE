@@ -6,6 +6,7 @@ import { Hero } from '../decor/Hero'
 import { festivalPath } from '../FestivalTable'
 import { pctPoint } from '../format'
 import { planPath } from '../plan/conditions'
+import { PlanSteps } from '../plan/PlanSteps'
 import { headline } from '../review/headline'
 
 const QUESTIONS = [
@@ -24,6 +25,7 @@ export function Review() {
       {({ festival, composition }) => (
         <article className="sheet">
           <Hero>
+            <PlanSteps current={0} from={eventId} search={planPath(festival).split('?')[1]!} />
             <p className="hero-top">
               <Link to={festivalPath(eventId)}>예산 검토서 보기</Link>
             </p>
@@ -61,7 +63,7 @@ export function Review() {
               <p>기간, 계절, 장소, 공휴일이 비슷했던 다른 축제의 예산과 효과를 함께 보세요.</p>
             </div>
             <Link className="open" to={planPath(festival)}>
-              비슷한 조건으로 새 축제 계획하기
+              비슷한 축제 찾기
             </Link>
           </section>
         </article>

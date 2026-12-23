@@ -43,7 +43,7 @@ header::after { background-image: url('./decor/garland-lights.webp'); animation:
 nav { display: flex; gap: 6px; }
 nav a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 99px; color: inherit; font-size: 18px; font-weight: 700; text-decoration: none; }
 nav a:hover { background: rgb(255 255 255 / 0.16); }
-nav a.active { background: #fff; color: var(--red); }
+nav a[aria-current] { background: #fff; color: var(--red); }
 .sample-notice { margin: 0 0 0 auto; font-size: 14px; }
 header:has(+ main .finder) { background: none; }
 
@@ -83,8 +83,10 @@ td:has(.with-ornament) { padding-block: 10px; }
 
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 14px; font-weight: 600; line-height: 1.5; background: #f1eeee; color: var(--muted); white-space: nowrap; }
 .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.badge[data-status='공개'] { background: #e0f0e9; color: var(--green); }
+.badge[data-status='증가 추정'] { background: #e0f0e9; color: var(--green); }
 .badge[data-status='효과 불분명'] { background: #fcf0e0; color: #8a4b0a; }
+
+.badge[data-status='감소 추정'] { background: #fae6e8; color: var(--red); }
 
 .table-scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
@@ -93,7 +95,6 @@ th, td { text-align: left; padding: 16px 20px 16px 0; border-bottom: 1px solid v
 thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weight: 500; }
 .links a + a { margin-left: 14px; }
 
-.filters { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 .field { display: grid; gap: 6px; font-size: 16px; font-weight: 600; color: #fff; }
 .field select { min-width: 150px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); font-size: 17px; }
 .list-count { margin: 0 0 12px; font-weight: 700; font-size: 18px; }
@@ -104,6 +105,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .lift-plot s { top: 0; bottom: 0; border-left: 1px solid #b5acac; }
 .lift-plot i { top: calc(50% - 2px); height: 4px; border-radius: 2px; background: var(--green); opacity: 0.35; }
 .lift-plot b { top: calc(50% - 7px); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--green); }
+.lift-plot[data-status='감소 추정'] :is(i, b) { background: var(--red); }
 .lift-plot[data-status='효과 불분명'] i { background: var(--amber); }
 .lift-plot[data-status='효과 불분명'] b { background: #fff; border: 3px solid var(--amber); }
 
@@ -259,7 +261,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .next-plan p { color: #cfe0d8; }
 .next-plan .open { background: #fff; color: var(--pine); }
 
-/* ---- 새 축제 계획 ---- */
+/* ---- 축제 기획 ---- */
 .conditions { display: grid; grid-template-columns: repeat(2, max-content); gap: 22px 40px; margin-top: 32px; }
 .conditions fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .conditions legend { margin-bottom: 8px; padding: 0; font-size: 16px; font-weight: 600; color: #fff; }
@@ -285,7 +287,56 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .similar-none { grid-column: span 2; color: var(--muted); font-size: 15px; }
 .similar .badge { justify-self: end; }
 
-@media (max-width: 820px) {
+/* ---- 예산 검토: 한 시의 축제를 나란히 ---- */
+.one-column { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+.compare { margin: 0; padding: 0; list-style: none; }
+.compare-head { margin: 24px 0 8px; font-size: 14px; color: var(--muted); }
+.compare-head > :nth-child(4) { grid-column: span 2; }
+.compare-head > :last-child { text-align: right; }
+.compare-head, .compare li { display: grid; grid-template-columns: minmax(0, 1.5fr) 148px 132px minmax(0, 1fr) 124px 100px; gap: 4px 20px; }
+.compare li { align-items: center; min-height: 104px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.compare small { display: block; font-size: 14px; color: var(--muted); }
+.compare-name a { font-weight: 600; font-size: 17px; line-height: 1.4; color: var(--ink); text-decoration-color: var(--bar); }
+.compare :is(.compare-budget, .compare-lift) strong { font-size: 19px; letter-spacing: -0.03em; }
+.compare-none { grid-column: span 2; color: var(--muted); font-size: 15px; }
+.compare .badge { justify-self: end; }
+.year-bars { display: flex; gap: 2px; }
+.year-bars a { display: grid; gap: 4px; justify-items: center; width: 32px; color: var(--muted); font-size: 13px; line-height: 1.2; text-decoration: none; }
+.year-bars a:hover { color: var(--ink); text-decoration: underline; }
+.year-bars a > span { display: flex; align-items: flex-end; width: 22px; height: 48px; border-bottom: 1px solid #b5acac; }
+.year-bars i { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--bar); }
+.year-bars a:last-child { color: var(--ink); font-weight: 600; }
+.year-bars a:last-child i { background: var(--green); }
+.more { width: 100%; min-height: 48px; margin-top: 20px; font-weight: 600; cursor: pointer; }
+.more:hover { background: var(--snow); }
+.all-years summary { min-height: 32px; font-weight: 600; cursor: pointer; }
+.all-years[open] summary { margin-bottom: 16px; }
+
+/* ---- 축제 기획의 세 단계와 기획 메모 ---- */
+.steps { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0 0 28px; padding: 0; list-style-position: inside; color: var(--on-red); font-size: 16px; }
+.steps [aria-current] { color: #fff; font-weight: 700; }
+.hero > .steps + h1 { margin-top: 0; }
+.start-from { max-width: 440px; margin-top: 28px; }
+.memo-form { display: grid; gap: 20px; }
+.memo-form h2, .memo-form .note { margin: 0; }
+.memo-form label { display: grid; gap: 6px; font-weight: 600; }
+.memo-form textarea { width: 100%; padding: 12px 14px; border: 1px solid #b5acac; border-radius: 12px; font: inherit; font-weight: 400; color: inherit; resize: vertical; field-sizing: content; }
+.memo-form textarea::placeholder { color: var(--muted); }
+
+/* 첫 화면에서 하려는 일로 바로 들어가는 두 칸 */
+.open-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-block: 22px 24px; }
+.open-two .open { margin: 0; padding-inline: 8px; }
+.open-plain { background: #fff; color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
+.open-plain:hover { background: #fff3f4; }
+.entries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; padding-block: 56px 0; }
+.entries a { display: grid; gap: 10px; align-content: start; padding: 36px 40px; border-radius: 24px; background: var(--red); color: #fff; text-decoration: none; }
+.entries a + a { background: var(--pine); }
+.entries b { font-size: clamp(22px, 2.3vw, 26px); line-height: 1.35; letter-spacing: -0.03em; }
+.entries span { color: rgb(255 255 255 / 0.86); }
+.entries strong { justify-self: start; margin-top: 12px; padding: 11px 20px; border-radius: 12px; background: #fff; color: var(--red); }
+.entries a + a strong { color: var(--pine); }
+
+@media screen and (max-width: 820px) {
   .page { padding-inline: 20px; }
   footer { width: calc(100% - 40px); }
   header { min-height: 0; padding: 8px 20px 6px; gap: 0 12px; justify-content: space-between; }
@@ -336,9 +387,19 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
   .next-step .open { flex: 1; }
   .conditions { gap: 18px; margin-top: 28px; }
   .segments span { padding: 0 13px; }
-  .filters { display: grid; grid-template-columns: 1fr 1fr; }
   .field select { min-width: 0; width: 100%; }
   .similar li { grid-template-columns: minmax(0, 1fr) auto; padding: 18px 0; }
+  .entries { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 32px 0; }
+  .entries a { padding: 28px 22px; border-radius: 20px; }
+  .steps { gap: 2px 16px; margin-bottom: 20px; font-size: 15px; }
+  .compare-head { display: none; }
+  .compare { margin-top: 16px; }
+  .compare li { grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; padding: 20px 0; }
+  .compare .badge { grid-area: 1 / 2; }
+  .compare .year-bars { grid-area: 2 / 2; justify-self: end; }
+  .compare .lift-plot { grid-column: 1; }
+  .compare-lift { text-align: right; }
+  .compare-none { grid-column: 1 / -1; }
   .similar .badge { grid-area: 1 / 2; }
   .similar-budget { grid-column: 1; }
   .similar-budget small { display: inline; }
@@ -350,7 +411,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
   @page { size: A4; margin: 10mm; }
   * { print-color-adjust: exact; }
   :root { font-size: 12px; line-height: 1.4; --on-red: var(--muted); --on-red-line: var(--line); }
-  nav, .brand, .hero-top, .hero-actions, .sheet .next-step, .daily-table { display: none; }
+  nav, .brand, .hero-top, .steps, .hero .conditions, .more, .memo-form .note, .memo-form label:has(:placeholder-shown), .memo-form [data-field='name'], .all-years, .sheet section:has(> .all-years), .hero-actions, .sheet .next-step, .daily-table { display: none; }
   body { background: none; }
   header::before, header::after, .hero-snow, .hero-tree, .before-change::before, .history-budget i::before { display: none; }
   header { min-height: 0; padding: 0 0 4px; background: none; }
@@ -388,6 +449,20 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
   .history-budget i { width: 76px; margin-top: 0; }
   .history-budget { height: 84px; margin-bottom: 2px; font-size: 11px; }
   .history-lift strong { font-size: 15px; }
+  :focus-visible, .memo-form textarea { outline: 0 !important; }
+  .memo-form { gap: 10px; }
+  .memo-form:not(:has(textarea:not(:placeholder-shown))) { display: none; }
+  .memo-form label { gap: 0; }
+  .memo-form textarea { padding: 0; border: 0; resize: none; }
+  .plan-answer { padding: 0; background: none; box-shadow: none; }
+  .plan-answer dd:not(.note) { font-size: 20px; }
+  .compare-head, .compare li { grid-template-columns: minmax(0, 1.5fr) 110px 132px minmax(0, 1fr) 100px 84px; gap: 2px 12px; }
+  .compare-head { margin: 10px 0 4px; font-size: 11px; }
+  .compare .year-bars a > span { height: 30px; }
+  .compare li { min-height: 0; padding: 5px 0; break-inside: avoid; }
+  .compare-name a { font-size: 13px; text-decoration: none; }
+  .compare :is(.compare-budget, .compare-lift) strong { font-size: 14px; }
+  .compare small { font-size: 11px; }
   .checks label { padding: 5px 0; }
   .checks input { width: 14px; height: 14px; margin-top: 1px; }
 }

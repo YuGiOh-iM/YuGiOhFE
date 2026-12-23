@@ -25,6 +25,7 @@ export const useFestivals = (query: FestivalFilter) =>
   useQuery({
     queryKey: ['festivals', query],
     queryFn: () => unwrap(api.GET('/api/festivals', { params: { query } })),
+    placeholderData: keepPreviousData,
   })
 
 export const useFestival = (eventId: string) =>

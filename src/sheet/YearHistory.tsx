@@ -16,7 +16,7 @@ export function YearHistory({ years, current }: { years: FestivalItem[]; current
             {item.budget_mwon !== null && largest > 0 && <i style={{ height: `${(item.budget_mwon / largest) * 70}%` }} />}
           </span>
           <b>{item.event_id === current ? item.year : <Link to={festivalPath(item.event_id)}>{item.year}</Link>}</b>
-          <StatusBadge status={item.status} />
+          <StatusBadge status={item.status} lift={item.lift_pct} />
           {item.lift_pct !== null && item.lift_low !== null && item.lift_high !== null && (
             <span className="history-lift">
               <strong>{pct(item.lift_pct)}</strong>

@@ -17,3 +17,11 @@ export function liftScale(items: { lift_low: number; lift_high: number }[]) {
   const position = (value: number) => ((value - low + pad) / (high - low + pad * 2)) * 100
   return position
 }
+
+/** 추정한 축제를 판정마다 센 문장. 범위만 보고 효과가 크다고 읽지 않게 함께 쓴다. */
+export function tally(items: FestivalItem[]) {
+  const estimated = items.filter(isEstimated)
+  const confirmed = estimated.filter((item) => item.status === '공개')
+  const down = confirmed.filter((item) => item.lift_pct < 0).length
+  return `증가 ${confirmed.length - down}, 감소 ${down}, 불분명 ${estimated.length - confirmed.length}`
+}
