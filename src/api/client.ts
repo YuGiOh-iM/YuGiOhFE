@@ -4,6 +4,7 @@ import type { components, paths } from './schema'
 export type FestivalItem = components['schemas']['FestivalItem']
 export type FestivalDetail = components['schemas']['FestivalDetailResponse']
 export type ResultItem = components['schemas']['ResultItem']
+export type NearbyTotal = components['schemas']['Nearby']
 export type DailyItem = components['schemas']['DailyItem']
 export type Status = components['schemas']['Status']
 
