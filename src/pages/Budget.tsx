@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router'
-import { useFestivals } from '../api/queries'
+import { useFestivals, useSummary } from '../api/queries'
 import { CompareList } from '../budget/CompareList'
 import { festivalRows, summarize } from '../budget/compare'
 import { Choices, Loaded, Select } from '../components'
@@ -23,6 +23,7 @@ export function Budget() {
       },
       { replace: true },
     )
+  const chance = useSummary().data?.expected_false_positive
   const query = useFestivals({ city: city || undefined, category: category || undefined })
 
   return (
@@ -89,6 +90,13 @@ export function Budget() {
                   세로선(0%)에 걸치면 효과가 있었다고 말하기 어렵습니다.
                 </p>
                 <CompareList rows={rows} />
+                {chance !== undefined && (
+                  <p className="note">
+                    판정을 볼 때 주의하세요. 효과가 없어도 우연히 증가나 감소로 나올 수 있는 축제가 분석한 전체에서{' '}
+                    {chance < 1 ? '1건 미만' : `최대 약 ${Math.round(chance)}건`}입니다. 효과 불분명은 효과가 없다는 뜻이
+                    아닙니다.
+                  </p>
+                )}
               </section>
               <section>
                 <details className="all-years">
