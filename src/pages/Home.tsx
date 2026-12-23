@@ -1,34 +1,25 @@
 import { useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { FestivalItem } from '../api/client'
-import { useFestivals, useSummary } from '../api/queries'
+import { useFestivals } from '../api/queries'
 import { Loaded } from '../components'
-import { interval, pct, pctPoint } from '../format'
 import { FestivalCard } from '../map/FestivalCard'
 import { FestivalMap } from '../map/FestivalMap'
 import { FestivalPicker } from '../map/FestivalPicker'
-import { LiftPlot } from '../plan/LiftPlot'
-import { liftScale } from '../plan/scale'
 import { matches, sameFestival } from '../map/search'
 
 const ALL = {}
 
 export function Home() {
   const festivals = useFestivals(ALL)
+  if (festivals.data) return <Finder festivals={festivals.data.items} />
   return (
-    <>
-      {festivals.data ? (
-        <Finder festivals={festivals.data.items} />
-      ) : (
-        <section className="finder">
-          <div className="finder-panel">
-            <Intro />
-            <Loaded query={festivals}>{() => null}</Loaded>
-          </div>
-        </section>
-      )}
-      <Findings />
-    </>
+    <section className="finder">
+      <div className="finder-panel">
+        <Intro />
+        <Loaded query={festivals}>{() => null}</Loaded>
+      </div>
+    </section>
   )
 }
 
@@ -106,62 +97,5 @@ function Finder({ festivals }: { festivals: FestivalItem[] }) {
         </p>
       </div>
     </section>
-  )
-}
-
-/** 축제 전체를 모아 본 결과. 분석이 끝난 값만 보여 준다. */
-function Findings() {
-  const { data } = useSummary()
-  if (!data) return null
-  const { inflation_median: median, inflation_min: min, inflation_max: max } = data
-  const { placebo_median: placebo, placebo_low: low, placebo_high: high } = data
-  const position = liftScale(data.types)
-  return (
-    <div className="page findings">
-      {(data.headline !== null || median !== null) && (
-        <section>
-          <h2>{data.headline ?? '전후 비교는 얼마나 정확할까요?'}</h2>
-          {median !== null && min !== null && max !== null && (
-            <>
-              <p className="big">{pctPoint(median)}</p>
-              <p>
-                축제 전후만 비교한 값과 모델이 추정한 효과의 차이입니다. 가운데 값이고, 축제마다 {pctPoint(min)} ~{' '}
-                {pctPoint(max)}로 다릅니다.
-              </p>
-            </>
-          )}
-          {placebo !== null && low !== null && high !== null && (
-            <p>
-              축제가 없던 동에서도 전후 비교는 보통 {pctPoint(placebo)}, 90%는 {pctPoint(low)} ~ {pctPoint(high)} 안에서
-              빗나갔습니다.
-            </p>
-          )}
-        </section>
-      )}
-      {data.types.length > 0 && (
-        <section>
-          <h2>축제 유형별 평균 순증률</h2>
-          <ul className="types">
-            {data.types.map((type) => (
-              <li key={type.type}>
-                <span>
-                  <b>{type.type}</b>
-                  <small>{type.count}건</small>
-                </span>
-                <LiftPlot value={type} position={position} />
-                <span>
-                  <strong>{pct(type.lift_pct)}</strong>
-                  <small>{interval(type.lift_low, type.lift_high)}</small>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="note">
-            점은 평균 추정, 가로선은 90% 구간, 세로선은 0%입니다. 효과가 없어도 우연히 증가나 감소로 판정될 수 있는
-            축제는 최대 {data.expected_false_positive.toFixed(1)}건입니다.
-          </p>
-        </section>
-      )}
-    </div>
   )
 }
