@@ -55,7 +55,7 @@ export function Review() {
               </div>
             </>
           )}
-          <section className="next-plan">
+          <section className="next-step next-plan">
             <div>
               <h2>내년에는 무엇을 바꿔 볼까요?</h2>
               <p>기간, 계절, 장소, 공휴일이 비슷했던 다른 축제의 예산과 효과를 함께 보세요.</p>

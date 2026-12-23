@@ -73,10 +73,11 @@ td:has(.with-ornament) { padding-block: 10px; }
 @media (prefers-reduced-motion: reduce) { header::after, .hero-snow::before, .hero-tree::after { animation: none; } }
 .hero a { color: inherit; }
 .hero .note, .hero p { color: var(--on-red); }
-.hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; min-height: 44px; margin: 0 0 28px; font-size: 16px; }
+.hero-top { margin: 0 0 24px; font-size: 16px; }
 .hero-top a { font-weight: 600; }
-.hero-top button { min-height: 44px; border-color: #fff; background: #fff; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; }
-.hero-top button:hover { background: #ffecec; }
+.hero-actions { margin: 28px 0 0; }
+.hero-actions button { padding: 0 22px; border-radius: 12px; min-height: 48px; border-color: #fff; background: #fff; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; }
+.hero-actions button:hover { background: #ffecec; }
 .hero-name { margin: 0 0 10px; font-size: 17px; }
 .hero-name b { color: #fff; font-weight: 600; }
 
@@ -233,8 +234,11 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .before-change a { color: var(--gold); }
 .before-change input { accent-color: var(--gold); }
 .before-change :focus-visible { outline-color: var(--gold); }
-.next-link { display: flex; justify-content: center; margin: 36px 0 0; }
-.next-link .open { margin: 0; padding-inline: 36px; font-size: 18px; }
+/* 다음 화면으로 이어 주는 칸 */
+.sheet .next-step { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; padding-bottom: 36px; }
+.next-step h2 { margin: 0 0 6px; }
+.next-step p { margin: 0; color: var(--muted); }
+.next-step .open { margin: 0; padding: 14px 24px; }
 
 /* ---- 축제 돌아보기 ---- */
 .share-key { margin: 0 0 16px 4px; font-size: 16px; }
@@ -251,10 +255,9 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .share-bar[data-key='now'] { font-weight: 600; }
 .share-bar[data-key='now'] i { background: var(--green); }
 .share-bar[data-key='before'] { color: var(--muted); }
-.sheet .next-plan { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; padding-bottom: 36px; background: var(--pine); color: #fff; }
-.next-plan h2 { margin: 0 0 6px; }
-.next-plan p { margin: 0; color: #cfe0d8; }
-.next-plan .open { margin: 0; padding: 14px 24px; background: #fff; color: var(--pine); }
+.sheet .next-plan { background: var(--pine); color: #fff; }
+.next-plan p { color: #cfe0d8; }
+.next-plan .open { background: #fff; color: var(--pine); }
 
 /* ---- 새 축제 계획 ---- */
 .conditions { display: grid; grid-template-columns: repeat(2, max-content); gap: 22px 40px; margin-top: 32px; }
@@ -297,7 +300,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
   .hero-tree { right: -4px; bottom: 28px; height: 134px; }
   .hero-snow { background-size: 100% 5px, 160% 64px; }
   .hero-snow::before { display: none; }
-  .hero-top { margin-bottom: 20px; }
+  .hero-top { margin-bottom: 16px; }
 
   .finder { display: block; margin: 0; padding: 0 0 30px; min-height: 0; }
   header:has(+ main .finder) { background: var(--red); }
@@ -330,7 +333,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
   .shares { gap: 48px; }
   .plan-answer, .no-match { padding: 24px 20px; border-radius: 20px; }
   .sheet .before-change { margin-top: 40px; padding-top: 48px; }
-  .next-plan .open { flex: 1; }
+  .next-step .open { flex: 1; }
   .conditions { gap: 18px; margin-top: 28px; }
   .segments span { padding: 0 13px; }
   .filters { display: grid; grid-template-columns: 1fr 1fr; }
@@ -347,7 +350,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
   @page { size: A4; margin: 10mm; }
   * { print-color-adjust: exact; }
   :root { font-size: 12px; line-height: 1.4; --on-red: var(--muted); --on-red-line: var(--line); }
-  nav, .brand, .hero-top, .next-link, .daily-table { display: none; }
+  nav, .brand, .hero-top, .hero-actions, .sheet .next-step, .daily-table { display: none; }
   body { background: none; }
   header::before, header::after, .hero-snow, .hero-tree, .before-change::before, .history-budget i::before { display: none; }
   header { min-height: 0; padding: 0 0 4px; background: none; }

@@ -33,9 +33,6 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
       <Hero>
         <p className="hero-top">
           <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>지도로 돌아가기</Link>
-          <button type="button" onClick={() => window.print()}>
-            인쇄하거나 PDF로 저장
-          </button>
         </p>
         <p className="hero-name">
           <b>
@@ -74,6 +71,11 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
             </dl>
           </div>
         )}
+        <p className="hero-actions">
+          <button type="button" onClick={() => window.print()}>
+            인쇄하거나 PDF로 저장
+          </button>
+        </p>
       </Hero>
 
       {daily.length > 0 && (
@@ -148,11 +150,15 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           ))}
         </ul>
       </section>
-      <p className="next-link">
+      <section className="next-step">
+        <div>
+          <h2>언제, 어디에서 더 썼을까요?</h2>
+          <p>시간대, 업종, 연령, 성별로 축제 때의 소비 모습을 살펴보세요.</p>
+        </div>
         <Link className="open" to={`${festivalPath(festival.event_id)}/review`}>
           이 축제 돌아보기
         </Link>
-      </p>
+      </section>
     </article>
   )
 }
