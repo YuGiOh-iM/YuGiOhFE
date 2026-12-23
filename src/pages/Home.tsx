@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { useFestivals, useSummary } from '../api/queries'
 import { Loaded } from '../components'
@@ -27,7 +27,6 @@ export function Home() {
           </div>
         </section>
       )}
-      <Entries />
       <Findings />
     </>
   )
@@ -109,22 +108,6 @@ function Finder({ festivals }: { festivals: FestivalItem[] }) {
     </section>
   )
 }
-
-/** 지도에서 축제를 고르지 않아도 하려는 일로 바로 들어가게 한다. */
-const Entries = () => (
-  <div className="page entries">
-    <Link to="/budget">
-      <b>내년 예산을 검토하고 있어요</b>
-      <span>시를 고르면 축제마다 결산, 해마다의 변화, 매출 효과를 나란히 보고 검토서를 인쇄합니다.</span>
-      <strong>예산 검토 시작하기</strong>
-    </Link>
-    <Link to="/plan">
-      <b>다음 축제를 준비하고 있어요</b>
-      <span>지난 축제를 돌아보고, 조건이 비슷한 축제의 예산과 효과를 찾아 한 장짜리 기획 메모로 만듭니다.</span>
-      <strong>축제 기획 시작하기</strong>
-    </Link>
-  </div>
-)
 
 /** 축제 전체를 모아 본 결과. 분석이 끝난 값만 보여 준다. */
 function Findings() {

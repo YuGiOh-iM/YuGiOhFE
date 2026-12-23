@@ -67,14 +67,9 @@ export function FestivalCard({ festival, years, onPick, onBack }: Props) {
           ))}
         </div>
       )}
-      <p className="open-two">
-        <Link className="open" to={festivalPath(festival.event_id)}>
-          예산 검토서 보기
-        </Link>
-        <Link className="open open-plain" to={`${festivalPath(festival.event_id)}/review`}>
-          축제 돌아보기
-        </Link>
-      </p>
+      <Link className="open" to={festivalPath(festival.event_id)}>
+        예산 검토서 보기
+      </Link>
     </article>
   )
 }
