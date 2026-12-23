@@ -1,5 +1,5 @@
 import type { NearbyTotal } from '../api/client'
-import { eokChange, interval, pct } from '../format'
+import { interval, pct } from '../format'
 
 const MEANING: Record<NearbyTotal['verdict'], string> = {
   늘었다: '옆 동네 매출도 함께 늘어난 것으로 추정됩니다.',
@@ -18,7 +18,6 @@ export function Nearby({ nearby }: { nearby: NearbyTotal }) {
             <tr>
               <th>지역</th>
               <th>축제가 없었을 때와 비교 (90% 구간)</th>
-              <th>금액 추정</th>
             </tr>
           </thead>
           <tbody>
@@ -27,14 +26,12 @@ export function Nearby({ nearby }: { nearby: NearbyTotal }) {
               <td>
                 <b>{pct(nearby.change_pct)}</b> ({interval(nearby.change_low, nearby.change_high)})
               </td>
-              <td>{eokChange(nearby.change_won)}</td>
             </tr>
             <tr>
               <td>축제가 열린 동과 합치면</td>
               <td>
                 <b>{pct(nearby.combined_pct)}</b> ({interval(nearby.combined_low, nearby.combined_high)})
               </td>
-              <td>{eokChange(nearby.combined_won)}</td>
             </tr>
           </tbody>
         </table>

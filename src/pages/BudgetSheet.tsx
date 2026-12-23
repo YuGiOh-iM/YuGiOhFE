@@ -1,11 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { Link, useParams } from 'react-router'
 import type { FestivalDetail } from '../api/client'
+import { changeFrom } from '../budget/compare'
 import { useFestival, useFestivals } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
 import { Hero } from '../decor/Hero'
 import { festivalPath } from '../FestivalTable'
-import { budget, eokChange, interval, pct } from '../format'
+import { budget, budgetChange, interval, pct } from '../format'
 import { sameFestival } from '../map/search'
 import { verdict } from '../options'
 import { checksFor } from '../sheet/checks'
@@ -27,6 +28,10 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const { festival, results, daily } = detail
   const festivals = useFestivals(ALL)
   const years = festivals.data ? sameFestival(festivals.data.items, festival) : []
+  const change = changeFrom(
+    years.filter((item) => item.start < festival.start),
+    festival,
+  )
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
@@ -39,7 +44,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
             {festival.name} {festival.year}
           </b>{' '}
           {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} ({festival.days}
-          일), 결산 {budget(festival.budget_mwon)}
+          일){!total && `, 결산 ${budget(festival.budget_mwon)}`}
         </p>
         <h1>{verdict(festival.status, festival.lift_pct)}</h1>
         <p className="hero-status">
@@ -59,15 +64,15 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
             </div>
             <dl className="amounts">
               <div>
-                <dt>순증 추정액</dt>
-                <dd>{eokChange(total.lift_won)}</dd>
+                <dt>이 해의 결산</dt>
+                <dd>{budget(festival.budget_mwon)}</dd>
               </div>
-              <div>
-                <dt>예산 1억 원당 순증 추정액</dt>
-                <dd>
-                  {festival.lift_per_100m_won === null ? '계산할 수 없음' : eokChange(festival.lift_per_100m_won)}
-                </dd>
-              </div>
+              {change && (
+                <div>
+                  <dt>{change.year}년 결산과 비교하면</dt>
+                  <dd>{budgetChange(change.mwon)}</dd>
+                </div>
+              )}
             </dl>
           </div>
         )}
@@ -97,7 +102,6 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
                   <th>업종</th>
                   <th>축제 전과 비교</th>
                   <th>축제가 없었을 때와 비교 (90% 구간)</th>
-                  <th>순증 추정액</th>
                   <th>판정</th>
                 </tr>
               </thead>
@@ -109,7 +113,6 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
                     <td>
                       <b>{pct(result.lift_pct)}</b> ({interval(result.lift_low, result.lift_high)})
                     </td>
-                    <td>{eokChange(result.lift_won)}</td>
                     <td>
                       <StatusBadge status={result.status} lift={result.lift_pct} />
                     </td>

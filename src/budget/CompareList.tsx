@@ -2,15 +2,10 @@ import { Link } from 'react-router'
 import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
-import { budget, interval, pct } from '../format'
+import { budget, budgetChange, interval, pct } from '../format'
 import { LiftPlot } from '../plan/LiftPlot'
 import { isEstimated, liftScale } from '../plan/scale'
 import type { FestivalRow } from './compare'
-
-const change = (mwon: number) => {
-  const eok = Math.abs(mwon / 100).toFixed(1)
-  return Number(eok) === 0 ? '비슷' : `${mwon > 0 ? '+' : '−'}${eok}억 원`
-}
 
 /** 한 시의 축제를 결산, 연도별 변화, 효과로 나란히 견준다. 효과는 모두 같은 축에 그린다. */
 export function CompareList({ rows }: { rows: FestivalRow[] }) {
@@ -40,7 +35,7 @@ export function CompareList({ rows }: { rows: FestivalRow[] }) {
               <strong>{budget(latest.budget_mwon)}</strong>
               {diff && (
                 <small>
-                  {diff.year}년보다 {change(diff.mwon)}
+                  {diff.year}년보다 {budgetChange(diff.mwon)}
                 </small>
               )}
             </span>
