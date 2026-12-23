@@ -1,92 +1,85 @@
-import { useState } from 'react'
-import { type SimilarFilter, useSimilar } from '../api/queries'
-import { Loaded, Select } from '../components'
-import { FestivalTable } from '../FestivalTable'
+import { useSearchParams } from 'react-router'
+import { useSimilar } from '../api/queries'
+import { Loaded } from '../components'
 import { budget, interval } from '../format'
+import { CONDITIONS, toFilter } from '../plan/conditions'
+import { SimilarList } from '../plan/SimilarList'
 
 const FEW = 5
 
 export function Plan() {
-  const [filter, setFilter] = useState<SimilarFilter>({})
-  const query = useSimilar(filter)
-  const set = (key: 'length' | 'season' | 'place') => (value: string) =>
-    setFilter((previous) => ({ ...previous, [key]: value || undefined }))
+  // 조건을 주소에 두어 돌아보기에서 이어 오거나 링크로 나눌 수 있게 한다.
+  const [params, setParams] = useSearchParams()
+  const query = useSimilar(toFilter(params))
+  const choose = (key: string, value: string) =>
+    setParams(
+      (previous) => {
+        if (value) previous.set(key, value)
+        else previous.delete(key)
+        return previous
+      },
+      { replace: true },
+    )
 
   return (
-    <>
-      <h1>새 축제 계획</h1>
-      <p className="lead">조건이 비슷한 지난 축제를 찾습니다. 새 축제의 매출을 예측하지는 않습니다.</p>
-      <div className="filters">
-        <Select
-          label="기간"
-          value={filter.length ?? ''}
-          onChange={set('length')}
-          options={[
-            ['short', '1~3일'],
-            ['week', '4~10일'],
-          ]}
-        />
-        <Select
-          label="계절"
-          value={filter.season ?? ''}
-          onChange={set('season')}
-          options={[
-            ['spring', '봄 (3~5월)'],
-            ['summer', '여름 (6~8월)'],
-            ['autumn', '가을 (9~11월)'],
-            ['winter', '겨울 (12~2월)'],
-          ]}
-        />
-        <Select
-          label="장소"
-          value={filter.place ?? ''}
-          onChange={set('place')}
-          options={[
-            ['dong', '동'],
-            ['eupmyeon', '읍·면'],
-          ]}
-        />
-        <Select
-          label="공휴일"
-          value={filter.holiday == null ? '' : String(filter.holiday)}
-          onChange={(value) =>
-            setFilter((previous) => ({ ...previous, holiday: value === '' ? undefined : value === 'true' }))
-          }
-          options={[
-            ['true', '겹침'],
-            ['false', '안 겹침'],
-          ]}
-        />
+    <article className="sheet">
+      <h1>어떤 축제를 준비하나요?</h1>
+      <p className="lead">조건이 비슷한 지난 축제의 예산과 효과를 찾습니다. 새 축제의 매출을 예측하지는 않습니다.</p>
+      <div className="conditions">
+        {CONDITIONS.map(({ key, label, options }) => (
+          <fieldset key={key}>
+            <legend>{label}</legend>
+            {[['', '상관없음'] as const, ...options].map(([value, text]) => (
+              <label key={value}>
+                <input
+                  type="radio"
+                  name={key}
+                  checked={(options.some(([option]) => option === params.get(key)) ? params.get(key) : '') === value}
+                  onChange={() => choose(key, value)}
+                />
+                <span>{text}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
       </div>
       <Loaded query={query}>
         {(data) =>
           data.count === 0 ? (
-            <p>조건이 비슷한 축제가 없습니다. 조건을 하나 줄여 보세요.</p>
+            <div role="status" className="no-match">
+              <p>조건이 모두 맞는 지난 축제가 없습니다. 조건을 하나씩 ‘상관없음’으로 바꿔 보세요.</p>
+              <button type="button" onClick={() => setParams({}, { replace: true })}>
+                조건 모두 지우기
+              </button>
+            </div>
           ) : (
             <>
-              <dl className="compare">
+              <dl className="plan-answer" aria-live="polite">
                 <div>
-                  <dt>비슷한 축제</dt>
-                  <dd className="number">{data.count}건</dd>
-                  {data.count < FEW && <dd>사례가 적으니 참고만 하세요.</dd>}
+                  <dt>비슷한 지난 축제</dt>
+                  <dd>{data.count}건</dd>
+                  {data.count < FEW && <dd className="note">사례가 적으니 참고만 하세요.</dd>}
                 </div>
                 <div>
                   <dt>결산 가운데 값</dt>
-                  <dd className="number">{budget(data.budget_median_mwon)}</dd>
+                  <dd>{budget(data.budget_median_mwon)}</dd>
                 </div>
                 <div>
-                  <dt>순증률 추정의 범위</dt>
-                  <dd className="number">
+                  <dt>순증률 추정이 가장 작은 축제 ~ 큰 축제</dt>
+                  <dd>
                     {data.lift_min !== null && data.lift_max !== null ? interval(data.lift_min, data.lift_max) : '분석 전'}
                   </dd>
-                  <dd>분석한 축제 {data.analyzed_count}건</dd>
+                  <dd className="note">순증률을 추정한 축제 {data.analyzed_count}건</dd>
                 </div>
               </dl>
-              <FestivalTable items={data.items} />
+              <section>
+                <h2>지난 축제는 효과가 어땠을까요?</h2>
+                <SimilarList items={data.items} />
+              </section>
             </>
           )
         }
       </Loaded>
-    </>
+    </article>
   )
 }

@@ -128,7 +128,7 @@ thead th { color: var(--muted); font-weight: 500; border-bottom: 2px solid var(-
 .sheet-top button { min-height: 44px; border-color: var(--green); color: var(--green); font-weight: 600; cursor: pointer; }
 .sheet-name { margin: 0; color: var(--muted); }
 .sheet-name b { color: var(--ink); }
-.sheet h1 { max-width: 20em; margin: 10px 0 12px; font: 400 clamp(30px, 4.4vw, 46px) / 1.2 'Do Hyeon', sans-serif; color: var(--red); }
+.sheet h1 { max-width: 20em; margin: 10px 0 12px; font: 400 clamp(30px, 4.4vw, 46px) / 1.2 'Do Hyeon', sans-serif; color: var(--red); text-wrap: balance; }
 .sheet h2 { font-size: 22px; }
 .answer { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px 48px; margin-top: 24px; padding: 24px 28px; background: var(--cream); border-radius: 6px; }
 .answer .split { margin: 0; }
@@ -172,6 +172,69 @@ thead th { color: var(--muted); font-weight: 500; border-bottom: 2px solid var(-
   .history-budget { font-size: 13px; }
   .history-budget i { width: 44px; }
   .history-lift strong { font-size: 17px; }
+}
+
+/* ---- 축제 돌아보기 ---- */
+.chart-key [data-key='before']::before { height: 12px; border: 0; background: #cdbfae; }
+.chart-key [data-key='now']::before { height: 12px; border: 0; background: var(--red); }
+.shares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; margin: 28px 0 44px; }
+.shares section { margin: 0; }
+.shares :is(th, td) { padding: 10px 8px 10px 0; }
+.shares tbody th { width: 27%; font-weight: 500; white-space: normal; }
+.shares :is(th, td):last-child { padding-right: 0; width: 76px; text-align: right; }
+.shares td b { font-size: 17px; }
+.share-bar { display: grid; grid-template-columns: minmax(0, 1fr) 50px; gap: 8px; align-items: center; font-size: 14px; line-height: 1.45; }
+.share-bar i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: #cdbfae; }
+.share-bar[data-key='now'] i { background: var(--red); }
+.share-bar[data-key='before'] { color: var(--muted); }
+.next-plan { padding: 24px 28px; background: var(--cream); border-radius: 6px; }
+.next-plan p { margin: 0; }
+.next-plan .open { display: inline-block; padding: 12px 24px; }
+
+/* ---- 새 축제 계획 ---- */
+.conditions { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 20px 56px; margin: 28px 0; }
+.conditions fieldset { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.conditions legend { margin-bottom: 6px; padding: 0; font-weight: 600; }
+.conditions label { position: relative; cursor: pointer; }
+.conditions input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.conditions span { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #cdb9a4; border-radius: 6px; }
+.conditions input:checked + span { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+.conditions input:focus-visible + span { outline: 3px solid var(--green); outline-offset: 2px; }
+.plan-answer { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 20px 40px; margin: 0; padding: 24px 28px; background: var(--cream); border-radius: 6px; }
+.plan-answer dd { margin: 0; font-variant-numeric: tabular-nums; }
+.plan-answer dd:not(.note) { font-size: 30px; font-weight: 700; line-height: 1.35; }
+.no-match { padding: 24px 28px; background: var(--cream); border-radius: 6px; }
+.no-match p { margin: 0 0 14px; }
+.no-match button { min-height: 44px; cursor: pointer; }
+.similar { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.similar li { display: grid; grid-template-columns: minmax(0, 1.3fr) 110px minmax(0, 1.5fr) 140px 92px; gap: 4px 20px; align-items: center; min-height: 72px; padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.similar small { display: block; font-size: 14px; color: var(--muted); }
+.similar-name a { font-weight: 600; }
+.similar-lift strong { font-size: 18px; }
+.similar-none { grid-column: span 2; color: var(--muted); font-size: 15px; }
+.similar .badge { justify-self: end; }
+.lift-plot { position: relative; align-self: stretch; margin: -8px 0; min-height: 40px; }
+.lift-plot > * { position: absolute; }
+.lift-plot s { top: 0; bottom: 0; border-left: 1px solid var(--grey); }
+.lift-plot i { top: calc(50% - 1px); height: 3px; border-radius: 2px; background: var(--green); }
+.lift-plot b { top: calc(50% - 6px); width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px #fff; }
+.lift-plot[data-status='효과 불분명'] i { background: #b9691f; }
+.lift-plot[data-status='효과 불분명'] b { background: #fff; border: 3px solid #b9691f; }
+
+@media (max-width: 820px) {
+  .shares, .conditions, .plan-answer { grid-template-columns: minmax(0, 1fr); }
+  .conditions { gap: 16px; }
+  .conditions fieldset { gap: 6px; }
+  .conditions span { padding: 0 12px; }
+  .plan-answer, .next-plan, .no-match { padding: 20px; }
+  .plan-answer dd:not(.note) { font-size: 24px; }
+  .similar li { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 0; }
+  .similar .badge { grid-area: 1 / 2; }
+  .similar-budget { grid-column: 1; }
+  .similar-budget small { display: inline; }
+  .similar-lift { grid-area: 2 / 2; text-align: right; }
+  .lift-plot, .similar-none { grid-column: 1 / -1; grid-row: 3; }
+  .lift-plot { margin: 0; }
 }
 
 @media print {
