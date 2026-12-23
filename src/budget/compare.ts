@@ -1,6 +1,12 @@
 import type { FestivalItem } from '../api/client'
 import { isEstimated } from '../plan/scale'
 
+/** 결산을 공시한 바로 앞 해와의 차이. 견줄 해가 없으면 null. */
+export function changeFrom(before: FestivalItem[], item: FestivalItem) {
+  const last = before.findLast((other) => other.budget_mwon !== null)
+  return item.budget_mwon !== null && last ? { year: last.year, mwon: item.budget_mwon - last.budget_mwon! } : null
+}
+
 export type FestivalRow = {
   name: string
   city: string
@@ -17,12 +23,7 @@ export function festivalRows(items: FestivalItem[]): FestivalRow[] {
     .map((group) => {
       const years = group.toSorted((a, b) => a.start.localeCompare(b.start))
       const latest = years.at(-1)!
-      const before = years.slice(0, -1).findLast((item) => item.budget_mwon !== null)
-      const change =
-        latest.budget_mwon !== null && before
-          ? { year: before.year, mwon: latest.budget_mwon - before.budget_mwon! }
-          : null
-      return { name: latest.name, city: latest.city, years, latest, change }
+      return { name: latest.name, city: latest.city, years, latest, change: changeFrom(years.slice(0, -1), latest) }
     })
     .sort((a, b) => (b.latest.budget_mwon ?? -1) - (a.latest.budget_mwon ?? -1) || a.name.localeCompare(b.name, 'ko'))
 }

@@ -114,7 +114,10 @@ export interface components {
          * @enum {string}
          */
         CompositionKind: "시간대" | "업종" | "연령" | "성별";
-        /** DailyItem */
+        /**
+         * DailyItem
+         * @description 매출액 대신 비율로 쓴 날짜별 매출. 이 축제에 넣은 모든 날짜의 `predicted` 평균이 1.0이다.
+         */
         DailyItem: {
             /**
              * Date
@@ -123,22 +126,22 @@ export interface components {
             date: string;
             /**
              * Actual
-             * @description 실제 매출(원)
+             * @description 실제 매출. 1.2 = 예측 평균의 120%
              */
             actual: number;
             /**
              * Predicted
-             * @description 축제가 없었을 때의 예측 매출(원)
+             * @description 축제가 없었을 때의 예측 매출
              */
             predicted: number;
             /**
              * Low
-             * @description 예측 90% 범위의 아래쪽(원)
+             * @description 예측 90% 범위의 아래쪽
              */
             low: number;
             /**
              * High
-             * @description 예측 90% 범위의 위쪽(원)
+             * @description 예측 90% 범위의 위쪽
              */
             high: number;
         };
@@ -156,7 +159,7 @@ export interface components {
             results: components["schemas"]["ResultItem"][];
             /**
              * Daily
-             * @description 전체 업종의 날짜별 매출
+             * @description 전체 업종의 날짜별 매출 비율
              */
             daily: components["schemas"]["DailyItem"][];
             /** Composition */
@@ -264,11 +267,6 @@ export interface components {
             lift_low: number | null;
             /** Lift High */
             lift_high: number | null;
-            /**
-             * Lift Per 100M Won
-             * @description 예산 1억 원당 순증액(원). 항상 전체 업종 기준이고, 예산이나 결과가 없으면 null
-             */
-            lift_per_100m_won: number | null;
         };
         /** FestivalListResponse */
         FestivalListResponse: {
@@ -327,11 +325,6 @@ export interface components {
              * @description 변화율 90% 구간의 위쪽
              */
             change_high: number;
-            /**
-             * Change Won
-             * @description 인접 동 합계의 변화액(원)
-             */
-            change_won: number;
             /** @description 인접 동 합계의 판정. `구분 안 됨`은 이동이 없다는 뜻이 아니다 */
             verdict: components["schemas"]["NearbyVerdict"];
             /**
@@ -349,11 +342,6 @@ export interface components {
              * @description 합친 순증률 90% 구간의 위쪽
              */
             combined_high: number;
-            /**
-             * Combined Won
-             * @description 개최 동과 인접 동을 합친 순증액(원)
-             */
-            combined_won: number;
         };
         /**
          * NearbyVerdict
@@ -412,11 +400,6 @@ export interface components {
              * @description 순증률 90% 구간의 위쪽
              */
             lift_high: number;
-            /**
-             * Lift Won
-             * @description 순증액 추정(원)
-             */
-            lift_won: number;
             /**
              * P Value
              * @description 공간 위약 검증 p값

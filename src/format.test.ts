@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { budget, eokChange, interval, pct, pctPoint, period } from './format'
+import { budget, budgetChange, interval, pct, pctPoint, percent, period } from './format'
 
 test('비율은 부호를 붙여 %로 쓴다', () => {
   expect(pct(0.486)).toBe('+48.6%')
@@ -15,12 +15,14 @@ test('구간은 양 끝에 부호를 붙인다', () => {
   expect(interval(-0.04, 0.14)).toBe('−4.0% ~ +14.0%')
 })
 
-test('원과 백만 원을 억 원으로 바꾼다', () => {
-  expect(eokChange(300_000_000)).toBe('+3.0억 원')
-  expect(eokChange(15_000_000)).toBe('+1,500만 원')
-  expect(eokChange(-5_000_000)).toBe('−500만 원')
-  expect(eokChange(0)).toBe('0원')
+test('결산과 앞 해와의 차이는 억 원으로 쓴다', () => {
   expect(budget(2510)).toBe('25.1억 원')
+  expect(budgetChange(-80)).toBe('−0.8억 원')
+  expect(budgetChange(2)).toBe('비슷')
+})
+
+test('날짜별 매출은 부호 없는 비율로 쓴다', () => {
+  expect(percent(1.204)).toBe('120%')
 })
 
 test('모르는 결산은 0이 아니라 공시 없음', () => {

@@ -1,4 +1,4 @@
-/** 숫자 표시 규칙. API의 비율은 소수(0.05 = 5%), 금액은 원이다. */
+/** 숫자 표시 규칙. API의 비율은 소수(0.05 = 5%), 결산은 백만 원이다. */
 
 const signed = (value: number, unit: string) => {
   const rounded = value.toFixed(1)
@@ -13,12 +13,13 @@ export const pctPoint = (ratio: number) => signed(ratio * 100, '%p')
 
 export const interval = (low: number, high: number) => `${pct(low)} ~ ${pct(high)}`
 
-/** 원 → 억 원. 순증액처럼 부호가 필요한 값에 쓴다. 1억 원이 안 되면 반올림에 묻히지 않게 만 원으로 쓴다. */
-export const eokChange = (won: number) => {
-  if (Math.abs(won) >= 1e8) return signed(won / 1e8, '억 원')
-  const man = Math.round(won / 1e4)
-  if (man === 0) return '0원'
-  return `${man > 0 ? '+' : '−'}${Math.abs(man).toLocaleString('ko-KR')}만 원`
+/** 부호 없는 비율. 예측 평균을 100%로 둔 날짜별 매출에 쓴다. */
+export const percent = (ratio: number) => `${Math.round(ratio * 100)}%`
+
+/** 결산이 앞 해보다 얼마나 달라졌는지(백만 원 → 억 원) */
+export const budgetChange = (mwon: number) => {
+  const text = signed(mwon / 100, '억 원')
+  return text === '0.0억 원' ? '비슷' : text
 }
 
 /** 결산(백만 원) → 억 원 */

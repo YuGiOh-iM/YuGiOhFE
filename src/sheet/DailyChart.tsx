@@ -1,14 +1,12 @@
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { DailyItem } from '../api/client'
-import { day } from '../format'
+import { day, percent } from '../format'
 
 type Props = { daily: DailyItem[]; start: string; end: string }
 
-const eok = (won: number) => won / 1e8
-const eokText = (won: number) => `${eok(won).toFixed(1)}억 원`
 const short = (iso: string) => iso.slice(5).split('-').map(Number).join('/')
 
-/** 실제 매출과 축제가 없었을 때의 예측을 날짜별로 겹쳐 본다. */
+/** 실제 매출과 축제가 없었을 때의 예측을 날짜별로 겹쳐 본다. 매출액은 공개하지 않아 예측 평균을 100%로 둔 비율로 그린다. */
 export default function DailyChart({ daily, start, end }: Props) {
   const rows = daily.map((item) => ({ ...item, range: [item.low, item.high] }))
   // 자료에 없는 날짜로는 축제 기간을 칠할 수 없어, 실제로 있는 날짜에서 양 끝을 찾는다.
@@ -30,7 +28,7 @@ export default function DailyChart({ daily, start, end }: Props) {
             )}
             <XAxis dataKey="date" scale="band" tickFormatter={short} tickLine={false} stroke="var(--muted)" fontSize={13} minTickGap={16} />
             <YAxis
-              tickFormatter={(won: number) => `${Number(eok(won).toFixed(1))}억`}
+              tickFormatter={percent}
               domain={['auto', 'auto']}
               width={52}
               axisLine={false}
@@ -45,6 +43,9 @@ export default function DailyChart({ daily, start, end }: Props) {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      <p className="note">
+        이 기간의 예측 매출 평균을 100%로 놓고 견준 비율입니다. 카드 매출액은 공개하지 않습니다.
+      </p>
       <details className="daily-table">
         <summary>숫자로 보기</summary>
         <div className="table-scroll">
@@ -64,10 +65,10 @@ export default function DailyChart({ daily, start, end }: Props) {
                     {day(item.date)}
                     {during.includes(item) && ' (축제)'}
                   </td>
-                  <td>{eokText(item.actual)}</td>
-                  <td>{eokText(item.predicted)}</td>
+                  <td>{percent(item.actual)}</td>
+                  <td>{percent(item.predicted)}</td>
                   <td>
-                    {eokText(item.low)} ~ {eokText(item.high)}
+                    {percent(item.low)} ~ {percent(item.high)}
                   </td>
                 </tr>
               ))}
@@ -85,10 +86,10 @@ function DayTip({ active, payload }: { active?: boolean; payload?: readonly { pa
   return (
     <div className="day-tip">
       <b>{day(item.date)}</b>
-      <span>실제 {eokText(item.actual)}</span>
-      <span>예측 {eokText(item.predicted)}</span>
+      <span>실제 {percent(item.actual)}</span>
+      <span>예측 {percent(item.predicted)}</span>
       <span>
-        범위 {eokText(item.low)} ~ {eokText(item.high)}
+        범위 {percent(item.low)} ~ {percent(item.high)}
       </span>
     </div>
   )
