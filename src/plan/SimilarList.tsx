@@ -3,6 +3,7 @@ import type { FestivalItem } from '../api/client'
 import { StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
 import { budget, interval, pct } from '../format'
+import { LiftPlot } from './LiftPlot'
 import { isEstimated, liftScale } from './scale'
 
 /** 비슷한 축제를 최근 순서로 놓고, 순증률 추정과 90% 구간을 한 축에서 견준다. 순위를 매기지 않는다. */
@@ -31,11 +32,7 @@ export function SimilarList({ items }: { items: FestivalItem[] }) {
             </span>
             {isEstimated(item) ? (
               <>
-                <span className="lift-plot" data-status={item.status} aria-hidden="true">
-                  <s style={{ left: `${position(0)}%` }} />
-                  <i style={{ left: `${position(item.lift_low)}%`, right: `${100 - position(item.lift_high)}%` }} />
-                  <b style={{ left: `${position(item.lift_pct)}%` }} />
-                </span>
+                <LiftPlot value={item} position={position} status={item.status} />
                 <span className="similar-lift">
                   <strong>{pct(item.lift_pct)}</strong>
                   <small>{interval(item.lift_low, item.lift_high)}</small>

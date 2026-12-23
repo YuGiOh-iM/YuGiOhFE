@@ -23,25 +23,31 @@ export function Plan() {
 
   return (
     <article className="sheet">
-      <h1>어떤 축제를 준비하나요?</h1>
-      <p className="lead">조건이 비슷한 지난 축제의 예산과 효과를 찾습니다. 새 축제의 매출을 예측하지는 않습니다.</p>
-      <div className="conditions">
-        {CONDITIONS.map(({ key, label, options }) => (
-          <fieldset key={key}>
-            <legend>{label}</legend>
-            {[['', '상관없음'] as const, ...options].map(([value, text]) => (
-              <label key={value}>
-                <input
-                  type="radio"
-                  name={key}
-                  checked={(options.some(([option]) => option === params.get(key)) ? params.get(key) : '') === value}
-                  onChange={() => choose(key, value)}
-                />
-                <span>{text}</span>
-              </label>
-            ))}
-          </fieldset>
-        ))}
+      <div className="hero">
+        <h1>어떤 축제를 준비하나요?</h1>
+        <p className="lead">조건이 비슷한 지난 축제의 예산과 효과를 찾습니다. 새 축제의 매출을 예측하지는 않습니다.</p>
+        <div className="conditions">
+          {CONDITIONS.map(({ key, label, options }) => (
+            <fieldset key={key}>
+              <legend>{label}</legend>
+              <div className="segments">
+                {[['', '상관없음'] as const, ...options].map(([value, text]) => (
+                  <label key={value}>
+                    <input
+                      type="radio"
+                      name={key}
+                      checked={
+                        (options.some(([option]) => option === params.get(key)) ? params.get(key) : '') === value
+                      }
+                      onChange={() => choose(key, value)}
+                    />
+                    <span>{text}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </div>
       </div>
       <Loaded query={query}>
         {(data) =>
@@ -67,7 +73,9 @@ export function Plan() {
                 <div>
                   <dt>순증률 추정이 가장 작은 축제 ~ 큰 축제</dt>
                   <dd>
-                    {data.lift_min !== null && data.lift_max !== null ? interval(data.lift_min, data.lift_max) : '분석 전'}
+                    {data.lift_min !== null && data.lift_max !== null
+                      ? interval(data.lift_min, data.lift_max)
+                      : '분석 전'}
                   </dd>
                   <dd className="note">순증률을 추정한 축제 {data.analyzed_count}건</dd>
                 </div>

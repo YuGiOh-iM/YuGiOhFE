@@ -22,19 +22,26 @@ export function Review() {
     <Loaded query={query}>
       {({ festival, composition }) => (
         <article className="sheet">
-          <p className="sheet-top">
-            <Link to={festivalPath(eventId)}>예산 검토서 보기</Link>
-          </p>
-          <p className="sheet-name">
-            <b>
-              {festival.name} {festival.year}
-            </b>{' '}
-            {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} ({festival.days}일)
-          </p>
-          <h1>{headline(composition)}</h1>
+          <div className="hero">
+            <p className="hero-top">
+              <Link to={festivalPath(eventId)}>예산 검토서 보기</Link>
+            </p>
+            <p className="hero-name">
+              <b>
+                {festival.name} {festival.year}
+              </b>{' '}
+              {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} (
+              {festival.days}일)
+            </p>
+            <h1>{headline(composition)}</h1>
+            {composition.length > 0 && (
+              <p className="lead">
+                축제 전 같은 요일과 비교한 매출 구성비입니다. 소비 모습의 차이일 뿐, 축제 효과를 추정한 값이 아닙니다.
+              </p>
+            )}
+          </div>
           {composition.length > 0 && (
             <>
-              <p>축제 전 같은 요일과 비교한 매출 구성비입니다. 소비 모습의 차이일 뿐, 축제 효과를 추정한 값이 아닙니다.</p>
               <ul className="chart-key share-key">
                 <li data-key="before">축제 전 같은 요일</li>
                 <li data-key="now">축제 기간</li>
@@ -48,8 +55,10 @@ export function Review() {
             </>
           )}
           <section className="next-plan">
-            <h2>내년에는 무엇을 바꿔 볼까요?</h2>
-            <p>기간, 계절, 장소, 공휴일이 비슷했던 다른 축제의 예산과 효과를 함께 보세요.</p>
+            <div>
+              <h2>내년에는 무엇을 바꿔 볼까요?</h2>
+              <p>기간, 계절, 장소, 공휴일이 비슷했던 다른 축제의 예산과 효과를 함께 보세요.</p>
+            </div>
             <Link className="open" to={planPath(festival)}>
               비슷한 조건으로 새 축제 계획하기
             </Link>
@@ -80,11 +89,15 @@ function Shares({ kind, question, rows }: { kind: string; question: string; rows
               <th scope="row">{row.label}</th>
               <td>
                 <span className="share-bar" data-key="before">
-                  <span><i style={bar(row.before)} /></span>
+                  <span>
+                    <i style={bar(row.before)} />
+                  </span>
                   {share(row.before)}
                 </span>
                 <span className="share-bar" data-key="now">
-                  <span><i style={bar(row.during)} /></span>
+                  <span>
+                    <i style={bar(row.during)} />
+                  </span>
                   {share(row.during)}
                 </span>
               </td>

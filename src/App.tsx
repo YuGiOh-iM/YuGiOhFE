@@ -10,9 +10,6 @@ export function App() {
   const { data: summary } = useSummary()
   return (
     <>
-      {summary?.model_version.startsWith('sample') && (
-        <p className="sample-notice">예시 데이터입니다. 축제와 숫자는 모두 지어낸 값입니다.</p>
-      )}
       <header>
         <Link className="brand" to="/">
           축제가 없었다면?
@@ -21,6 +18,9 @@ export function App() {
           <NavLink to="/festivals">축제 표로 보기</NavLink>
           <NavLink to="/plan">새 축제 계획</NavLink>
         </nav>
+        {summary?.model_version.startsWith('sample') && (
+          <p className="sample-notice">예시 데이터입니다. 축제와 숫자는 모두 지어낸 값입니다.</p>
+        )}
       </header>
       <main>
         <Routes>
@@ -30,7 +30,7 @@ export function App() {
             <Route path="/festivals/:eventId" element={<BudgetSheet />} />
             <Route path="/festivals/:eventId/review" element={<Review />} />
             <Route path="/plan" element={<Plan />} />
-            <Route path="*" element={<p>없는 화면입니다. 위 메뉴에서 다시 골라 주세요.</p>} />
+            <Route path="*" element={<p className="list-count">없는 화면입니다. 위 메뉴에서 다시 골라 주세요.</p>} />
           </Route>
         </Routes>
       </main>

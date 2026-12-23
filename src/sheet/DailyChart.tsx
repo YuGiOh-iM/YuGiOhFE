@@ -26,7 +26,7 @@ export default function DailyChart({ daily, start, end }: Props) {
           <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} accessibilityLayer={false}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
             {during.length > 0 && (
-              <ReferenceArea x1={during[0]!.date} x2={during.at(-1)!.date} fill="var(--gold)" fillOpacity={0.38} />
+              <ReferenceArea x1={during[0]!.date} x2={during.at(-1)!.date} fill="var(--gold)" fillOpacity={0.32} />
             )}
             <XAxis dataKey="date" scale="band" tickFormatter={short} tickLine={false} stroke="var(--muted)" fontSize={13} minTickGap={16} />
             <YAxis
@@ -41,7 +41,7 @@ export default function DailyChart({ daily, start, end }: Props) {
             <Tooltip content={<DayTip />} cursor={{ stroke: 'var(--muted)' }} />
             <Area dataKey="range" fill="var(--grey)" fillOpacity={0.22} stroke="none" activeDot={false} isAnimationActive={false} />
             <Line dataKey="predicted" stroke="var(--grey)" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
-            <Line dataKey="actual" stroke="var(--red)" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
+            <Line dataKey="actual" stroke="var(--green)" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

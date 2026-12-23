@@ -10,7 +10,7 @@ export const isEstimated = (item: FestivalItem): item is Estimated =>
   item.lift_high !== null
 
 /** 모든 구간과 0이 들어가는 공통 축. 값을 왼쪽에서부터의 위치(%)로 바꾼다. */
-export function liftScale(items: Estimated[]) {
+export function liftScale(items: { lift_low: number; lift_high: number }[]) {
   const low = Math.min(0, ...items.map((item) => item.lift_low))
   const high = Math.max(0, ...items.map((item) => item.lift_high))
   const pad = (high - low) * 0.04 || 0.01

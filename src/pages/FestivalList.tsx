@@ -28,20 +28,22 @@ export function FestivalList() {
 
   return (
     <>
-      <h1>축제 고르기</h1>
-      <div className="filters">
-        <Select label="시" value={get('city')} onChange={set('city')} options={same(CITIES)} />
-        <Select label="연도" value={get('year')} onChange={set('year')} options={same(YEARS)} />
-        <Select label="업종" value={get('category')} onChange={set('category')} options={same(CATEGORIES)} />
-        <Select label="유형" value={get('type')} onChange={set('type')} options={same(TYPES)} />
+      <div className="hero">
+        <h1>축제 고르기</h1>
+        <div className="filters">
+          <Select label="시" value={get('city')} onChange={set('city')} options={same(CITIES)} />
+          <Select label="연도" value={get('year')} onChange={set('year')} options={same(YEARS)} />
+          <Select label="업종" value={get('category')} onChange={set('category')} options={same(CATEGORIES)} />
+          <Select label="유형" value={get('type')} onChange={set('type')} options={same(TYPES)} />
+        </div>
       </div>
       <Loaded query={query}>
         {({ items }) =>
           items.length === 0 ? (
-            <p>조건에 맞는 축제가 없습니다. 조건을 하나 줄여 보세요.</p>
+            <p className="list-count">조건에 맞는 축제가 없습니다. 조건을 하나 줄여 보세요.</p>
           ) : (
             <>
-              <p>축제 {items.length}건</p>
+              <p className="list-count">축제 {items.length}건</p>
               <FestivalTable items={items} />
             </>
           )
