@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import type { FestivalDetail } from '../api/client'
 import { useFestival, useFestivals } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
+import { Hero } from '../decor/Hero'
 import { festivalPath } from '../FestivalTable'
 import { budget, eokChange, interval, pct } from '../format'
 import { sameFestival } from '../map/search'
@@ -29,7 +30,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
-      <div className="hero">
+      <Hero>
         <p className="hero-top">
           <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>지도로 돌아가기</Link>
           <button type="button" onClick={() => window.print()}>
@@ -73,7 +74,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
             </dl>
           </div>
         )}
-      </div>
+      </Hero>
 
       {daily.length > 0 && (
         <section>
@@ -133,7 +134,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         </section>
       )}
 
-      <section>
+      <section className="before-change">
         <h2>예산을 바꾸기 전에 확인하세요</h2>
         <ul className="checks">
           {checksFor(detail).map((check) => (
@@ -148,7 +149,9 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         </ul>
       </section>
       <p className="next-link">
-        <Link to={`${festivalPath(festival.event_id)}/review`}>이 축제 돌아보기</Link>
+        <Link className="open" to={`${festivalPath(festival.event_id)}/review`}>
+          이 축제 돌아보기
+        </Link>
       </p>
     </article>
   )

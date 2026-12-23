@@ -1,4 +1,5 @@
 import type { FestivalItem } from '../api/client'
+import { Ornament } from '../decor/Ornament'
 import { budget, pct } from '../format'
 import { groupFestivals } from './search'
 
@@ -56,9 +57,11 @@ export function FestivalPicker({ cities, items, city, query, onCity, onQuery, on
               onFocus={() => onHover(latest.event_id)}
               onBlur={() => onHover(null)}
             >
+              <Ornament date={latest.start} />
               <b>{name}</b>
               <small>
-                {groupCity}시, {years.length > 1 ? `${years[0]}~${years.at(-1)}년 중 ${years.length}번` : `${years[0]}년`}
+                {groupCity}시,{' '}
+                {years.length > 1 ? `${years[0]}~${years.at(-1)}년 중 ${years.length}번` : `${years[0]}년`}
               </small>
               <span>
                 {latest.status === '공개' && latest.lift_pct !== null

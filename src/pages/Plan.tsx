@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router'
 import { useSimilar } from '../api/queries'
 import { Loaded } from '../components'
+import { Hero } from '../decor/Hero'
 import { budget, interval } from '../format'
 import { CONDITIONS, toFilter } from '../plan/conditions'
 import { SimilarList } from '../plan/SimilarList'
@@ -23,7 +24,7 @@ export function Plan() {
 
   return (
     <article className="sheet">
-      <div className="hero">
+      <Hero>
         <h1>어떤 축제를 준비하나요?</h1>
         <p className="lead">조건이 비슷한 지난 축제의 예산과 효과를 찾습니다. 새 축제의 매출을 예측하지는 않습니다.</p>
         <div className="conditions">
@@ -48,7 +49,7 @@ export function Plan() {
             </fieldset>
           ))}
         </div>
-      </div>
+      </Hero>
       <Loaded query={query}>
         {(data) =>
           data.count === 0 ? (

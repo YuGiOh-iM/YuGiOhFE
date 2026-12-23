@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { StatusBadge } from '../components'
+import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { budget, interval, pct } from '../format'
 import { LiftPlot } from './LiftPlot'
@@ -19,13 +20,16 @@ export function SimilarList({ items }: { items: FestivalItem[] }) {
       <ol className="similar">
         {recent.map((item) => (
           <li key={item.event_id}>
-            <span className="similar-name">
+            <span className="similar-name with-ornament">
+              <Ornament date={item.start} />
+              <span>
               <Link to={festivalPath(item.event_id)}>
                 {item.name} {item.year}
               </Link>
               <small>
                 {item.city}시 {item.main_dong_name ?? '(동 모름)'}, {item.days}일
               </small>
+              </span>
             </span>
             <span className="similar-budget">
               <small>결산</small> {budget(item.budget_mwon)}

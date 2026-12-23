@@ -13,7 +13,7 @@ export function YearHistory({ years, current }: { years: FestivalItem[]; current
         <li key={item.event_id} aria-current={item.event_id === current || undefined}>
           <span className="history-budget">
             <span>{budget(item.budget_mwon)}</span>
-            {item.budget_mwon !== null && largest > 0 && <i style={{ height: `${(item.budget_mwon / largest) * 78}%` }} />}
+            {item.budget_mwon !== null && largest > 0 && <i style={{ height: `${(item.budget_mwon / largest) * 70}%` }} />}
           </span>
           <b>{item.event_id === current ? item.year : <Link to={festivalPath(item.event_id)}>{item.year}</Link>}</b>
           <StatusBadge status={item.status} />

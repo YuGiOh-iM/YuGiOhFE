@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router'
 import { type FestivalFilter, useFestivals } from '../api/queries'
 import { Loaded, Select } from '../components'
+import { Hero } from '../decor/Hero'
 import { FestivalTable } from '../FestivalTable'
 import { CATEGORIES, CITIES, TYPES, YEARS } from '../options'
 
@@ -28,7 +29,7 @@ export function FestivalList() {
 
   return (
     <>
-      <div className="hero">
+      <Hero>
         <h1>축제 고르기</h1>
         <div className="filters">
           <Select label="시" value={get('city')} onChange={set('city')} options={same(CITIES)} />
@@ -36,7 +37,7 @@ export function FestivalList() {
           <Select label="업종" value={get('category')} onChange={set('category')} options={same(CATEGORIES)} />
           <Select label="유형" value={get('type')} onChange={set('type')} options={same(TYPES)} />
         </div>
-      </div>
+      </Hero>
       <Loaded query={query}>
         {({ items }) =>
           items.length === 0 ? (
@@ -44,7 +45,9 @@ export function FestivalList() {
           ) : (
             <>
               <p className="list-count">축제 {items.length}건</p>
-              <FestivalTable items={items} />
+              <div className="panel">
+                <FestivalTable items={items} />
+              </div>
             </>
           )
         }

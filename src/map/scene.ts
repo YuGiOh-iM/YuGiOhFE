@@ -5,8 +5,9 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import type { FestivalItem } from '../api/client'
-import { lightTexture, ornamentMaterials, ornamentSize, PATTERNS, seasonOf } from './ornament'
+import { lightTexture, ornamentMaterials, ornamentSize, PATTERNS } from './ornament'
 import { createRandom } from './random'
+import { seasonOf } from './season'
 import {
   blow,
   branchRadius,

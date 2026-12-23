@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import type { CompositionItem } from '../api/client'
 import { useFestival } from '../api/queries'
 import { Loaded } from '../components'
+import { Hero } from '../decor/Hero'
 import { festivalPath } from '../FestivalTable'
 import { pctPoint } from '../format'
 import { planPath } from '../plan/conditions'
@@ -22,7 +23,7 @@ export function Review() {
     <Loaded query={query}>
       {({ festival, composition }) => (
         <article className="sheet">
-          <div className="hero">
+          <Hero>
             <p className="hero-top">
               <Link to={festivalPath(eventId)}>예산 검토서 보기</Link>
             </p>
@@ -39,7 +40,7 @@ export function Review() {
                 축제 전 같은 요일과 비교한 매출 구성비입니다. 소비 모습의 차이일 뿐, 축제 효과를 추정한 값이 아닙니다.
               </p>
             )}
-          </div>
+          </Hero>
           {composition.length > 0 && (
             <>
               <ul className="chart-key share-key">
