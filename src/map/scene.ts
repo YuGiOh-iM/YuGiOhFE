@@ -63,8 +63,8 @@ type Town = {
   size: number
 }
 
-/** 톤 매핑을 거친 화면 색이 index.css의 --night와 맞아야 한다. 가운데는 지도 뒤로 번지는 달빛이다. */
-const NIGHT = { edge: '#1d3c33', glow: '#45705f' }
+/** 톤 매핑을 거친 화면 색이 index.css의 --red와 맞아야 한다. 가운데는 지도 뒤로 번지는 빛이다. */
+const SKY = { edge: '#8e1524', glow: '#a92a38' }
 const BULBS = 46
 const TREE_SIZE = { overview: 0.14, active: 0.25, rest: 0.085 }
 /** 서남부 시들은 붙어 있어서 이름표를 옆으로 뺀다: 왼쪽 -1 / 오른쪽 1, 위로 올릴 px */
@@ -98,7 +98,7 @@ export function createMapScene({ root, panel, cities, festivals, onCity, onFesti
   root.prepend(canvas, labels, tag)
 
   const scene = new THREE.Scene()
-  scene.background = nightSky()
+  scene.background = redSky()
   const camera = new THREE.PerspectiveCamera(27, 1, 0.1, 80)
   const towns = new Map<string, Town>()
   const plates: THREE.Mesh[] = []
@@ -129,16 +129,16 @@ export function createMapScene({ root, panel, cities, festivals, onCity, onFesti
 
   // ---- 만들기 ----
 
-  function nightSky() {
+  function redSky() {
     const sky = document.createElement('canvas')
     sky.width = sky.height = 512
     const pen = sky.getContext('2d')!
-    pen.fillStyle = NIGHT.edge
+    pen.fillStyle = SKY.edge
     pen.fillRect(0, 0, 512, 512)
     const wide = matchMedia('(min-width: 821px)').matches
     const light = pen.createRadialGradient(wide ? 350 : 256, 250, 0, wide ? 350 : 256, 250, wide ? 230 : 256)
-    light.addColorStop(0, NIGHT.glow)
-    light.addColorStop(1, NIGHT.edge)
+    light.addColorStop(0, SKY.glow)
+    light.addColorStop(1, SKY.edge)
     pen.fillStyle = light
     pen.fillRect(0, 0, 512, 512)
     const texture = new THREE.CanvasTexture(sky)
@@ -151,7 +151,7 @@ export function createMapScene({ root, panel, cities, festivals, onCity, onFesti
     scene.environment = generator.fromScene(new RoomEnvironment(), 0.02).texture
     scene.environmentIntensity = 0.32
     generator.dispose()
-    const key = new THREE.DirectionalLight('#e9f1ff', 2.05)
+    const key = new THREE.DirectionalLight('#fff4e6', 2.2)
     key.position.set(-6, 10, 5)
     key.castShadow = true
     key.shadow.mapSize.set(2048, 2048)
@@ -161,17 +161,17 @@ export function createMapScene({ root, panel, cities, festivals, onCity, onFesti
     Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 26 })
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(60, 60),
-      new THREE.ShadowMaterial({ color: '#01100b', opacity: 0.55 }),
+      new THREE.ShadowMaterial({ color: '#2b0208', opacity: 0.5 }),
     )
     floor.rotation.x = -Math.PI / 2
     floor.receiveShadow = true
-    scene.add(key, new THREE.HemisphereLight('#c9dcf2', '#0c3528', 0.6), floor)
+    scene.add(key, new THREE.HemisphereLight('#ffeede', '#7a1420', 0.65), floor)
   }
 
   function buildTowns() {
     const matte = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.88, envMapIntensity: 0.5 })
-    const snowy = [matte('#eef3f7'), matte('#a9bcc4')]
-    const quiet = [matte('#1d4b3c'), matte('#0f3027')]
+    const snowy = [matte('#f8f3ee'), matte('#d9c6bc')]
+    const quiet = [matte('#7c1c29'), matte('#5a101b')]
     const { geometry, twigs } = treeShape(random)
     const needles = needleMaterial()
     const core = new THREE.Mesh(
