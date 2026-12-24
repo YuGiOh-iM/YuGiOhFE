@@ -54,7 +54,8 @@ export function App() {
         </Routes>
       </main>
       <footer>
-        카드 매출만 다루며 현금과 주민 만족은 들어 있지 않습니다. 모든 수치는 추정입니다.
+        카드 매출만 다루며 현금과 주민 만족은 들어 있지 않습니다. 모든 수치는 추정입니다. 첫 화면 지도 경계는 통계청
+        자료입니다.
         {summary && ` 데이터 기간 ${summary.data_start} ~ ${summary.data_end}, 모델 ${summary.model_version}`}
       </footer>
     </>

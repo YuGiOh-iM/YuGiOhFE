@@ -41,35 +41,37 @@ export function FestivalCard({ festival, years, onPick, onBack }: Props) {
         </p>
         <p>결산 {budget(festival.budget_mwon)}</p>
       </div>
-      <p className="verdict">
-        <StatusBadge status={festival.status} lift={festival.lift_pct} /> {verdict(festival.status, festival.lift_pct)}
-      </p>
-      {festival.status !== null && (
-        <Loaded query={detail}>
-          {({ results }) => {
-            const total = results.find((result) => result.category === '전체')
-            return total ? <Split result={total} /> : null
-          }}
-        </Loaded>
-      )}
-      {years.length > 1 && (
-        <div className="years" role="group" aria-label="다른 해의 같은 축제">
-          {years.map((item) => (
-            <button
-              key={item.event_id}
-              type="button"
-              aria-pressed={item.event_id === festival.event_id}
-              onClick={() => onPick(item.event_id)}
-            >
-              {item.year}
-              <small>{budget(item.budget_mwon)}</small>
-            </button>
-          ))}
-        </div>
-      )}
-      <Link className="open" to={festivalPath(festival.event_id)}>
-        예산 검토서 보기
-      </Link>
+      <div className="picked-body">
+        <p className="verdict">
+          <StatusBadge status={festival.status} lift={festival.lift_pct} /> {verdict(festival.status, festival.lift_pct)}
+        </p>
+        {festival.status !== null && (
+          <Loaded query={detail}>
+            {({ results }) => {
+              const total = results.find((result) => result.category === '전체')
+              return total ? <Split result={total} /> : null
+            }}
+          </Loaded>
+        )}
+        {years.length > 1 && (
+          <div className="years" role="group" aria-label="다른 해의 같은 축제">
+            {years.map((item) => (
+              <button
+                key={item.event_id}
+                type="button"
+                aria-pressed={item.event_id === festival.event_id}
+                onClick={() => onPick(item.event_id)}
+              >
+                {item.year}
+                <small>{budget(item.budget_mwon)}</small>
+              </button>
+            ))}
+          </div>
+        )}
+        <Link className="open" to={festivalPath(festival.event_id)}>
+          예산 검토서 보기
+        </Link>
+      </div>
     </article>
   )
 }
