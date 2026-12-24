@@ -61,6 +61,7 @@ section { margin: 28px 0; }
   .stage[data-view='plan'] .hero { font-family: Gaegu, 'Pretendard Variable', sans-serif; font-weight: 700; }
   .stage[data-view='plan'] .hero h1 { font-family: inherit; font-weight: 700; font-size: clamp(38px, 4.6vw, 62px); line-height: 1.1; color: #fbfaf3; text-shadow: 0 0 1px #fff, 0 0 9px rgb(255 255 255 / 0.28); }
   .stage[data-view='plan'] .hero :is(.lead, .steps, .hero-top, .hero-name, legend, label, select) { font-size: 21px; line-height: 1.4; }
+  .stage[data-view='plan'] .hero :is(.lead, .hero-name) { font-family: 'Pretendard Variable', sans-serif; font-size: 18px; font-weight: 500; }
 
   /* 고르는 단추: 펠트에는 바느질한 천 조각, 칠판에는 분필로 두른 칸 */
   .hero .segments { gap: 8px; padding: 0; background: none; }
@@ -119,6 +120,7 @@ td:has(.with-ornament) { padding-block: 10px; }
 .room-hint { position: absolute; left: calc(50% + clamp(170px, 15.5vw, 250px)); bottom: 18px; translate: -50% 0; margin: 0; padding: 8px 16px; border-radius: 99px; background: rgb(74 18 10 / 0.8); font-size: 15px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
 .stage[data-view='tree']:not(:has(.letter)) .room.ready:not([data-turned]) .room-hint { opacity: 1; }
 .room-failed { position: absolute; right: 24px; top: 40%; width: 40%; }
+.stage:not([data-view='tree']) .room-failed { display: none; }
 /* 방이 그려지기 전에는 보드의 색만 먼저 깐다 */
 .stage[data-view='budget'] { background: #7b1020; }
 .stage[data-view='plan'] { background: #1f4a3a; }
@@ -188,7 +190,10 @@ td:has(.with-ornament) { padding-block: 10px; }
 .hero a { color: inherit; }
 .hero .note, .hero p { color: var(--on-red); }
 .hero-top { margin: 0 0 24px; font-size: 16px; }
-.hero-top a { font-weight: 600; }
+.hero-top a { font-weight: 600; margin-right: 18px; }
+.hero-actions button { font-family: 'Pretendard Variable', sans-serif; }
+.memo-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; }
+.memo-form .hint { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--muted); }
 .hero-actions { margin: 28px 0 0; }
 .hero-actions button { padding: 0 22px; border-radius: 12px; min-height: 48px; border-color: #fff; background: #fff; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; }
 .hero-actions button:hover { background: #ffecec; }
@@ -378,9 +383,8 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .share-bar[data-key='now'] { font-weight: 600; }
 .share-bar[data-key='now'] i { background: var(--green); }
 .share-bar[data-key='before'] { color: var(--muted); }
-.sheet .next-plan { background: var(--pine); color: #fff; }
-.next-plan p { color: #cfe0d8; }
-.next-plan .open { background: #fff; color: var(--pine); }
+.next-plan .open { background: var(--pine); color: #fff; }
+button.open { border: 0; cursor: pointer; }
 
 /* ---- 축제 기획 ---- */
 .conditions { display: flex; flex-wrap: wrap; gap: 20px 40px; margin-top: 26px; }
@@ -531,7 +535,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
   * { print-color-adjust: exact; }
   :root { font-size: 12px; line-height: 1.4; --on-red: var(--muted); --on-red-line: var(--line); }
   .welcome { display: none; }
-  nav, .brand, .hero-top, .steps, .hero .conditions, .more, .memo-form .note, .memo-form label:has(:placeholder-shown), .memo-form [data-field='name'], .all-years, .sheet section:has(> .all-years), .hero-actions, .sheet .next-step, .daily-table { display: none; }
+  nav, .brand, .hero-top, .steps, .hero .conditions, .more, .memo-end, .memo-form .hint, .memo-form label:has(:placeholder-shown), .memo-form [data-field='name'], .all-years, .sheet section:has(> .all-years), .hero-actions, .sheet .next-step, .daily-table { display: none; }
   body { background: none; }
   .room, .carol, .stage::after { display: none !important; }
   .stage, .board { position: static; width: auto; height: auto; overflow: visible; background: none !important; color: inherit; --on-red: var(--muted) !important; }

@@ -49,7 +49,7 @@ export function CompareList({ rows }: { rows: FestivalRow[] }) {
                 </span>
               </>
             ) : (
-              <span className="compare-none">{latest.status_reason ?? '순증률 추정이 없습니다.'}</span>
+              <span className="compare-none">{latest.status_reason ?? '효과를 추정하지 않았습니다.'}</span>
             )}
             <StatusBadge status={latest.status} lift={latest.lift_pct} />
           </li>

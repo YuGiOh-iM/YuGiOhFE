@@ -17,7 +17,7 @@ export function FestivalTable({ items }: { items: FestivalItem[] }) {
             <th>개최 동</th>
             <th>결산</th>
             <th>판정</th>
-            <th>순증률 (90% 구간)</th>
+            <th>매출 효과 추정 (90% 구간)</th>
             <th>보기</th>
           </tr>
         </thead>
