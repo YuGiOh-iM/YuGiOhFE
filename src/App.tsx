@@ -31,7 +31,7 @@ export function App() {
     <>
       <header>
         <Link className="brand" to="/">
-          축제가 없었다면?
+          축제가 남긴 진짜 선물
         </Link>
         <nav>
           {MENU.map((item) => (
@@ -51,8 +51,9 @@ export function App() {
             <Route path="/" element={<Home />} />
             <Route path="/budget" element={<Budget />} />
             <Route path="/festivals" element={<Navigate to={`/budget${search}`} replace />} />
-            <Route path="/festivals/:eventId" element={<BudgetSheet />} />
-            <Route path="/festivals/:eventId/questions" element={<Council />} />
+            <Route path="/festivals/:eventId" element={<BudgetSheet />}>
+              <Route path="questions" element={<Council />} />
+            </Route>
             <Route path="/festivals/:eventId/review" element={<Review />} />
             <Route path="/plan" element={<Plan />} />
             <Route path="/plan/memo" element={<Memo />} />

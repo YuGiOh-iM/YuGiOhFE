@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, Outlet, useMatch, useParams } from 'react-router'
 import type { FestivalDetail } from '../api/client'
 import { changeFrom } from '../budget/compare'
 import { useFestival, useFestivals } from '../api/queries'
@@ -34,10 +34,13 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
     festival,
   )
   const [opinion, setOpinion] = useOpinion(festival.event_id)
+  // 예상 질문 창이 열려 있으면 그 문서를 인쇄한다
+  const asking = useMatch('/festivals/:eventId/questions') !== null
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
-      <SheetPaper detail={detail} years={years} change={change} opinion={opinion} />
+      {!asking && <SheetPaper detail={detail} years={years} change={change} opinion={opinion} />}
+      <Outlet />
       <div className="hero">
         <p className="hero-top">
           <Link to={`/budget?city=${encodeURIComponent(festival.city)}`}>{festival.city}시 축제와 비교하기</Link>
@@ -121,7 +124,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
                     <td>{result.category}</td>
                     <td>{pct(result.naive_pct)}</td>
                     <td>
-                      <b>{pct(result.lift_pct)}</b> ({interval(result.lift_low, result.lift_high)})
+                      <b>{pct(result.lift_pct)}</b> <span className="range">({interval(result.lift_low, result.lift_high)})</span>
                     </td>
                     <td>
                       <StatusBadge status={result.status} lift={result.lift_pct} />

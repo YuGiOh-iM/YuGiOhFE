@@ -24,13 +24,13 @@ export function Nearby({ nearby }: { nearby: NearbyTotal }) {
             <tr>
               <td>옆 동네 합계</td>
               <td>
-                <b>{pct(nearby.change_pct)}</b> ({interval(nearby.change_low, nearby.change_high)})
+                <b>{pct(nearby.change_pct)}</b> <span className="range">({interval(nearby.change_low, nearby.change_high)})</span>
               </td>
             </tr>
             <tr>
               <td>축제가 열린 동과 합치면</td>
               <td>
-                <b>{pct(nearby.combined_pct)}</b> ({interval(nearby.combined_low, nearby.combined_high)})
+                <b>{pct(nearby.combined_pct)}</b> <span className="range">({interval(nearby.combined_low, nearby.combined_high)})</span>
               </td>
             </tr>
           </tbody>

@@ -52,8 +52,7 @@ export function Stage({ footer }: { footer: ReactNode }) {
   const open = !ready || reached === view
   // 첫 화면으로 처음 들어왔을 때만 선물 상자를 보여 준다. 보드 화면은 글을 바로 읽게 한다.
   const [welcome, setWelcome] = useState<'waiting' | 'opening' | 'done'>(view === 'tree' ? 'waiting' : 'done')
-  const [failed, setFailed] = useState(false)
-  if (welcome !== 'done' && (failed || festivals.isError || view !== 'tree')) setWelcome('done')
+  if (welcome !== 'done' && (festivals.isError || view !== 'tree')) setWelcome('done')
 
   const everything = useMemo(() => groupFestivals(items ?? []), [items])
   const groups = useMemo(
@@ -99,11 +98,11 @@ export function Stage({ footer }: { footer: ReactNode }) {
         <FestivalRoom
           groups={everything}
           state={roomState}
+          hold={welcome !== 'done'}
           onPick={finder.pickGroup}
           onClear={finder.close}
           onVisit={(board) => void navigate(`/${board}`)}
           onReady={setReady}
-          onFail={() => setFailed(true)}
           onArrive={setReached}
         />
       )}
@@ -116,7 +115,7 @@ export function Stage({ footer }: { footer: ReactNode }) {
         </Board>
       )}
       {welcome !== 'done' && (
-        <Welcome ready={ready} onOpen={() => setWelcome('opening')} onDone={() => setWelcome('done')} />
+        <Welcome ready={items !== undefined} onOpen={() => setWelcome('opening')} onDone={() => setWelcome('done')} />
       )}
     </div>
   )
@@ -128,10 +127,12 @@ function Board({ children }: { children: ReactNode }) {
   const returning = useNavigationType() === 'POP'
   const board = useRef<HTMLDivElement>(null)
   const depths = useRef(new Map<string, number>())
+  // 예상 질문은 검토서 위에 열리는 창이라, 열고 닫아도 검토서는 보던 곳에 둔다.
+  const page = pathname.replace(/\/questions$/, '')
   // 새 화면은 맨 위에서 시작하고, 뒤로 가면 보던 곳으로 돌아간다. 조건만 바꿀 때는 움직이지 않는다.
   useLayoutEffect(() => {
     board.current?.scrollTo(0, (returning && depths.current.get(key)) || 0)
-  }, [pathname])
+  }, [page])
   return (
     <>
       <div className="board" ref={board} onScroll={(event) => depths.current.set(key, event.currentTarget.scrollTop)}>

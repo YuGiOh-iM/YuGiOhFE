@@ -20,7 +20,7 @@ export function Split({ result }: { result: ResultItem }) {
         <div>
           <dt>축제가 없었을 때와 비교하면</dt>
           <dd>{pct(lift)}</dd>
-          <dd className="range">90% 구간 {interval(low, high)}</dd>
+          <dd className="range">90% 구간 <span className="nowrap">{interval(low, high)}</span></dd>
         </div>
       </dl>
     </div>

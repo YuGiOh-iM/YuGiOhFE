@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MODELS, PICTURES, takeFile } from './assets'
 import { type CityShape, wallMap } from './map'
 import { lightTexture } from './ornament'
+import { pause } from './pause'
 import { boardMarquee } from './marquee'
 import type { Random } from './random'
 import { boardSigns } from './signs'
@@ -257,8 +258,10 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
     mesh.material = new THREE.MeshBasicMaterial({ map, color: new THREE.Color().setScalar(GAIN) })
     if (name === 'floor' || name === 'rug') group.add(mesh)
     else addSplit(mesh)
+    await pause()
   }
   group.add(rugWool(pick('rug'), rug, random))
+  await pause()
   const glow = pick('glow')
   glow.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.1, 1.2) })
   addSplit(glow)
@@ -331,6 +334,7 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
 
   return {
     group,
+    pictures: [night, floor, shell, boards, things, rug],
     /** 광선이 닿은 보드. 다른 것에 가린 보드도 고르므로 트리 장식을 먼저 살핀다. */
     boardAt: (ray: THREE.Raycaster) => ray.intersectObjects(doors)[0]?.object.userData.view as 'budget' | 'plan' | undefined,
     showCity: map.show,

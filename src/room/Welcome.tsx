@@ -2,10 +2,10 @@ import { type CSSProperties, useEffect, useState } from 'react'
 import boxUrl from './assets/gift-box.webp'
 import lidUrl from './assets/gift-lid.webp'
 
-/** 방이 금방 준비되어도 상자를 알아볼 만큼은 보여 준다. */
-const LEAST = 700
-/** 방이 늦어지면 상자부터 열어 목록을 쓰게 한다. 방은 다 되는 대로 뒤에서 나타난다. */
-const MOST = 3500
+/** 목록이 금방 와도 상자를 알아볼 만큼은 보여 준다. */
+const LEAST = 600
+/** 목록이 늦어져도 상자를 열어, 기다리는 중임을 화면에서 알게 한다. */
+const MOST = 2500
 /** 상자에서 튀어나오는 불빛: 가로·세로로 날아가는 거리, 크기, 늦게 나오는 정도 */
 const SPARKS = Array.from({ length: 26 }, (_, i) => {
   const angle = -Math.PI / 2 + ((i / 25) * 2 - 1) * 1.25
@@ -19,7 +19,8 @@ const SPARKS = Array.from({ length: 26 }, (_, i) => {
 })
 
 /**
- * 처음 들어왔을 때 덮는 화면. 방을 불러오는 동안 선물 상자가 들썩이고, 다 되면 열리면서 방이 나타난다.
+ * 처음 들어왔을 때 덮는 화면. 축제 목록을 불러오는 동안 선물 상자가 들썩이고, 다 되면 열린다.
+ * 3D 방은 기다리지 않는다. 늦으면 흐린 방 그림 위에 뒤이어 나타난다.
  * onOpen은 뚜껑이 열리기 시작할 때, onDone은 다 걷혔을 때 부른다.
  */
 export function Welcome({ ready, onOpen, onDone }: { ready: boolean; onOpen: () => void; onDone: () => void }) {
@@ -36,12 +37,8 @@ export function Welcome({ ready, onOpen, onDone }: { ready: boolean; onOpen: () 
   }, [])
   useEffect(() => {
     if (!late && !(ready && waited)) return
-    // 방의 첫 장면을 그리느라 멈칫한 뒤에 열어야 뚜껑이 끊기지 않는다.
-    const timer = setTimeout(() => {
-      setOpening(true)
-      onOpen()
-    }, 150)
-    return () => clearTimeout(timer)
+    setOpening(true)
+    onOpen()
   }, [ready, waited, late])
 
   return (

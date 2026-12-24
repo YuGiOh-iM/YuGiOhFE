@@ -5,6 +5,7 @@ import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { budget, interval, pct } from '../format'
+import { CutNote } from './CutNote'
 import { LiftPlot } from './LiftPlot'
 import { isEstimated, liftScale } from './scale'
 
@@ -22,6 +23,7 @@ export function SimilarList({ items, from }: { items: FestivalItem[]; from?: str
         <p className="note">
           최근 축제부터 놓았습니다. 점은 축제가 없었을 때보다 매출이 달라진 비율의 추정값, 가로선은 실제 값이 있을 법한
           범위(90% 구간)입니다. 가로선이 세로선(0%)에 걸치면 효과가 분명하지 않습니다. 11일 이상 열린 축제는 뺐습니다.
+          <CutNote items={estimated} />
         </p>
       )}
       <ol className="similar">
