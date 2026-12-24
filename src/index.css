@@ -420,6 +420,11 @@ button.open { border: 0; cursor: pointer; }
 .compare :is(.compare-budget, .compare-lift) strong { font-size: 19px; letter-spacing: -0.03em; }
 .compare-none { grid-column: span 2; color: var(--muted); font-size: 15px; }
 .compare .badge { justify-self: end; }
+/* 띄어쓰기 없는 긴 축제 이름이 옆 칸을 덮지 않게 한다 */
+:is(.compare-name, .similar-name) > span { min-width: 0; overflow-wrap: anywhere; }
+@media screen and (min-width: 821px) and (max-width: 1100px) {
+  .compare-head, .compare li { grid-template-columns: minmax(0, 1.7fr) 130px 114px minmax(0, 1fr) 126px 94px; column-gap: 12px; }
+}
 .year-bars { display: flex; gap: 2px; }
 .year-bars a { display: grid; gap: 4px; justify-items: center; width: 32px; color: var(--muted); font-size: 13px; line-height: 1.2; text-decoration: none; }
 .year-bars a:hover { color: var(--ink); text-decoration: underline; }
@@ -516,11 +521,12 @@ button.open { border: 0; cursor: pointer; }
   .table-scroll td b { display: block; }
   .table-scroll .range { font-size: 13px; white-space: nowrap; }
   .past-table thead { display: none; }
-  .past-table tr { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .past-table tr { display: grid; grid-template-columns: 34px 1fr auto; gap: 6px 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
   .past-table td { padding: 0; border: 0; }
   .past-table td:first-child { grid-column: 1 / 3; font-weight: 600; }
   .past-table td:last-child { grid-area: 1 / 3; justify-self: end; }
-  .past-table td:nth-child(4) { justify-self: end; }
+  .past-table td:nth-child(4) { justify-self: end; text-align: right; }
+  .past-table .range { display: block; }
   .past-table .spent::before { content: '결산 '; color: var(--muted); }
   .table-scroll .badge { padding: 3px 8px; font-size: 13px; white-space: nowrap; }
 
