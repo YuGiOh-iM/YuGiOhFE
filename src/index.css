@@ -177,6 +177,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 
 /* ---- 예산 검토서 ---- */
 .hero-status { margin: 16px 0 0; }
+.hero-caution { margin: 14px 0 0; padding-left: 14px; border-left: 3px solid var(--gold); color: #fff; font-weight: 600; }
 .answer { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 32px 48px; margin: 36px 0 0; }
 .answer .split { margin: 0; }
 .answer .split-bar { height: 56px; margin-bottom: 20px; }
@@ -404,7 +405,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
   h2 { margin-bottom: 6px; font-size: 15px; }
   /* 종이에서는 빨간 바탕 대신 흰 바탕에 쓴다 */
   .hero { margin: 0; padding: 0; background: none; box-shadow: none; clip-path: none; color: var(--ink); }
-  .hero-name b, .amounts dd, .answer .split dd:not(.range) { color: var(--ink); }
+  .hero-name b, .hero-caution, .amounts dd, .answer .split dd:not(.range) { color: var(--ink); }
   .answer { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 32px; margin-top: 10px; }
   .answer .split-bar { height: 26px; margin-bottom: 8px; }
   .answer .split-bar i { background: var(--bar); }
