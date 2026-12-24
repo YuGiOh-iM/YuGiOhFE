@@ -278,7 +278,7 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
   map.paper.position.set(CORNER.x + 13.4, 6.45, CORNER.z + 0.1)
   sides.back.add(map.paper)
 
-  const auroras = { budget: boardAurora(BOARD_WIDTH, BOARD_HEIGHT), plan: boardAurora(BOARD_WIDTH, BOARD_HEIGHT) }
+  const auroras = { budget: boardAurora(BOARD_WIDTH, BOARD_HEIGHT, 0.72), plan: boardAurora(BOARD_WIDTH, BOARD_HEIGHT, 0.35) }
   // 방을 둘러보다가 보드를 눌러도 그 화면으로 갈 수 있게 보이지 않는 판을 댄다
   const doors = (['budget', 'plan'] as const).map((view) => {
     const door = new THREE.Mesh(new THREE.PlaneGeometry(BOARD_WIDTH, BOARD_HEIGHT))
