@@ -7,6 +7,7 @@ import { FestivalCard } from '../map/FestivalCard'
 import { FestivalMap } from '../map/FestivalMap'
 import { FestivalPicker } from '../map/FestivalPicker'
 import { matches, sameFestival } from '../map/search'
+import { FestivalPhoto } from '../photo/FestivalPhoto'
 
 const ALL = {}
 
@@ -70,6 +71,7 @@ function Finder({ festivals }: { festivals: FestivalItem[] }) {
   return (
     <section className="finder">
       <FestivalMap festivals={festivals} state={mapState} panel={panel} onCity={chooseCity} onFestival={pick} />
+      {picked && <FestivalPhoto festival={picked} />}
       <div className="finder-panel" ref={panel}>
         <Intro />
         {picked ? (
@@ -91,10 +93,6 @@ function Finder({ festivals }: { festivals: FestivalItem[] }) {
             onHover={setHovered}
           />
         )}
-        <p className="legend">
-          트리 장식 하나가 축제 한 번입니다. 흰색은 봄, 파란색은 여름, 금색은 가을이고 클수록 결산이 큽니다. 지도 경계는
-          통계청 자료입니다.
-        </p>
       </div>
     </section>
   )

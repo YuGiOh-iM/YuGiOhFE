@@ -46,7 +46,7 @@ nav a:hover { background: rgb(255 255 255 / 0.16); }
 nav a[aria-current] { background: #fff; color: var(--red); }
 .sample-notice { margin: 0 0 0 auto; font-size: 14px; }
 header:has(+ main .finder) { background: none; }
-main:has(.finder) + footer { border: 0; }
+main:has(.finder) + footer { display: none; }
 
 h1, h2 { text-wrap: balance; }
 h1 { margin: 0; font-size: clamp(30px, 4.2vw, 46px); font-weight: 700; line-height: 1.28; letter-spacing: -0.035em; }
@@ -71,7 +71,7 @@ td:has(.with-ornament) { padding-block: 10px; }
 .hero-tree { position: absolute; right: -28px; bottom: 26px; height: min(446px, 100% - 92px); aspect-ratio: 888 / 1200; background: url('./decor/tree.webp') 0 0 / 100%; }
 .hero-tree::after { content: ''; position: absolute; inset: 0; background: url('./decor/tree-lights.webp') 0 0 / 100%; animation: glow 3s ease-in-out infinite alternate; }
 .hero > [aria-hidden] + h1 { margin-top: 20px; }
-@media (prefers-reduced-motion: reduce) { header::after, .hero-snow::before, .hero-tree::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { header::after, .hero-snow::before, .hero-tree::after, .festival-photo { animation: none; } }
 .hero a { color: inherit; }
 .hero .note, .hero p { color: var(--on-red); }
 .hero-top { margin: 0 0 24px; font-size: 16px; }
@@ -111,7 +111,8 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .lift-plot[data-status='효과 불분명'] b { background: #fff; border: 3px solid var(--amber); }
 
 /* ---- 첫 화면: 지도로 축제 찾기 ---- */
-.finder { position: relative; margin: -72px 0 0; padding: 128px 0 56px; min-height: max(720px, 100svh); display: flex; overflow: hidden; background: var(--red); color: #fff; }
+/* 화면 하나에 다 담고, 긴 목록만 상자 안에서 움직인다. */
+.finder { position: relative; margin: -72px 0 0; padding: 136px 0 24px; height: max(560px, 100svh); display: flex; overflow: hidden; background: var(--red); color: #fff; }
 .map { position: absolute; inset: 0; }
 .map canvas { display: block; width: 100%; height: 100%; }
 .map-labels button { position: absolute; left: 0; top: 0; min-height: 28px; padding: 2px 11px; border: 0; border-radius: 99px; background: rgb(48 4 11 / 0.8); color: #fff; font-weight: 600; font-size: 14px; line-height: 1.3; white-space: nowrap; cursor: pointer; }
@@ -121,16 +122,24 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .map-tag { position: absolute; left: 0; top: 0; padding: 7px 13px; border-radius: 10px; background: #fff; color: var(--ink); font-weight: 600; font-size: 14px; line-height: 1.35; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgb(0 0 0 / 0.3); }
 .map-failed { position: absolute; right: 24px; top: 40%; width: 40%; }
 
+/* 다가간 트리 옆에 걸린 사진 한 장 */
+.festival-photo { position: absolute; z-index: 1; right: max(24px, calc(50vw - 760px)); top: 168px; width: clamp(200px, 18vw, 320px); margin: 0; padding: 10px 10px 14px; background: #fff; color: var(--ink); border-radius: 4px; box-shadow: 0 24px 50px rgb(40 0 8 / 0.5); rotate: 2.5deg; transform-origin: 50% 0; animation: hang 0.7s 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.festival-photo img { display: block; width: 100%; height: auto; max-height: 46svh; object-fit: contain; border-radius: 2px; }
+.festival-photo figcaption { padding: 10px 4px 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.festival-photo small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.festival-photo a { color: inherit; }
+@keyframes hang { from { opacity: 0; transform: translateY(-16px) rotate(-7deg); } }
+
 .finder::after { content: ''; position: absolute; inset: auto 0 -1px; height: 64px; background: url('./decor/ground.svg') 0 0 / 100% 100%; pointer-events: none; }
-.finder-panel { position: relative; z-index: 1; width: min(440px, 40vw); margin-left: max(24px, calc(50vw - 540px)); padding: 16px 0 28px; display: flex; flex-direction: column; justify-content: center; gap: 34px; isolation: isolate; }
+.finder-panel { position: relative; z-index: 1; width: min(440px, 40vw); margin-left: max(24px, calc(50vw - 540px)); min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 34px; isolation: isolate; }
 /* 지도가 다가와도 글자가 읽히게 패널 뒤를 배경색으로 덮는다 */
-.finder-panel::before { content: ''; position: absolute; z-index: -1; inset: -128px -80px 0 -50vw; background: linear-gradient(90deg, var(--red) calc(100% - 78px), transparent); pointer-events: none; }
+.finder-panel::before { content: ''; position: absolute; z-index: -1; inset: -136px -80px -24px -50vw; background: linear-gradient(90deg, var(--red) calc(100% - 78px), transparent); pointer-events: none; }
 .intro h1 { font-size: clamp(34px, 3.7vw, 52px); line-height: 1.22; letter-spacing: -0.045em; }
 .intro p { margin: 12px 0 0; text-wrap: balance; font-size: 17px; color: var(--on-red); }
-.legend { margin: 0; font-size: 13px; line-height: 1.55; color: var(--on-red); }
 
 /* 눈 쌓인 상자. 초록 머리에서 찾고, 흰 칸에서 고른다. */
-.picker, .picked { position: relative; background: #fff; color: var(--ink); border-radius: 22px; box-shadow: 0 28px 60px rgb(60 0 10 / 0.45); }
+.picker > :not(ul), .picked-top { flex: none; }
+.picker, .picked { min-height: 0; display: flex; flex-direction: column; position: relative; background: #fff; color: var(--ink); border-radius: 22px; box-shadow: 0 28px 60px rgb(60 0 10 / 0.45); }
 :is(.picker, .picked, .before-change)::before { content: ''; position: absolute; left: -7px; right: -7px; top: -17px; height: 44px; background: url('./decor/snowcap.svg') 0 0 / 100% 100%; pointer-events: none; }
 .finder :is(.picker, .picked) :focus-visible { outline-color: var(--green); }
 :is(.picker form, .picked-top) { padding: 38px 22px 20px; border-radius: 22px 22px 0 0; background: var(--pine); color: #fff; }
@@ -143,7 +152,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .cities button:hover { background: var(--snow); }
 .cities button[aria-pressed='true'] { background: var(--red); color: #fff; font-weight: 600; }
 .picker .count { margin: 10px 24px 4px; font-size: 14px; color: var(--muted); }
-.picker ul { list-style: none; margin: 0; padding: 0 10px 10px; height: min(256px, 28svh); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--bar) transparent; }
+.picker ul { list-style: none; margin: 0; padding: 0 10px 10px; flex: 0 1 256px; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--bar) transparent; }
 .picker li button { width: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 0 14px; align-items: center; padding: 9px 12px; border: 0; border-radius: 12px; background: none; text-align: left; line-height: 1.4; cursor: pointer; }
 .picker li button:hover { background: var(--snow); }
 .picker li button:focus-visible { outline-offset: -3px; }
@@ -152,13 +161,13 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .picker li small { grid-area: 2 / 2; font-size: 14px; color: var(--muted); }
 .picker li span { grid-area: 1 / 3 / 3 / 4; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
-.picked > :not(.picked-top) { margin-inline: 24px; }
 .picked-top { padding: 34px 24px 20px; }
 .picked-top p { margin: 0; color: #cfe0d8; font-size: 15px; }
 .picked h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 25px; outline: none; }
 .picked .back { min-height: 40px; padding: 0; border: 0; background: none; font-size: 15px; color: #cfe0d8; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .picked .back:hover { color: #fff; }
 .picked .verdict { margin-block: 20px 0; font-size: 17px; font-weight: 600; line-height: 1.5; color: var(--ink); }
+.picked-body { min-height: 0; padding: 0 24px; overflow-y: auto; scrollbar-width: thin; }
 .split { margin-top: 16px; }
 .split-bar { display: flex; gap: 3px; height: 28px; }
 .split-bar i { background: var(--bar); flex-basis: 0; border-radius: 6px 2px 2px 6px; }
@@ -316,6 +325,16 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .memo-form textarea::placeholder { color: var(--muted); }
 
 
+/* 낮은 화면에서는 고른 축제에 자리를 내준다 */
+@media screen and (min-width: 821px) and (max-height: 860px) {
+  .finder-panel { gap: 26px; }
+  .intro h1 { font-size: 34px; }
+  .intro p { margin-top: 6px; font-size: 16px; }
+  .finder:has(.picked) .intro { display: none; }
+}
+
+@media screen and (max-width: 820px) and (max-height: 700px) { .intro p { display: none; } }
+
 @media screen and (max-width: 820px) {
   .page { padding-inline: 20px; }
   footer { width: calc(100% - 40px); }
@@ -333,21 +352,39 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
   .hero-snow::before { display: none; }
   .hero-top { margin-bottom: 16px; }
 
-  .finder { display: block; margin: 0; padding: 0 0 30px; min-height: 0; }
+  /* 위는 지도, 아래는 상자로 화면 하나를 나눈다 */
+  #root:has(.finder) { display: flex; flex-direction: column; height: max(560px, 100svh); }
+  main:has(.finder) { flex: 1; min-height: 0; }
+  .finder { display: block; margin: 0; padding: 0; height: 100%; }
   header:has(+ main .finder) { background: var(--red); }
-  .finder-panel { width: auto; margin: 0; padding: 66px 20px 36px; gap: 20px; pointer-events: none; }
-  .finder-panel > * { pointer-events: auto; }
+  .finder-panel { width: auto; height: 100%; margin: 0; padding: 62px 16px 14px; gap: 0; justify-content: space-between; pointer-events: none; }
+  .finder-panel > :is(.picker, .picked) { pointer-events: auto; flex: none; height: 52%; }
   .finder-panel::before { display: none; }
-  /* 제목 아래에 지도 자리를 비워 둔다 */
-  .intro { height: calc(120px + min(96vw, 46svh)); pointer-events: none !important; }
-  .intro h1 { font-size: 34px; }
-  .intro p { margin-top: 8px; font-size: 15px; line-height: 1.45; }
-  .map { inset: 184px 0 auto; height: min(96vw, 46svh); }
+  .intro h1 { font-size: 27px; }
+  .intro p { margin-top: 6px; font-size: 14px; line-height: 1.45; }
+  .finder:has(.picked) .intro { display: none; }
+  .finder-panel:has(.picked) { justify-content: flex-end; }
+  .map { inset: 150px 0 calc(52% - 24px); }
+  .finder:has(.picked) .map { top: 40px; }
   .map canvas { mask: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
   .map-labels button { min-height: 26px; padding: 2px 8px; font-size: 13px; }
   .map-labels small { display: none; }
   .map-failed { left: 20px; right: 20px; width: auto; }
-  .picker ul { height: auto; }
+  .picker form { padding: 26px 16px 12px; }
+  .picker label { font-size: 17px; }
+  .picker input { height: 46px; margin-top: 6px; }
+  .cities { flex: none; flex-wrap: nowrap; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+  .cities button { flex: none; }
+  .picker .count { margin-block: 4px 0; }
+  .picked-top { padding: 22px 20px 14px; }
+  .picked h2 { font-size: 21px; margin-bottom: 4px; }
+  .picked-body { padding-inline: 20px; }
+  .festival-photo { right: 14px; top: 76px; width: 132px; padding: 6px 6px 8px; }
+  .festival-photo figcaption { padding: 6px 2px 0; font-size: 12px; }
+  .festival-photo small { font-size: 10px; }
+  .festival-photo img { max-height: 21svh; }
+  /* 좁은 화면에서는 이름표가 사진에 가린다. 이름은 아래 상자에 있다. */
+  .finder:has(.festival-photo) :is(.map-labels, .map-tag) { display: none; }
 
   .answer, .shares, .conditions, .plan-answer { grid-template-columns: minmax(0, 1fr); }
   .answer { margin-top: 32px; }
