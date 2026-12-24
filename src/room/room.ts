@@ -11,6 +11,7 @@ import thingsUrl from './assets/things.webp'
 import { type CityShape, wallMap } from './map'
 import { lightTexture } from './ornament'
 import type { Random } from './random'
+import { boardAurora } from './aurora'
 import { boardSigns } from './signs'
 
 /** 방에서 볼 곳. 트리, 예산 검토 보드, 축제 기획 보드 */
@@ -277,6 +278,7 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
   map.paper.position.set(CORNER.x + 13.4, 6.45, CORNER.z + 0.1)
   sides.back.add(map.paper)
 
+  const auroras = { budget: boardAurora(BOARD_WIDTH, BOARD_HEIGHT), plan: boardAurora(BOARD_WIDTH, BOARD_HEIGHT) }
   // 방을 둘러보다가 보드를 눌러도 그 화면으로 갈 수 있게 보이지 않는 판을 댄다
   const doors = (['budget', 'plan'] as const).map((view) => {
     const door = new THREE.Mesh(new THREE.PlaneGeometry(BOARD_WIDTH, BOARD_HEIGHT))
@@ -289,22 +291,30 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
     sign.position.copy(door.position)
     sign.rotation.copy(door.rotation)
     sign.translateZ(0.02)
-    sides[view === 'budget' ? 'back' : 'left'].add(sign)
+    const aurora = auroras[view].mesh
+    aurora.position.copy(door.position)
+    aurora.rotation.copy(door.rotation)
+    aurora.translateZ(0.01)
+    sides[view === 'budget' ? 'back' : 'left'].add(sign, aurora)
     return door
   })
 
   // 감추는 중인 벽은 서서히 비친다
   const shown = new Map(SIDE_NAMES.map((name) => [name, 1]))
   const signOpacity = { budget: 1, plan: 1 }
+  /** 실제 내용이 놓이면 함께 지우는 것 */
+  const covered = new Map<THREE.Object3D, 'budget' | 'plan'>()
+  for (const view of ['budget', 'plan'] as const) covered.set(signs[view], view).set(auroras[view].mesh, view)
   const local = new THREE.Vector3()
   const fade = (side: Side, share: number) => {
     sides[side].visible = share > 0.01
     sides[side].traverse((part) => {
       if (!(part instanceof THREE.Mesh || part instanceof THREE.Points)) return
       const material = part.material as THREE.Material
-      const own = part === signs.budget ? signOpacity.budget : part === signs.plan ? signOpacity.plan : part instanceof THREE.Points ? 0.9 : 1
+      const view = covered.get(part)
+      const own = view ? signOpacity[view] : part instanceof THREE.Points ? 0.9 : 1
       material.opacity = own * share
-      const clear = own < 1 || share < 1 || part === signs.budget || part === signs.plan
+      const clear = own < 1 || share < 1 || view !== undefined
       if (material.transparent !== clear) {
         material.transparent = clear
         material.needsUpdate = true
@@ -337,12 +347,18 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
       if (signOpacity[view] === opacity) return
       signOpacity[view] = opacity
       const side = view === 'budget' ? 'back' : 'left'
-      signs[view].visible = opacity > 0
+      signs[view].visible = auroras[view].mesh.visible = opacity > 0
       fade(side, shown.get(side)!)
     },
-    /** 창밖의 눈과 난롯불을 움직인다. */
+    /** 마우스를 올린 보드를 더 밝히고 글씨를 조금 키운다. */
+    lightBoard(view: 'budget' | 'plan', near: number) {
+      auroras[view].light(near)
+      signs[view].scale.setScalar(1 + near * 0.03)
+    },
+    /** 창밖의 눈과 난롯불, 보드의 오로라를 움직인다. */
     move(seconds: number, delta: number) {
       for (const fall of falls) fall(delta)
+      for (const aurora of Object.values(auroras)) aurora.flow(seconds)
       flames.forEach((one, i) => {
         const beat = Math.sin(seconds * (6.1 + i * 1.3) + i * 2) + 0.6 * Math.sin(seconds * (10.7 + i) + i)
         one.scale.set(1 - beat * 0.03, 1 + beat * 0.09, 1)

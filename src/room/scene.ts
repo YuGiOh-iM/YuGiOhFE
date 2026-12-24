@@ -50,6 +50,8 @@ type Hanging = {
   scale: number
 }
 
+/** 마우스를 올린 보드에 붙이는 말 */
+const BOARD_TAGS = { budget: '눌러서 예산 검토 보기', plan: '눌러서 축제 기획 보기' }
 const BULBS = 210
 const FILLERS = 116
 /** 트리와 보드 사이를 오가는 데 걸리는 시간 (초) */
@@ -89,6 +91,9 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
 
   let state = first
   let pointed: string | null = null
+  let pointedBoard: 'budget' | 'plan' | undefined
+  /** 캔버스 안의 마우스 자리 */
+  const mouse = { x: 0, y: 0 }
   let dirty = true
 
   room.group.updateMatrixWorld(true)
@@ -388,8 +393,15 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
 
   function placeTag() {
     const named = byKey.get(pointed ?? state.hovered ?? '')
-    const visible = state.view === 'tree' && !flight && named && named.key !== state.picked && frontness(named) > 0
-    if (visible) {
+    const still = state.view === 'tree' && !flight
+    const visible = still && named && named.key !== state.picked && frontness(named) > 0
+    if (still && pointedBoard) {
+      tag.textContent = BOARD_TAGS[pointedBoard]
+      const half = tag.offsetWidth / 2
+      const x = Math.min(canvas.clientWidth - 8 - half, Math.max((wide ? panelEdge() + 12 : 8) + half, mouse.x))
+      const y = Math.min(canvas.clientHeight - tag.offsetHeight - 8, mouse.y + 26)
+      tag.style.transform = `translate(${x}px, ${canvas.offsetTop + y}px) translateX(-50%)`
+    } else if (visible) {
       centerOf(named).project(camera)
       const from = wide ? panelEdge() + 12 : 8
       const letter = wide && state.picked ? part('.letter') : null
@@ -400,7 +412,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
       const y = ((1 - point.y) / 2) * canvas.clientHeight + (named.size * 640) / eye.distance
       tag.style.transform = `translate(${x}px, ${canvas.offsetTop + y}px) translateX(-50%)`
     }
-    tag.style.visibility = visible ? 'visible' : 'hidden'
+    tag.style.visibility = visible || (still && pointedBoard) ? 'visible' : 'hidden'
   }
 
   // 트리와 보드 사이는 카메라가 날아간다. 자세는 위치, 보는 곳, 화면에서 옆으로 민 거리다.
@@ -435,6 +447,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
   }
 
   const signs = { budget: 1, plan: 1 }
+  const lights = { budget: 0, plan: 0 }
   function placeCamera(delta: number) {
     poseFor(state.view, end)
     if (flight) {
@@ -474,6 +487,12 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
     camera.setViewOffset(width, height, -here.x, -here.y, width, height)
     if (room.clearView(here.position, calm ? 1 : delta * 3.5)) dirty = true
     for (const view of ['budget', 'plan'] as const) {
+      const light = approach(lights[view], pointedBoard === view ? 1 : 0, calm ? 1 : 1 - Math.exp(-delta * 7))
+      if (light !== lights[view]) {
+        lights[view] = light
+        room.lightBoard(view, light)
+        dirty = true
+      }
       const covered = state.view === view && (!flight || flight.told)
       const next = approach(signs[view], covered ? 0 : 1, calm ? 1 : 1 - Math.exp(-delta * 9))
       if (next === signs[view]) continue
@@ -550,10 +569,11 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
     }
     return nearest
   }
-  function setPointed(next: string | null) {
-    if (next === pointed) return
+  function setPointed(next: string | null, board?: typeof pointedBoard) {
+    if (next === pointed && board === pointedBoard && !board) return
     pointed = next
-    canvas.style.cursor = next ? 'pointer' : ''
+    pointedBoard = board
+    canvas.style.cursor = next || board ? 'pointer' : ''
     dirty = true
   }
 
@@ -596,8 +616,10 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
     }
     if (!dragging) {
       if (state.view !== 'tree') return
-      setPointed(event.pointerType === 'mouse' ? hit(event) : null)
-      if (!pointed) canvas.style.cursor = room.boardAt(ray) ? 'pointer' : ''
+      const key = event.pointerType === 'mouse' ? hit(event) : null
+      const box = canvas.getBoundingClientRect()
+      Object.assign(mouse, { x: event.clientX - box.left, y: event.clientY - box.top })
+      setPointed(key, event.pointerType === 'mouse' && !key ? room.boardAt(ray) : undefined)
       return
     }
     const far = event.clientX - dragging.x
@@ -658,6 +680,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
       state = next
       if (moved) {
         pointed = null
+        pointedBoard = undefined
         aim()
       }
       dirty = true
