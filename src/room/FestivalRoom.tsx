@@ -7,6 +7,8 @@ type Scene = Awaited<ReturnType<typeof createRoomScene>>
 type Props = {
   groups: FestivalGroup[]
   state: RoomState
+  /** 선물 상자가 열리는 동안에는 방을 만들지 않아 움직임이 끊기지 않게 한다. */
+  hold: boolean
   onPick: (key: string) => void
   onClear: () => void
   onVisit: (view: 'budget' | 'plan') => void
@@ -15,7 +17,7 @@ type Props = {
 }
 
 /** 트리와 벽 보드가 있는 3D 방. 그리지 못하는 컴퓨터에서도 목록과 보드의 내용은 모두 쓸 수 있다. */
-export function FestivalRoom({ groups, state, ...on }: Props) {
+export function FestivalRoom({ groups, state, hold, ...on }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const [scene, setScene] = useState<Scene>()
   const [failed, setFailed] = useState(false)
@@ -26,6 +28,7 @@ export function FestivalRoom({ groups, state, ...on }: Props) {
   })
 
   useEffect(() => {
+    if (hold) return
     let made: Scene | undefined
     let cancelled = false
     // Three.js와 방은 크므로 글이 먼저 보인 뒤에 받는다.
@@ -57,7 +60,7 @@ export function FestivalRoom({ groups, state, ...on }: Props) {
       latest.current.on.onReady(false)
       setScene(undefined)
     }
-  }, [groups])
+  }, [groups, hold])
 
   useEffect(() => scene?.update(state), [scene, state])
 
