@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
-import { Hero } from '../decor/Hero'
 import { budget, interval, pct } from '../format'
 import { verdict } from '../options'
 import { chosenLabels, toFilter } from '../plan/conditions'
@@ -17,6 +16,7 @@ const FIELDS = [
 ] as const
 type Draft = Partial<Record<(typeof FIELDS)[number][0], string>>
 const SAVED = 'plan-memo'
+const isEmpty = (draft: Draft) => !Object.values(draft).some((text) => text.trim())
 const ROWS = 5
 const ALL = {}
 
@@ -35,6 +35,8 @@ export function Memo() {
   const similar = useSimilar(toFilter(params))
   const past = useFestivals(ALL).data?.items.find((item) => item.event_id === from)
   const [draft, setDraft] = useState(load)
+  // 잘못 지워도 되돌릴 수 있게 지우기 전 내용을 들고 있는다.
+  const [erased, setErased] = useState<Draft>()
   useEffect(() => {
     try {
       localStorage.setItem(SAVED, JSON.stringify(draft))
@@ -46,7 +48,7 @@ export function Memo() {
 
   return (
     <article className="sheet memo">
-      <Hero>
+      <div className="hero">
         <PlanSteps current={2} from={from} search={params.toString()} />
         <h1>{draft.name?.trim() || '새 축제 기획 메모'}</h1>
         <p className="lead">
@@ -57,7 +59,7 @@ export function Memo() {
             인쇄하거나 PDF로 저장
           </button>
         </p>
-      </Hero>
+      </div>
 
       <section className="memo-form">
         <h2>기획 내용</h2>
@@ -70,9 +72,39 @@ export function Memo() {
               value={draft[key] ?? ''}
               onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
             />
+            {key === 'budget' && similar.data?.budget_median_mwon != null && (
+              <small className="hint">
+                비슷한 지난 축제 {similar.data.count}건의 결산 가운데 값은 {budget(similar.data.budget_median_mwon)}입니다.
+              </small>
+            )}
           </label>
         ))}
-        <p className="note">적은 내용은 이 브라우저에만 남고 서버로 보내지 않습니다.</p>
+        <div className="memo-end">
+          <p className="note">적은 내용은 이 브라우저에만 자동으로 저장되고 서버로 보내지 않습니다.</p>
+          {erased && isEmpty(draft) ? (
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(erased)
+                setErased(undefined)
+              }}
+            >
+              지운 내용 되돌리기
+            </button>
+          ) : (
+            !isEmpty(draft) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setErased(draft)
+                  setDraft({})
+                }}
+              >
+                모두 지우고 새로 쓰기
+              </button>
+            )
+          )}
+        </div>
       </section>
 
       {past && (
@@ -147,6 +179,15 @@ export function Memo() {
           }}
         </Loaded>
         <p className="note">지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다. 카드 매출만 다룹니다.</p>
+      </section>
+      <section className="next-step">
+        <div>
+          <h2>다 적었으면 한 장으로 뽑으세요</h2>
+          <p>적은 내용과 지난 축제의 근거가 A4 한 장에 담깁니다. 비워 둔 칸은 인쇄되지 않습니다.</p>
+        </div>
+        <button type="button" className="open" onClick={() => window.print()}>
+          인쇄하거나 PDF로 저장
+        </button>
       </section>
     </article>
   )

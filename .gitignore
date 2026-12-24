@@ -27,3 +27,7 @@ build/
 .next/
 coverage/
 npm-debug.log*
+
+# Blender 파이썬
+__pycache__/
+.venv/

@@ -4,10 +4,9 @@ import type { FestivalDetail } from '../api/client'
 import { changeFrom } from '../budget/compare'
 import { useFestival, useFestivals } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
-import { Hero } from '../decor/Hero'
 import { festivalPath } from '../FestivalTable'
 import { budget, budgetChange, interval, pct } from '../format'
-import { sameFestival } from '../map/search'
+import { sameFestival } from '../room/search'
 import { verdict } from '../options'
 import { checksFor, dependsOnMethod } from '../sheet/checks'
 import { Nearby } from '../sheet/Nearby'
@@ -35,9 +34,10 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
-      <Hero>
+      <div className="hero">
         <p className="hero-top">
-          <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>지도로 돌아가기</Link>
+          <Link to={`/budget?city=${encodeURIComponent(festival.city)}`}>{festival.city}시 축제와 비교하기</Link>
+          <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>트리에서 보기</Link>
         </p>
         <p className="hero-name">
           <b>
@@ -86,7 +86,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
             인쇄하거나 PDF로 저장
           </button>
         </p>
-      </Hero>
+      </div>
 
       {daily.length > 0 && (
         <section>
@@ -138,9 +138,9 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
 
       {years.length > 1 && (
         <section>
-          <h2>예산을 더 쓴 해에 순증도 컸을까요?</h2>
+          <h2>예산을 더 쓴 해에 효과도 컸을까요?</h2>
           <YearHistory years={years} current={festival.event_id} />
-          <p className="note">막대는 결산, 아래 숫자는 순증률 추정과 90% 구간입니다.</p>
+          <p className="note">막대는 결산, 아래 숫자는 축제가 없었을 때보다 매출이 달라진 비율의 추정과 90% 구간입니다.</p>
         </section>
       )}
 

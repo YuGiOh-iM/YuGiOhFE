@@ -18,7 +18,7 @@ export function checksFor({ festival, overlaps, nearby }: FestivalDetail): Check
   const listed = new Set(overlaps.map(({ kind }) => kind))
   return [
     ...overlaps.map(({ kind, start, end, note, source_url }) => ({
-      text: `${kind}${start && end ? ` (${period(start, end)})` : ''}: ${note}${NOT_EVENTS.includes(kind) ? '' : ' 순증 추정에 이 영향이 섞였을 수 있습니다.'}`,
+      text: `${kind}${start && end ? ` (${period(start, end)})` : ''}: ${note}${NOT_EVENTS.includes(kind) ? '' : ' 매출 효과 추정에 이 영향이 섞였을 수 있습니다.'}`,
       source: source_url ?? undefined,
     })),
     ...(festival.holiday_overlap.length > 0 && !listed.has('공휴일')

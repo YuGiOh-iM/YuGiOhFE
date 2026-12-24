@@ -1,99 +1,57 @@
-import { useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import type { FestivalItem } from '../api/client'
-import { useFestivals } from '../api/queries'
+import { useMemo } from 'react'
 import { Loaded } from '../components'
-import { FestivalCard } from '../map/FestivalCard'
-import { FestivalMap } from '../map/FestivalMap'
-import { FestivalPicker } from '../map/FestivalPicker'
-import { matches, sameFestival } from '../map/search'
-import { FestivalPhoto } from '../photo/FestivalPhoto'
-
-const ALL = {}
+import { FestivalLetter } from '../room/FestivalLetter'
+import { FestivalPicker } from '../room/FestivalPicker'
+import { groupKey, sameFestival } from '../room/search'
+import { useFinder } from '../room/Stage'
+import { Title } from '../Title'
 
 export function Home() {
-  const festivals = useFestivals(ALL)
-  if (festivals.data) return <Finder festivals={festivals.data.items} />
-  return (
-    <section className="finder">
-      <div className="finder-panel">
-        <Intro />
-        <Loaded query={festivals}>{() => null}</Loaded>
-      </div>
-    </section>
-  )
-}
-
-const Intro = () => (
-  <div className="intro">
-    <h1>
-      축제가 없었다면,
-      <br />
-      이만큼 팔렸을까요?
-    </h1>
-    <p>경기도 축제가 정말 매출을 늘렸는지, 축제별로 확인해 보세요.</p>
-  </div>
-)
-
-function Finder({ festivals }: { festivals: FestivalItem[] }) {
-  // 고른 시와 축제를 주소에 남겨서, 검토서에서 돌아오거나 공유해도 그대로 보이게 한다.
-  const [params, setParams] = useSearchParams()
-  const city = params.get('city') ?? ''
-  const picked = festivals.find((item) => item.event_id === params.get('festival'))
-  const [query, setQuery] = useState('')
-  const [hovered, setHovered] = useState<string | null>(null)
-  const panel = useRef<HTMLDivElement>(null)
-
-  const items = useMemo(() => festivals.filter((item) => matches(item, city, query)), [festivals, city, query])
+  const { festivals, picked, groups, city, query, chooseCity, search, pick, pickGroup, hover, close } = useFinder()
+  const items = festivals.data?.items
   const cities = useMemo(
-    () => [...new Set(festivals.map((item) => item.city))].sort((a, b) => a.localeCompare(b, 'ko')),
-    [festivals],
+    () => [...new Set(items?.map((item) => item.city))].sort((a, b) => a.localeCompare(b, 'ko')),
+    [items],
   )
-  const mapState = useMemo(
-    () => ({ city, picked: picked?.event_id ?? null, hovered, shown: new Set(items.map((item) => item.event_id)) }),
-    [city, picked, hovered, items],
-  )
-
-  const chooseCity = (next: string) => {
-    setQuery('')
-    setParams(next ? { city: next } : {}, { replace: true })
-  }
-  const search = (next: string) => {
-    setQuery(next)
-    // 시를 골라 둔 채로 다른 시의 축제를 찾아도 나오게 한다.
-    if (city) setParams({}, { replace: true })
-  }
-  const pick = (eventId: string) => {
-    setHovered(null)
-    setParams({ ...(city && { city }), festival: eventId }, { replace: picked !== undefined })
+  const pickedKey = picked ? groupKey(picked) : null
+  const step = (by: -1 | 1) => {
+    const at = groups.findIndex((group) => groupKey(group) === pickedKey)
+    const next = groups[at < 0 ? 0 : (at + by + groups.length) % groups.length]
+    if (next) pick(next.latest.event_id)
   }
 
   return (
-    <section className="finder">
-      <FestivalMap festivals={festivals} state={mapState} panel={panel} onCity={chooseCity} onFestival={pick} />
-      {picked && <FestivalPhoto festival={picked} />}
-      <div className="finder-panel" ref={panel}>
-        <Intro />
-        {picked ? (
-          <FestivalCard
-            festival={picked}
-            years={sameFestival(festivals, picked)}
-            onPick={pick}
-            onBack={() => setParams(city ? { city } : {}, { replace: true })}
-          />
-        ) : (
-          <FestivalPicker
-            cities={cities}
-            items={items}
-            city={city}
-            query={query}
-            onCity={chooseCity}
-            onQuery={search}
-            onPick={pick}
-            onHover={setHovered}
-          />
-        )}
+    <>
+      <div className="finder-panel">
+        <div className="intro">
+          <Title />
+          <p>경기도 축제가 정말 매출을 늘렸는지 하나씩 열어 보세요.</p>
+        </div>
+        <Loaded query={festivals}>
+          {() => (
+            <FestivalPicker
+              cities={cities}
+              groups={groups}
+              city={city}
+              query={query}
+              picked={pickedKey}
+              onCity={chooseCity}
+              onQuery={search}
+              onPick={pickGroup}
+              onHover={hover}
+            />
+          )}
+        </Loaded>
       </div>
-    </section>
+      {picked && items && (
+        <FestivalLetter
+          festival={picked}
+          years={sameFestival(items, picked)}
+          onPick={pick}
+          onStep={groups.length > 1 ? step : undefined}
+          onClose={close}
+        />
+      )}
+    </>
   )
 }

@@ -2,7 +2,6 @@ import { Link, useSearchParams } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Choices, Loaded } from '../components'
-import { Hero } from '../decor/Hero'
 import { budget, interval } from '../format'
 import { CONDITIONS, planPath, toFilter } from '../plan/conditions'
 import { PlanSteps } from '../plan/PlanSteps'
@@ -38,7 +37,7 @@ export function Plan() {
 
   return (
     <article className="sheet">
-      <Hero>
+      <div className="hero">
         <PlanSteps current={1} from={params.get('from')} search={params.toString()} />
         <h1>어떤 축제를 준비하나요?</h1>
         <p className="lead">조건이 비슷한 지난 축제의 예산과 효과를 찾습니다. 새 축제의 매출을 예측하지는 않습니다.</p>
@@ -69,7 +68,7 @@ export function Plan() {
             />
           ))}
         </div>
-      </Hero>
+      </div>
       <Loaded query={query}>
         {(data) =>
           data.count === 0 ? (

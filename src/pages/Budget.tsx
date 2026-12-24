@@ -3,7 +3,6 @@ import { useFestivals, useSummary } from '../api/queries'
 import { CompareList } from '../budget/CompareList'
 import { festivalRows, summarize } from '../budget/compare'
 import { Choices, Loaded, Select } from '../components'
-import { Hero } from '../decor/Hero'
 import { FestivalTable } from '../FestivalTable'
 import { budget } from '../format'
 import { CATEGORIES, CITIES } from '../options'
@@ -28,12 +27,12 @@ export function Budget() {
 
   return (
     <article className="sheet">
-      <Hero>
+      <div className="hero">
         <h1>{city ? `${city}시 축제, 예산만큼 효과가 있었을까요?` : '어느 시의 축제 예산을 검토하나요?'}</h1>
         <p className="lead">
           축제마다 얼마를 썼고 {category ? `${category} 업종 ` : ''}매출이 얼마나 늘었는지 나란히 봅니다.
         </p>
-        <div className="conditions one-column">
+        <div className="conditions">
           <Choices
             name="city"
             label="시"
@@ -53,7 +52,7 @@ export function Budget() {
             비교표 인쇄하거나 PDF로 저장
           </button>
         </p>
-      </Hero>
+      </div>
       <Loaded query={query}>
         {({ items }) => {
           if (items.length === 0)

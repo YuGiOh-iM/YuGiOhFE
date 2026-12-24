@@ -51,7 +51,7 @@ export function SimilarList({ items, from }: { items: FestivalItem[]; from?: str
                 </span>
               </>
             ) : (
-              <span className="similar-none">{item.status_reason ?? '순증률 추정이 없습니다.'}</span>
+              <span className="similar-none">{item.status_reason ?? '효과를 추정하지 않았습니다.'}</span>
             )}
             <StatusBadge status={item.status} lift={item.lift_pct} />
           </li>
