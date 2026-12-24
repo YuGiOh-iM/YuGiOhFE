@@ -3,11 +3,10 @@ import { useSearchParams } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { useFestivals } from '../api/queries'
 import { Loaded } from '../components'
-import { FestivalCard } from '../map/FestivalCard'
-import { FestivalMap } from '../map/FestivalMap'
-import { FestivalPicker } from '../map/FestivalPicker'
-import { matches, sameFestival } from '../map/search'
-import { FestivalPhoto } from '../photo/FestivalPhoto'
+import { FestivalLetter } from '../room/FestivalLetter'
+import { FestivalPicker } from '../room/FestivalPicker'
+import { FestivalRoom } from '../room/FestivalRoom'
+import { groupFestivals, groupKey, matches, sameFestival } from '../room/search'
 
 const ALL = {}
 
@@ -27,8 +26,7 @@ export function Home() {
 const Intro = () => (
   <div className="intro">
     <h1>
-      축제가 없었다면,
-      <br />
+      축제가 없었다면, <br />
       이만큼 팔렸을까요?
     </h1>
     <p>경기도 축제가 정말 매출을 늘렸는지, 축제별로 확인해 보세요.</p>
@@ -40,18 +38,23 @@ function Finder({ festivals }: { festivals: FestivalItem[] }) {
   const [params, setParams] = useSearchParams()
   const city = params.get('city') ?? ''
   const picked = festivals.find((item) => item.event_id === params.get('festival'))
+  const pickedKey = picked ? groupKey(picked) : null
   const [query, setQuery] = useState('')
   const [hovered, setHovered] = useState<string | null>(null)
   const panel = useRef<HTMLDivElement>(null)
 
-  const items = useMemo(() => festivals.filter((item) => matches(item, city, query)), [festivals, city, query])
+  const everything = useMemo(() => groupFestivals(festivals), [festivals])
+  const groups = useMemo(
+    () => groupFestivals(festivals.filter((item) => matches(item, city, query))),
+    [festivals, city, query],
+  )
   const cities = useMemo(
     () => [...new Set(festivals.map((item) => item.city))].sort((a, b) => a.localeCompare(b, 'ko')),
     [festivals],
   )
-  const mapState = useMemo(
-    () => ({ city, picked: picked?.event_id ?? null, hovered, shown: new Set(items.map((item) => item.event_id)) }),
-    [city, picked, hovered, items],
+  const roomState = useMemo(
+    () => ({ city, picked: pickedKey, hovered, shown: new Set(groups.map(groupKey)) }),
+    [city, pickedKey, hovered, groups],
   )
 
   const chooseCity = (next: string) => {
@@ -67,33 +70,43 @@ function Finder({ festivals }: { festivals: FestivalItem[] }) {
     setHovered(null)
     setParams({ ...(city && { city }), festival: eventId }, { replace: picked !== undefined })
   }
+  const pickGroup = (key: string) => {
+    const group = everything.find((item) => groupKey(item) === key)
+    if (group) pick(group.latest.event_id)
+  }
+  const close = () => setParams(city ? { city } : {}, { replace: true })
+  const step = (by: -1 | 1) => {
+    const at = groups.findIndex((group) => groupKey(group) === pickedKey)
+    const next = groups[at < 0 ? 0 : (at + by + groups.length) % groups.length]
+    if (next) pick(next.latest.event_id)
+  }
 
   return (
     <section className="finder">
-      <FestivalMap festivals={festivals} state={mapState} panel={panel} onCity={chooseCity} onFestival={pick} />
-      {picked && <FestivalPhoto festival={picked} />}
+      <FestivalRoom groups={everything} state={roomState} panel={panel} onPick={pickGroup} onClear={close} />
       <div className="finder-panel" ref={panel}>
         <Intro />
-        {picked ? (
-          <FestivalCard
-            festival={picked}
-            years={sameFestival(festivals, picked)}
-            onPick={pick}
-            onBack={() => setParams(city ? { city } : {}, { replace: true })}
-          />
-        ) : (
-          <FestivalPicker
-            cities={cities}
-            items={items}
-            city={city}
-            query={query}
-            onCity={chooseCity}
-            onQuery={search}
-            onPick={pick}
-            onHover={setHovered}
-          />
-        )}
+        <FestivalPicker
+          cities={cities}
+          groups={groups}
+          city={city}
+          query={query}
+          picked={pickedKey}
+          onCity={chooseCity}
+          onQuery={search}
+          onPick={pickGroup}
+          onHover={setHovered}
+        />
       </div>
+      {picked && (
+        <FestivalLetter
+          festival={picked}
+          years={sameFestival(festivals, picked)}
+          onPick={pick}
+          onStep={groups.length > 1 ? step : undefined}
+          onClose={close}
+        />
+      )}
     </section>
   )
 }

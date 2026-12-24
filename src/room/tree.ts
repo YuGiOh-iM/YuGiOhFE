@@ -1,10 +1,10 @@
 import * as THREE from 'three'
 import type { Random } from './random'
 
-/** 트리는 큰 단위로 만들고, 지도에 세울 때 줄인다. */
+/** 트리의 크기. 방과 가구도 같은 단위로 만든다. */
 export const TREE_HEIGHT = 5.6
 export const TREE_BASE = 0.55
-export const TREE_RADIUS = 2.05
+export const TREE_RADIUS = 2.75
 
 /** 높이 비율 t(0 아래, 1 꼭대기)에서 가지가 뻗는 길이 */
 export const branchRadius = (t: number) => TREE_RADIUS * (1 - t) ** 0.9 + 0.05
@@ -92,9 +92,9 @@ function twigGeometry() {
   return geometry
 }
 
-/** 잔가지를 층층이 배치한 트리 모양. 한 번만 계산해 시마다 나눠 쓴다. */
+/** 잔가지를 층층이 배치한 트리 모양. 한 번만 계산해 쓴다. */
 export function treeShape(random: Random) {
-  const LAYERS = 13
+  const LAYERS = 15
   const twigs: { matrix: THREE.Matrix4; tint: THREE.Color }[] = []
   const placer = new THREE.Object3D()
   const target = new THREE.Vector3()
@@ -109,7 +109,7 @@ export function treeShape(random: Random) {
   }
   for (let layer = 0; layer < LAYERS; layer++) {
     const t = layer / (LAYERS - 1)
-    const branches = Math.round(5 + 9 * (1 - t))
+    const branches = Math.round(5 + 13 * (1 - t))
     for (let branch = 0; branch < branches; branch++) {
       const angle = ((branch + random(-0.3, 0.3)) / branches) * Math.PI * 2 + layer * 0.9
       const length = branchRadius(t) * random(0.88, 1.08)

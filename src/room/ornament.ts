@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { Season } from './season'
 
-/** 장식 색은 축제가 열린 계절이다. 첫 화면 아래 설명과 맞춘다. */
+/** 장식 색은 축제가 열린 계절이다. */
 const SEASONS = {
   spring: { color: '#f3e6d6', metalness: 0.35, roughness: 0.2 },
   summer: { color: '#1d8fa6', metalness: 0.85, roughness: 0.16 },
@@ -74,9 +74,6 @@ export function ornamentMaterials() {
     return material
   }
 }
-
-/** 결산이 클수록 큰 장식. 공시가 없으면 가장 작다. */
-export const ornamentSize = (budgetMwon: number | null) => 0.2 + 0.0058 * Math.sqrt(budgetMwon ?? 0)
 
 /** 빛이 번지는 점(눈송이) 또는 네 갈래 반짝임 */
 export function lightTexture(sparkle: boolean) {

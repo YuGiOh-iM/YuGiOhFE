@@ -1,10 +1,10 @@
-// 화면 장식 그림(src/decor/*.webp)을 첫 화면 지도와 같은 3D 트리로 만든다.
+// 화면 장식 그림(src/decor/*.webp)을 첫 화면과 같은 3D 트리로 만든다.
 // 다시 만들기: npx vite 를 켜고 /art/ 를 열면 window.pictures에 { 파일 이름: data URL }이 생긴다.
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { lightTexture, ornamentMaterials } from '../src/map/ornament'
-import { createRandom } from '../src/map/random'
-import type { Season } from '../src/map/season'
+import { lightTexture, ornamentMaterials } from '../src/room/ornament'
+import { createRandom } from '../src/room/random'
+import type { Season } from '../src/room/season'
 import {
   branchRadius,
   needleMaterial,
@@ -13,7 +13,7 @@ import {
   TREE_HEIGHT,
   TREE_RADIUS,
   treeShape,
-} from '../src/map/tree'
+} from '../src/room/tree'
 
 const random = createRandom(11)
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })

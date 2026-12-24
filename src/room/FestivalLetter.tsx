@@ -7,6 +7,7 @@ import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { budget } from '../format'
 import { verdict } from '../options'
+import { FestivalPhoto } from '../photo/FestivalPhoto'
 import { Split } from '../Split'
 
 type Props = {
@@ -14,34 +15,49 @@ type Props = {
   /** 다른 해에 열린 같은 축제. 지금 보는 해도 들어 있다. */
   years: FestivalItem[]
   onPick: (eventId: string) => void
-  onBack: () => void
+  /** 목록에서 앞(-1)이나 뒤(1)의 축제로 넘긴다. 넘길 축제가 없으면 비어 있다. */
+  onStep?: (step: -1 | 1) => void
+  onClose: () => void
 }
 
-/** 지도에서 고른 축제의 요약. 자세한 근거는 예산 검토서에서 본다. */
-export function FestivalCard({ festival, years, onPick, onBack }: Props) {
+/** 트리에서 고른 축제를 알려 주는 편지. 자세한 근거는 예산 검토서에서 본다. */
+export function FestivalLetter({ festival, years, onPick, onStep, onClose }: Props) {
   // 분석 전인 축제는 불러올 상세 결과가 없다.
   const detail = useFestival(festival.status === null ? '' : festival.event_id)
   const heading = useRef<HTMLHeadingElement>(null)
-  // 목록이 카드로 바뀌면 화면 낭독기와 키보드가 새 내용에서 시작하게 한다.
+  const body = useRef<HTMLDivElement>(null)
+  // 편지가 열리면 화면 낭독기와 키보드가 새 내용에서 시작하게 한다.
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
+  useEffect(() => {
+    body.current?.scrollTo(0, 0)
+  }, [festival.name])
 
   return (
-    <article className="picked">
-      <div className="picked-top">
-        <button type="button" className="back" onClick={onBack}>
-          목록으로
-        </button>
+    <article
+      className="letter"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onClose()
+      }}
+    >
+      <span className="letter-ornament" aria-hidden="true">
+        <Ornament date={festival.start} />
+      </span>
+      <button type="button" className="letter-close" aria-label="닫기" onClick={onClose}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" />
+        </svg>
+      </button>
+      <div className="letter-body" ref={body}>
         <h2 ref={heading} tabIndex={-1}>
-          <Ornament date={festival.start} />
           {festival.name} {festival.year}
         </h2>
-        <p>
+        <p className="letter-when">
           {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} ({festival.days}
           일)
+          <br />
+          결산 {budget(festival.budget_mwon)}
         </p>
-        <p>결산 {budget(festival.budget_mwon)}</p>
-      </div>
-      <div className="picked-body">
+        <FestivalPhoto festival={festival} />
         <p className="verdict">
           <StatusBadge status={festival.status} lift={festival.lift_pct} /> {verdict(festival.status, festival.lift_pct)}
         </p>
@@ -68,10 +84,22 @@ export function FestivalCard({ festival, years, onPick, onBack }: Props) {
             ))}
           </div>
         )}
+      </div>
+      <div className="letter-foot">
+        {onStep && <Arrow label="앞 축제" path="M14 5l-7 7 7 7" onClick={() => onStep(-1)} />}
         <Link className="open" to={festivalPath(festival.event_id)}>
           예산 검토서 보기
         </Link>
+        {onStep && <Arrow label="다음 축제" path="M10 5l7 7-7 7" onClick={() => onStep(1)} />}
       </div>
     </article>
   )
 }
+
+const Arrow = ({ label, path, onClick }: { label: string; path: string; onClick: () => void }) => (
+  <button type="button" className="letter-step" aria-label={label} onClick={onClick}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  </button>
+)

@@ -7,7 +7,7 @@ import { Loaded, StatusBadge } from '../components'
 import { Hero } from '../decor/Hero'
 import { festivalPath } from '../FestivalTable'
 import { budget, budgetChange, interval, pct } from '../format'
-import { sameFestival } from '../map/search'
+import { sameFestival } from '../room/search'
 import { verdict } from '../options'
 import { checksFor, dependsOnMethod } from '../sheet/checks'
 import { Nearby } from '../sheet/Nearby'
@@ -37,7 +37,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
     <article className="sheet">
       <Hero>
         <p className="hero-top">
-          <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>지도로 돌아가기</Link>
+          <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>트리로 돌아가기</Link>
         </p>
         <p className="hero-name">
           <b>

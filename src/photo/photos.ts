@@ -42,3 +42,8 @@ export const PHOTOS: Record<string, Photo> = {
 const files = import.meta.glob<string>('./img/*.webp', { eager: true, query: '?url', import: 'default' })
 
 export const photoSrc = (photo: Photo) => files[`./img/${photo.file}.webp`]
+
+const thumbs = import.meta.glob<string>('./thumb/*.webp', { eager: true, query: '?url', import: 'default' })
+
+/** 트리와 목록에 거는 작은 사진. 원본의 비율은 그대로 두고 크기만 줄였다. */
+export const thumbSrc = (photo: Photo) => thumbs[`./thumb/${photo.file}.webp`]

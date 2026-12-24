@@ -54,7 +54,7 @@ export function App() {
         </Routes>
       </main>
       <footer>
-        카드 매출만 다루며 현금과 주민 만족은 들어 있지 않습니다. 모든 수치는 추정입니다. 첫 화면 지도 경계는 통계청
+        카드 매출만 다루며 현금과 주민 만족은 들어 있지 않습니다. 모든 수치는 추정입니다. 첫 화면 벽에 걸린 지도의 경계는 통계청
         자료입니다.
         {summary && ` 데이터 기간 ${summary.data_start} ~ ${summary.data_end}, 모델 ${summary.model_version}`}
       </footer>
@@ -62,7 +62,7 @@ export function App() {
   )
 }
 
-/** 첫 화면의 지도는 화면을 가득 채우고, 나머지 화면은 읽기 좋은 폭으로 모은다. */
+/** 첫 화면의 방은 화면을 가득 채우고, 나머지 화면은 읽기 좋은 폭으로 모은다. */
 const Page = () => (
   <div className="page">
     <Outlet />
