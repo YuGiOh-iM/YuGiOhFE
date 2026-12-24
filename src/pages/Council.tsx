@@ -2,23 +2,31 @@ import { useParams } from 'react-router'
 import type { FestivalDetail, FestivalItem } from '../api/client'
 import { useFestival, useFestivals, useSummary } from '../api/queries'
 import { Loaded } from '../components'
+import { Drawer } from '../Drawer'
 import { GROUPS, questionsFor, type Question } from '../council/questions'
 import { CouncilPaper } from '../report/CouncilPaper'
 import { sameFestival } from '../room/search'
+import { useGoBack } from '../room/useGoBack'
 
 const ALL = {}
 
-/** 시의회 예상 질문과 답변. 검토서의 값으로 답할 수 있는 것과 없는 것을 나눠 보여 준다. */
+/** 검토서 옆에서 열리는 시의회 예상 질문과 답변. 검토서의 값으로 답할 수 있는 것과 없는 것을 나눠 보여 준다. */
 export function Council() {
   const { eventId = '' } = useParams()
   const query = useFestival(eventId)
   const festivals = useFestivals(ALL)
+  const goBack = useGoBack()
   // 다른 해의 결과가 와야 질문의 수가 정해진다. 목록을 받지 못하면 이 해의 질문만 보여 준다.
-  if (festivals.isPending) return <p role="status">불러오는 중입니다.</p>
   return (
-    <Loaded query={query}>
-      {(detail) => <Questions detail={detail} years={sameFestival(festivals.data?.items ?? [], detail.festival)} />}
-    </Loaded>
+    <Drawer label="시의회 예상 질문과 답변" onClose={() => goBack?.()}>
+      {festivals.isPending ? (
+        <p role="status">불러오는 중입니다.</p>
+      ) : (
+        <Loaded query={query}>
+          {(detail) => <Questions detail={detail} years={sameFestival(festivals.data?.items ?? [], detail.festival)} />}
+        </Loaded>
+      )}
+    </Drawer>
   )
 }
 
@@ -38,32 +46,30 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
   )
   const known = questions.filter(({ basis }) => basis === 'known').length
   return (
-    <article className="sheet">
+    <>
       <CouncilPaper festival={festival} groups={groups} />
-      <div className="hero">
-        <p className="hero-name">
+      <div className="drawer-head">
+        <p>
           <b>
             {festival.name} {festival.year}
           </b>{' '}
           시의회 예산 심의 준비
         </p>
-        <h1>
+        <h2>
           예상 질문 {questions.length}개 가운데 {known > 0 ? `${known}개는 근거를 들어 답할 수 있습니다.` : '바로 답할 수 있는 것은 없습니다.'}
-        </h1>
-        <p className="lead">
+        </h2>
+        <p>
           시의회가 이 축제의 예산을 심의할 때 나올 만한 질문입니다. 실제 회의록이 아니라 분석 결과를 보고 만들었습니다.
         </p>
-        <p className="hero-actions">
-          <button type="button" onClick={() => window.print()}>
-            인쇄하거나 PDF로 저장
-          </button>
-        </p>
+        <button type="button" onClick={() => window.print()}>
+          인쇄하거나 PDF로 저장
+        </button>
       </div>
       {groups.map(({ basis, title, items }) => (
         <section key={basis}>
-          <h2>
+          <h3>
             {title} {items.length}개
-          </h2>
+          </h3>
           <ul className="council">
             {items.map((item) => (
               <Answer key={item.question} item={item} />
@@ -71,13 +77,13 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
           </ul>
         </section>
       ))}
-    </article>
+    </>
   )
 }
 
 const Answer = ({ item: { question, answer, evidence, prepare } }: { item: Question }) => (
   <li>
-    <h3>{question}</h3>
+    <h4>{question}</h4>
     <div>
       <p>{answer}</p>
       {evidence.length > 0 && (
