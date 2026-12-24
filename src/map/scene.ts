@@ -448,7 +448,7 @@ export function createMapScene({ root, panel, cities, festivals, onCity, onFesti
     composer.setSize(width, height)
     camera.aspect = width / height
     // 넓은 화면에서는 왼쪽 패널만큼 지도를 오른쪽으로 민다
-    if (wide) camera.setViewOffset(width, height, -width * 0.19, 0, width, height)
+    if (wide) camera.setViewOffset(width, height, -width * (width < 1280 ? 0.2 : 0.15), 0, width, height)
     else camera.clearViewOffset()
     camera.updateProjectionMatrix()
     aim()
@@ -475,8 +475,9 @@ export function createMapScene({ root, panel, cities, festivals, onCity, onFesti
       const offset = side * (town.label.offsetWidth / 2 + canvas.clientWidth / (wide ? 80 : 36))
       town.label.style.transform = `translate(${x + offset}px, ${canvas.offsetTop + y - up - (side ? 22 : 0)}px) translate(-50%, -4px)`
       town.label.setAttribute('aria-pressed', String(town === active))
-      const crowded = active && town !== active && (state.picked !== null || town.at.distanceTo(active.at) < 1.25)
-      const inside = Math.abs(point.x) < 1 && Math.abs(point.y) < 0.97 && x > panelEdge
+      const crowded = active && town !== active && town.at.distanceTo(active.at) < 1.25
+      // 축제를 고르면 이름표 하나만 남긴다. 시 이름은 왼쪽 상자에 있다.
+      const inside = !state.picked && Math.abs(point.x) < 1 && Math.abs(point.y) < 0.97 && x > panelEdge
       town.label.style.visibility = inside && !crowded ? 'visible' : 'hidden'
     }
     const hovered = byId.get(pointed.festival ?? state.hovered ?? '')
@@ -487,8 +488,13 @@ export function createMapScene({ root, panel, cities, festivals, onCity, onFesti
       const { x, y } = toScreen()
       tag.textContent = `${named.festival.name} ${named.festival.year}`
       const half = tag.offsetWidth / 2 + 8
-      const inBox = Math.min(canvas.clientWidth - half, Math.max(half, x))
-      tag.style.transform = `translate(${inBox}px, ${canvas.offsetTop + y + 6}px) translateX(-50%)`
+      const top = canvas.offsetTop + y + 6
+      // 옆에 걸린 사진과 높이가 겹치면 사진 왼쪽에서 멈춘다
+      const photo = root.parentElement?.querySelector('.festival-photo')?.getBoundingClientRect()
+      const beside = photo && top < photo.bottom - box.top + 12 && top + tag.offsetHeight > photo.top - box.top - 12
+      const right = beside ? photo.left - box.left - 12 : canvas.clientWidth
+      const inBox = Math.min(right - half, Math.max(panelEdge + half, x))
+      tag.style.transform = `translate(${inBox}px, ${top}px) translateX(-50%)`
     }
     tag.style.visibility = named ? 'visible' : 'hidden'
   }
@@ -543,7 +549,11 @@ export function createMapScene({ root, panel, cities, festivals, onCity, onFesti
       moveAir(now / 1000, delta)
       dirty = true
     }
-    if (!dirty) return
+    if (!dirty) {
+      // 그림이 멈춰 있어도 사진이 늦게 뜨면 이름표가 비켜야 한다
+      if (state.picked) placeLabels()
+      return
+    }
     if (shadowFrames > 0) {
       shadowFrames--
       renderer.shadowMap.needsUpdate = true
