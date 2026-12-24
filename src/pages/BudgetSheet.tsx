@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import type { FestivalDetail } from '../api/client'
 import { changeFrom } from '../budget/compare'
 import { useFestival, useFestivals } from '../api/queries'
-import { Loaded, StatusBadge } from '../components'
+import { Held, Loaded, StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
 import { budget, budgetChange, interval, pct } from '../format'
 import { SheetPaper } from '../report/SheetPaper'
@@ -47,8 +47,8 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           <b>
             {festival.name} {festival.year}
           </b>{' '}
-          {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} ({festival.days}
-          일){!total && `, 결산 ${budget(festival.budget_mwon)}`}
+          {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, <Held festival={festival} />
+          {!total && `, 결산 ${budget(festival.budget_mwon)}`}
         </p>
         <h1>{verdict(festival.status, festival.lift_pct)}</h1>
         <p className="hero-status">

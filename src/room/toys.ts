@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import treeUrl from './assets/tree.glb?url'
+import { MODELS } from './assets'
 import { loadModel } from './room'
 
 const TRACK = 3.75
@@ -52,7 +52,7 @@ function railway() {
 
 /** 트리 장식, 별, 줄기, 기차를 불러온다. */
 export async function loadToys() {
-  const pick = await loadModel(treeUrl)
+  const pick = await loadModel(MODELS.tree)
   const painted = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35 })
   const take = (name: string) => {
     const mesh = pick(name)
