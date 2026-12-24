@@ -121,7 +121,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
                     <td>{result.category}</td>
                     <td>{pct(result.naive_pct)}</td>
                     <td>
-                      <b>{pct(result.lift_pct)}</b> ({interval(result.lift_low, result.lift_high)})
+                      <b>{pct(result.lift_pct)}</b> <span className="range">({interval(result.lift_low, result.lift_high)})</span>
                     </td>
                     <td>
                       <StatusBadge status={result.status} lift={result.lift_pct} />

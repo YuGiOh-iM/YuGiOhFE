@@ -117,6 +117,11 @@ td:has(.with-ornament) { padding-block: 10px; }
 .room canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; opacity: 0; transition: opacity 0.6s; }
 .room.ready canvas { opacity: 1; }
 .room-tag { position: absolute; left: 0; top: 0; padding: 7px 13px; border-radius: 10px; background: #fff; color: var(--ink); font-weight: 600; font-size: 15px; line-height: 1.35; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgb(40 10 0 / 0.35); }
+.room::before { content: ''; position: absolute; inset: -20px; filter: blur(8px); background: url('./room/assets/blurred.webp') 50% 50% / cover; }
+.stage:not([data-view='tree']) .room::before { display: none; }
+.room canvas { position: relative; }
+.room-wait { position: absolute; left: calc(50% + clamp(170px, 15.5vw, 250px)); bottom: 18px; translate: -50% 0; margin: 0; padding: 8px 16px; border-radius: 99px; background: rgb(74 18 10 / 0.8); font-size: 15px; white-space: nowrap; }
+.stage:not([data-view='tree']) .room-wait { display: none; }
 .room-hint { position: absolute; left: calc(50% + clamp(170px, 15.5vw, 250px)); bottom: 18px; translate: -50% 0; margin: 0; padding: 8px 16px; border-radius: 99px; background: rgb(74 18 10 / 0.8); font-size: 15px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
 .stage[data-view='tree']:not(:has(.letter)) .room.ready:not([data-turned]) .room-hint { opacity: 1; }
 .room-failed { position: absolute; right: 24px; top: 40%; width: 40%; }
@@ -150,49 +155,6 @@ td:has(.with-ornament) { padding-block: 10px; }
 /* 보드에 바로 쓴 글. 가장 중요한 답을 크게 둔다. */
 .hero { position: relative; padding: 36px 0 44px; color: #fff; }
 .stage[data-view='plan'] { --on-red: #e2eee7; }
-/* 처음 들어올 때 덮는 선물 상자. 움직임은 모두 transform과 opacity라서 방을 만드는 동안에도 끊기지 않는다. */
-.welcome {
-  position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; overflow: hidden;
-  background: radial-gradient(circle at 50% 46%, #2c6b4f, #123f2e 45%, #08231a 100%); color: #ffe9c9;
-}
-.stage[data-welcome='waiting'] :is(.title, .title *) { animation-play-state: paused; }
-.gift { position: relative; width: min(56vmin, 460px); aspect-ratio: 1; }
-.gift img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gift, .gift-lid { transform-origin: 50% 86%; }
-.gift { animation: gift-shake 1.9s ease-in-out infinite; }
-.gift-lid { animation: gift-peek 1.9s ease-in-out infinite; }
-.gift-shadow { position: absolute; left: 12%; right: 12%; top: 76%; height: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent); }
-.gift-light {
-  position: absolute; left: 49%; top: 44%; width: 60%; aspect-ratio: 1; margin: -30%; border-radius: 50%; opacity: 0;
-  background: radial-gradient(closest-side, #fffdf2, #ffe6a3 35%, rgb(255 200 90 / 0.45) 62%, transparent);
-}
-.gift i {
-  position: absolute; left: 49%; top: 44%; width: var(--size); height: var(--size); opacity: 0;
-  background: radial-gradient(closest-side, #fff, #ffd76a 45%, transparent); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  scale: 2;
-}
-.welcome p { margin: 4px 0 0; font: 24px Jua, Pretendard, sans-serif; }
-.welcome p::after { content: '...'; animation: welcome-dots 1.5s steps(1) infinite; }
-.welcome button { margin-top: 18px; color: inherit; background: none; border-color: rgb(255 233 201 / 0.5); opacity: 0; visibility: hidden; animation: welcome-late 0.4s 2s forwards; }
-.opening { animation: welcome-away 0.5s 0.7s ease-in forwards; pointer-events: none; }
-.opening :is(p, button) { opacity: 0; transition: opacity 0.2s; animation: none; }
-.opening .gift { animation: gift-crouch 0.4s ease-out; }
-.opening .gift-lid { animation: gift-off 0.85s 0.16s cubic-bezier(0.2, 0.7, 0.4, 1) forwards; }
-.opening .gift-light { animation: gift-light 1s 0.18s ease-in forwards; }
-.opening .gift i { animation: gift-spark 0.85s calc(0.2s + var(--late)) cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
-@keyframes gift-shake { 0%, 52%, 100% { transform: none; } 60% { transform: rotate(-3.5deg); } 68% { transform: translateY(-3%) rotate(3.5deg); } 76% { transform: rotate(-2.5deg); } 84% { transform: rotate(1.5deg); } }
-@keyframes gift-peek { 0%, 58%, 88%, 100% { transform: none; } 68% { transform: translateY(-5%) rotate(2deg); } 76% { transform: translateY(-1%); } }
-@keyframes gift-crouch { 40% { transform: scale(1.06, 0.9); } 70% { transform: scale(0.97, 1.05); } }
-@keyframes gift-off { 35% { transform: translate(6%, -46%) rotate(9deg); opacity: 1; } 100% { transform: translate(48%, -120%) rotate(52deg); opacity: 0; } }
-@keyframes gift-light { 25% { opacity: 1; transform: scale(1); } 55% { opacity: 1; transform: scale(1.7); } 100% { opacity: 1; transform: scale(9); } }
-@keyframes gift-spark { 0% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(160deg); } }
-@keyframes welcome-away { to { opacity: 0; } }
-@keyframes welcome-late { to { opacity: 1; visibility: visible; } }
-@keyframes welcome-dots { 0% { content: '.'; } 33% { content: '..'; } 66% { content: '...'; } }
-@media (prefers-reduced-motion: reduce) {
-  .welcome :is(.gift, .gift *) { animation: none; }
-  .opening { animation: welcome-away 0.4s forwards; }
-}
 @media (prefers-reduced-motion: reduce) { .letter, .title * { animation: none !important; } .stage * { transition: none !important; } }
 .hero a { color: inherit; }
 .hero .note, .hero p { color: var(--on-red); }
@@ -223,6 +185,7 @@ td:has(.with-ornament) { padding-block: 10px; }
 
 .badge[data-status='감소 추정'] { background: #fae6e8; color: var(--red); }
 
+.nowrap { white-space: nowrap; }
 .table-scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 16px 20px 16px 0; border-bottom: 1px solid var(--line); font-size: 16px; white-space: nowrap; }
@@ -239,6 +202,12 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .lift-plot > * { position: absolute; }
 .lift-plot s { top: 0; bottom: 0; border-left: 1px solid #b5acac; }
 .lift-plot i { top: calc(50% - 2px); height: 4px; border-radius: 2px; background: var(--green); opacity: 0.35; }
+.lift-plot i[data-cut-low]::before, .lift-plot i[data-cut-high]::after { content: ''; position: absolute; top: -4px; border: solid transparent; border-width: 6px 0; }
+.lift-plot i[data-cut-low]::before { left: -8px; border-right: 9px solid var(--green); }
+.lift-plot i[data-cut-high]::after { right: -8px; border-left: 9px solid var(--green); }
+.lift-plot[data-status='효과 불분명'] i[data-cut-low]::before { border-right-color: var(--amber); }
+.lift-plot[data-status='효과 불분명'] i[data-cut-high]::after { border-left-color: var(--amber); }
+.lift-plot[data-status='감소 추정'] i[data-cut-low]::before { border-right-color: var(--red); }
 .lift-plot b { top: calc(50% - 7px); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--green); }
 .lift-plot[data-status='감소 추정'] :is(i, b) { background: var(--red); }
 .lift-plot[data-status='효과 불분명'] i { background: var(--amber); }
@@ -505,6 +474,8 @@ button.open { border: 0; cursor: pointer; }
   header { gap: 0 6px; }
   header > nav { margin: 0; }
   .room-hint { display: none; }
+  .room::before { background-position: 66% 50%; }
+  .room-wait { left: 50%; bottom: 34px; font-size: 14px; }
   header { min-height: 60px; padding: 0 8px; justify-content: center; }
   header .brand { display: none; }
   /* 뒤로 가기는 글을 가리지 않게 메뉴 왼쪽에 둔다 */
@@ -538,6 +509,20 @@ button.open { border: 0; cursor: pointer; }
   .letter-foot { padding: 10px; }
   .festival-photo img { max-height: 18svh; border-width: 5px; }
   .festival-photo figcaption { margin-top: 5px; }
+
+  /* 옆으로 밀지 않아도 표가 한눈에 들어오게 줄을 나눈다 */
+  .table-scroll :is(th, td) { padding: 12px 10px 12px 0; font-size: 15px; white-space: normal; word-break: keep-all; vertical-align: top; }
+  .table-scroll thead th { font-size: 13px; line-height: 1.4; }
+  .table-scroll td b { display: block; }
+  .table-scroll .range { font-size: 13px; white-space: nowrap; }
+  .past-table thead { display: none; }
+  .past-table tr { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .past-table td { padding: 0; border: 0; }
+  .past-table td:first-child { grid-column: 1 / 3; font-weight: 600; }
+  .past-table td:last-child { grid-area: 1 / 3; justify-self: end; }
+  .past-table td:nth-child(4) { justify-self: end; }
+  .past-table .spent::before { content: '결산 '; color: var(--muted); }
+  .table-scroll .badge { padding: 3px 8px; font-size: 13px; white-space: nowrap; }
 
   .answer, .shares, .conditions, .plan-answer { grid-template-columns: minmax(0, 1fr); }
   .answer { margin-top: 32px; }
@@ -593,7 +578,6 @@ button.open { border: 0; cursor: pointer; }
   @page { size: A4; margin: 10mm; }
   * { print-color-adjust: exact; }
   :root { font-size: 12px; line-height: 1.4; --on-red: var(--muted); --on-red-line: var(--line); }
-  .welcome { display: none; }
   nav, .brand, .back, .hero-top, .steps, .hero .conditions, .more, .hero-actions, .sheet .next-step { display: none; }
   body { background: none; }
   .room, .carol, .stage::after { display: none !important; }

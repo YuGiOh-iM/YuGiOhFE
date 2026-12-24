@@ -62,7 +62,7 @@ export function Paper({ kind, title, facts, children }: Props) {
         {summary && (
           <p>
             자료 기간 {summary.data_start} ~ {summary.data_end}, 분석 모델 {summary.model_version}, 만든 곳 ‘축제가
-            없었다면?’
+            남긴 진짜 선물’
           </p>
         )}
       </div>
