@@ -1,13 +1,7 @@
 import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import boardsUrl from './assets/boards.webp'
-import floorUrl from './assets/floor.webp'
-import nightUrl from './assets/night.webp'
-import roomUrl from './assets/room.glb?url'
-import rugUrl from './assets/rug.webp'
-import shellUrl from './assets/shell.webp'
-import thingsUrl from './assets/things.webp'
+import { MODELS, PICTURES, takeFile } from './assets'
 import { type CityShape, wallMap } from './map'
 import { lightTexture } from './ornament'
 import { boardMarquee } from './marquee'
@@ -46,15 +40,24 @@ export const BOARDS = {
 } as const
 
 export const loadModel = async (url: string) => {
-  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)
+  const file = await (await takeFile(url)).arrayBuffer()
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file, '')
   // 다른 곳으로 옮겨 단 뒤에도 찾을 수 있게 이름표를 따로 만들어 둔다
   const named = new Map<string, THREE.Object3D>()
   scene.traverse((part) => named.set(part.name, part))
   return (name: string) => named.get(name) as THREE.Mesh<THREE.BufferGeometry>
 }
 
-const loadPicture = async (url: string) => {
-  const texture = await new THREE.TextureLoader().loadAsync(url)
+/** 큰 그림은 화면이 멈추지 않게 따로 풀어 둔다. 이렇게 푼 그림은 나중에 뒤집을 수 없어 여기서 방향을 정한다. */
+const loadPicture = async (url: string, flipped = false) => {
+  const image = await createImageBitmap(await takeFile(url), {
+    premultiplyAlpha: 'none',
+    colorSpaceConversion: 'none',
+    imageOrientation: flipped ? 'flipY' : 'from-image',
+  })
+  const texture = new THREE.Texture(image)
+  texture.flipY = false
+  texture.needsUpdate = true
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
   return texture
@@ -87,11 +90,12 @@ function snowfall(random: Random) {
 function rugWool(rug: THREE.Mesh<THREE.BufferGeometry>, picture: THREE.Texture, random: Random) {
   const COUNT = 11000
   const canvas = document.createElement('canvas')
-  const { width, height } = picture.image as HTMLImageElement
+  const image = picture.image as ImageBitmap
+  const { width, height } = image
   canvas.width = width
   canvas.height = height
   const pen = canvas.getContext('2d', { willReadFrequently: true })!
-  pen.drawImage(picture.image as HTMLImageElement, 0, 0)
+  pen.drawImage(image, 0, 0)
   const pixels = pen.getImageData(0, 0, width, height).data
 
   const blades: number[] = []
@@ -233,9 +237,14 @@ function splitBySide(mesh: THREE.Mesh<THREE.BufferGeometry>) {
 export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>, random: Random) {
   const [signs, pick, night, floor, shell, boards, things, rug] = await Promise.all([
     boardSigns(BOARD_WIDTH, BOARD_HEIGHT),
-    loadModel(roomUrl),
-    ...[nightUrl, floorUrl, shellUrl, boardsUrl, thingsUrl, rugUrl].map(loadPicture),
-  ] as const)
+    loadModel(MODELS.room),
+    loadPicture(PICTURES.night, true),
+    loadPicture(PICTURES.floor),
+    loadPicture(PICTURES.shell),
+    loadPicture(PICTURES.boards),
+    loadPicture(PICTURES.things),
+    loadPicture(PICTURES.rug),
+  ])
   const group = new THREE.Group()
   group.rotation.y = TURN
   const sides = Object.fromEntries(SIDE_NAMES.map((name) => [name, new THREE.Group()])) as Record<Side, THREE.Group>
@@ -244,13 +253,12 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
     for (const [side, part] of splitBySide(mesh)) (side === 'middle' ? group : sides[side]).add(part)
   }
   for (const [name, map] of Object.entries({ floor, shell, boards, things, rug })) {
-    map!.flipY = false
     const mesh = pick(name)
-    mesh.material = new THREE.MeshBasicMaterial({ map: map!, color: new THREE.Color().setScalar(GAIN) })
+    mesh.material = new THREE.MeshBasicMaterial({ map, color: new THREE.Color().setScalar(GAIN) })
     if (name === 'floor' || name === 'rug') group.add(mesh)
     else addSplit(mesh)
   }
-  group.add(rugWool(pick('rug'), rug!, random))
+  group.add(rugWool(pick('rug'), rug, random))
   const glow = pick('glow')
   glow.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.1, 1.2) })
   addSplit(glow)
@@ -262,7 +270,7 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
     const pane = new THREE.PlaneGeometry(PANE.width, PANE.height)
     const uv = pane.getAttribute('uv')
     for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) + half) / 2)
-    const view = new THREE.Mesh(pane, new THREE.MeshBasicMaterial({ map: night! }))
+    const view = new THREE.Mesh(pane, new THREE.MeshBasicMaterial({ map: night }))
     const { snow, fall } = snowfall(random)
     view.add(snow)
     const edge = 0.012

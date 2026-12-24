@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { useFestival } from '../api/queries'
-import { Loaded, StatusBadge } from '../components'
+import { Held, Loaded, StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { budget } from '../format'
@@ -52,8 +52,7 @@ export function FestivalLetter({ festival, years, onPick, onStep, onClose }: Pro
           {festival.name} {festival.year}
         </h2>
         <p className="letter-when">
-          {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} ({festival.days}
-          일)
+          {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, <Held festival={festival} />
           <br />
           결산 {budget(festival.budget_mwon)}
         </p>

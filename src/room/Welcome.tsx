@@ -3,7 +3,9 @@ import boxUrl from './assets/gift-box.webp'
 import lidUrl from './assets/gift-lid.webp'
 
 /** 방이 금방 준비되어도 상자를 알아볼 만큼은 보여 준다. */
-const LEAST = 1600
+const LEAST = 700
+/** 방이 늦어지면 상자부터 열어 목록을 쓰게 한다. 방은 다 되는 대로 뒤에서 나타난다. */
+const MOST = 3500
 /** 상자에서 튀어나오는 불빛: 가로·세로로 날아가는 거리, 크기, 늦게 나오는 정도 */
 const SPARKS = Array.from({ length: 26 }, (_, i) => {
   const angle = -Math.PI / 2 + ((i / 25) * 2 - 1) * 1.25
@@ -22,20 +24,25 @@ const SPARKS = Array.from({ length: 26 }, (_, i) => {
  */
 export function Welcome({ ready, onOpen, onDone }: { ready: boolean; onOpen: () => void; onDone: () => void }) {
   const [waited, setWaited] = useState(false)
+  const [late, setLate] = useState(false)
   const [opening, setOpening] = useState(false)
   useEffect(() => {
-    const timer = setTimeout(() => setWaited(true), LEAST)
-    return () => clearTimeout(timer)
+    const least = setTimeout(() => setWaited(true), LEAST)
+    const most = setTimeout(() => setLate(true), MOST)
+    return () => {
+      clearTimeout(least)
+      clearTimeout(most)
+    }
   }, [])
   useEffect(() => {
-    if (!ready || !waited) return
+    if (!late && !(ready && waited)) return
     // 방의 첫 장면을 그리느라 멈칫한 뒤에 열어야 뚜껑이 끊기지 않는다.
     const timer = setTimeout(() => {
       setOpening(true)
       onOpen()
     }, 150)
     return () => clearTimeout(timer)
-  }, [ready, waited])
+  }, [ready, waited, late])
 
   return (
     <div

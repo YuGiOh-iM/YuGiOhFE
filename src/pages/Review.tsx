@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import type { CompositionItem } from '../api/client'
 import { useFestival } from '../api/queries'
-import { Loaded } from '../components'
+import { Held, Loaded } from '../components'
 import { festivalPath } from '../FestivalTable'
 import { pctPoint } from '../format'
 import { planPath } from '../plan/conditions'
@@ -32,8 +32,7 @@ export function Review() {
               <b>
                 {festival.name} {festival.year}
               </b>{' '}
-              {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, {festival.start} ~ {festival.end} (
-              {festival.days}일)
+              {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, <Held festival={festival} />
             </p>
             <h1>{headline(composition)}</h1>
             {composition.length > 0 && (
