@@ -39,7 +39,7 @@ export function FestivalPicker({ cities, groups, city, query, picked, onCity, on
         <input
           id="festival-search"
           type="search"
-          placeholder="축제나 시 이름으로 찾기"
+          placeholder="축제나 시 이름, 초성으로 찾기"
           autoComplete="off"
           value={query}
           onChange={(event) => onQuery(event.target.value)}

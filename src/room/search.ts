@@ -7,9 +7,27 @@ export const groupKey = ({ city, name }: { city: string; name: string }) => `${c
 
 const flat = (text: string) => text.replace(/\s/g, '').toLowerCase()
 
-/** 띄어쓰기를 무시하고 시 이름과 축제 이름에서 찾는다. */
+const INITIALS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
+// 자판으로 ㄱ과 ㅅ을 이어 치면 ㄳ 한 글자로 합쳐지므로 다시 나눈다.
+const JOINED: Record<string, string> = { ㄳ: 'ㄱㅅ', ㄵ: 'ㄴㅈ', ㄶ: 'ㄴㅎ', ㄺ: 'ㄹㄱ', ㄻ: 'ㄹㅁ', ㄼ: 'ㄹㅂ', ㄽ: 'ㄹㅅ', ㄾ: 'ㄹㅌ', ㄿ: 'ㄹㅍ', ㅀ: 'ㄹㅎ', ㅄ: 'ㅂㅅ' }
+
+/** 한글 한 글자의 초성. 한글이 아니면 undefined. */
+const initial = (char: string) => INITIALS[Math.floor((char.charCodeAt(0) - 0xac00) / 588)]
+
+/** 찾는 말의 글자가 초성이면 초성끼리, 아니면 글자끼리 견준다. '수원ㅎㅅ'처럼 섞어 써도 된다. */
+function includes(text: string, query: string) {
+  const wanted = [...query].flatMap((char) => [...(JOINED[char] ?? char)])
+  const chars = [...text]
+  return chars.some(
+    (_, from) =>
+      from + wanted.length <= chars.length &&
+      wanted.every((char, i) => chars[from + i] === char || (INITIALS.includes(char) && initial(chars[from + i]!) === char)),
+  )
+}
+
+/** 띄어쓰기를 무시하고 시 이름과 축제 이름에서 찾는다. 초성만 써도 찾는다. */
 export const matches = (item: FestivalItem, city: string, query: string) =>
-  (!city || item.city === city) && flat(`${item.city}시${item.name}`).includes(flat(query))
+  (!city || item.city === city) && includes(flat(`${item.city}시${item.name}`), flat(query))
 
 export const sameFestival = (items: FestivalItem[], item: FestivalItem) =>
   items

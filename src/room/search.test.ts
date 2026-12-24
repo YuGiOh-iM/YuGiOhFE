@@ -12,6 +12,20 @@ test('띄어쓰기와 시 이름으로 찾는다', () => {
   expect(matches(festival, '수원', '')).toBe(false)
 })
 
+test('초성으로 찾고, 글자와 섞어 써도 찾는다', () => {
+  const festival = item('수원', '수원화성문화제', 2025)
+  for (const query of ['ㅅㅇㅎㅅ', 'ㅎㅅ ㅁㅎㅈ', '수원ㅎㅅ', 'ㅅㅇ화성']) expect(matches(festival, '', query)).toBe(true)
+  for (const query of ['ㅎㅅㄱ', '수원ㅂ', 'ㅈㅅ', 'ㅏ']) expect(matches(festival, '', query)).toBe(false)
+  expect(matches(festival, '안양', 'ㅅㅇ')).toBe(false)
+})
+
+test('자판에서 합쳐진 자음은 초성 둘로 나눠 찾는다', () => {
+  const festival = item('용인', '봄 가을 산책', 2025)
+  expect(matches(festival, '', 'ㅂㄱㅇㅅㅊ')).toBe(true)
+  expect(matches(item('안산', '별 산책', 2025), '', 'ㅄㅊ')).toBe(true)
+  expect(matches(festival, '', 'ㅄㅊ')).toBe(false)
+})
+
 test('같은 축제는 한 줄로 묶고 최근 해를 대표로 쓴다', () => {
   const items = [item('수원', '연극축제', 2025), item('수원', '연극축제', 2023), item('안양', '춤축제', 2024, '공개')]
   const groups = groupFestivals(items)
