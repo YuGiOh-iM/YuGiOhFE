@@ -2,18 +2,20 @@ import type { FestivalDetail, FestivalItem } from '../api/client'
 import type { changeFrom } from '../budget/compare'
 import { StatusBadge } from '../components'
 import { budget, budgetChange, interval, pct } from '../format'
+import { BUDGET_CHOICES } from '../opinion/OpinionForm'
+import type { Opinion } from '../opinion/store'
 import { verdict } from '../options'
 import { isEstimated, liftScale } from '../plan/scale'
 import { checksFor, dependsOnMethod } from '../sheet/checks'
 import { MEANING } from '../sheet/Nearby'
 import { DailyPlot, TwoWays } from './charts'
 import { LiftCells, LiftHeads } from './LiftCells'
-import { Opinion, Paper, Part } from './Paper'
+import { OpinionPart, Paper, Part } from './Paper'
 
-type Props = { detail: FestivalDetail; years: FestivalItem[]; change: ReturnType<typeof changeFrom> }
+type Props = { detail: FestivalDetail; years: FestivalItem[]; change: ReturnType<typeof changeFrom>; opinion: Opinion }
 
 /** 축제 한 건의 예산 검토서 */
-export function SheetPaper({ detail, years, change }: Props) {
+export function SheetPaper({ detail, years, change, opinion }: Props) {
   const { festival, results, daily, nearby } = detail
   const total = results.find((result) => result.category === '전체')
   const position = liftScale(years.filter(isEstimated))
@@ -133,7 +135,7 @@ export function SheetPaper({ detail, years, change }: Props) {
           ))}
         </ul>
       </Part>
-      <Opinion title="검토 의견" choices={['늘림', '그대로', '줄임', '다시 검토']} lines={2} />
+      <OpinionPart opinion={opinion} title="검토 의견" choices={BUDGET_CHOICES} lines={2} />
     </Paper>
   )
 }

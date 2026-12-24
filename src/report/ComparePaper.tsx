@@ -1,9 +1,10 @@
 import type { FestivalRow, summarize } from '../budget/compare'
 import { budget, budgetChange, pct } from '../format'
+import type { Opinion } from '../opinion/store'
 import { statusLabel } from '../options'
 import { isEstimated, liftScale } from '../plan/scale'
 import { LiftCells, LiftHeads } from './LiftCells'
-import { Opinion, Paper, Part } from './Paper'
+import { OpinionPart, Paper, Part } from './Paper'
 
 type Props = {
   city: string
@@ -11,10 +12,11 @@ type Props = {
   rows: FestivalRow[]
   sum: ReturnType<typeof summarize>
   chance: number | undefined
+  opinion: Opinion
 }
 
 /** 한 시의 축제를 나란히 놓은 비교표 */
-export function ComparePaper({ city, category, rows, sum, chance }: Props) {
+export function ComparePaper({ city, category, rows, sum, chance, opinion }: Props) {
   const position = liftScale(rows.map((row) => row.latest).filter(isEstimated))
   const years = [...new Set(rows.flatMap((row) => row.years.map((item) => item.year)))].sort()
   const where = city ? '' : '시, '
@@ -118,7 +120,7 @@ export function ComparePaper({ city, category, rows, sum, chance }: Props) {
           <li>예산을 정하기 전에 축제마다 예산 검토서에서 겹친 행사와 공휴일을 확인하세요.</li>
         </ul>
       </Part>
-      <Opinion title="검토 의견" lines={4} />
+      <OpinionPart opinion={opinion} title="검토 의견" lines={4} />
     </Paper>
   )
 }

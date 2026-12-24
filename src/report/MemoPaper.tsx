@@ -1,11 +1,12 @@
 import type { FestivalItem, SimilarResponse } from '../api/client'
 import { StatusBadge } from '../components'
 import { budget, interval, pct } from '../format'
+import type { Opinion } from '../opinion/store'
 import { verdict } from '../options'
 import { CONDITIONS } from '../plan/conditions'
 import { isEstimated, liftScale, tally } from '../plan/scale'
 import { LiftCells, LiftHeads } from './LiftCells'
-import { Opinion, Paper, Part } from './Paper'
+import { OpinionPart, Paper, Part } from './Paper'
 
 const ROWS = 6
 
@@ -16,10 +17,11 @@ type Props = {
   params: URLSearchParams
   past: FestivalItem | undefined
   similar: SimilarResponse | undefined
+  opinion: Opinion
 }
 
 /** 기획자가 적은 내용에 지난 축제의 근거를 붙인 기획 메모 */
-export function MemoPaper({ name, written, params, past, similar }: Props) {
+export function MemoPaper({ name, written, params, past, similar, opinion }: Props) {
   const recent = similar?.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS) ?? []
   const position = liftScale(recent.filter(isEstimated))
   return (
@@ -108,7 +110,7 @@ export function MemoPaper({ name, written, params, past, similar }: Props) {
           </p>
         </Part>
       )}
-      <Opinion title="협의 의견" lines={4} />
+      <OpinionPart opinion={opinion} title="협의 의견" lines={4} />
     </Paper>
   )
 }

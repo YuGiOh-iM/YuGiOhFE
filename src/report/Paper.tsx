@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useSummary } from '../api/queries'
+import type { Opinion } from '../opinion/store'
 import './paper.css'
 
 type Props = {
@@ -78,20 +79,26 @@ export const Part = ({ title, children }: { title: string; children: ReactNode }
   </section>
 )
 
-/** 뽑은 뒤 담당자가 손으로 적는 칸 */
-export const Opinion = ({ title, choices = [], lines }: { title: string; choices?: readonly string[]; lines: number }) => (
+type OpinionProps = { title: string; opinion: Opinion; choices?: readonly string[]; lines: number }
+
+/** 화면에서 적은 의견. 적지 않았으면 뽑은 뒤 손으로 적게 줄을 비워 둔다. */
+export const OpinionPart = ({ title, opinion, choices = [], lines }: OpinionProps) => (
   <Part title={title}>
     <div className="paper-opinion">
       <p>
         {choices.map((choice) => (
-          <span key={choice}>{choice}</span>
+          <span key={choice} data-checked={choice === opinion.choice || undefined}>
+            {choice}
+          </span>
         ))}
-        <b>작성자</b>
+        <b>작성자 {opinion.author.trim()}</b>
         <b>확인</b>
       </p>
-      {Array.from({ length: lines }, (_, i) => (
-        <i key={i} />
-      ))}
+      {opinion.text.trim() ? (
+        <p className="paper-said">{opinion.text.trim()}</p>
+      ) : (
+        Array.from({ length: lines }, (_, i) => <i key={i} />)
+      )}
     </div>
   </Part>
 )

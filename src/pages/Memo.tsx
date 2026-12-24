@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
 import { budget, interval, pct } from '../format'
+import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
 import { chosenLabels, toFilter } from '../plan/conditions'
 import { PlanSteps } from '../plan/PlanSteps'
@@ -45,6 +46,7 @@ export function Memo() {
       // 저장이 막힌 브라우저에서도 쓰고 인쇄할 수 있다.
     }
   }, [draft])
+  const [opinion, setOpinion] = useOpinion('기획 메모')
   const chosen = chosenLabels(params)
 
   return (
@@ -58,6 +60,7 @@ export function Memo() {
         params={params}
         past={past}
         similar={similar.data}
+        opinion={opinion}
       />
       <div className="hero">
         <PlanSteps current={2} from={from} search={params.toString()} />
@@ -191,15 +194,7 @@ export function Memo() {
         </Loaded>
         <p className="note">지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다. 카드 매출만 다룹니다.</p>
       </section>
-      <section className="next-step">
-        <div>
-          <h2>다 적었으면 보고서로 뽑으세요</h2>
-          <p>적은 내용과 지난 축제의 근거가 A4 보고서에 담깁니다. 비워 둔 칸은 인쇄되지 않습니다.</p>
-        </div>
-        <button type="button" className="open" onClick={() => window.print()}>
-          인쇄하거나 PDF로 저장
-        </button>
-      </section>
+      <OpinionForm title="협의 의견을 남기세요" opinion={opinion} onChange={setOpinion} />
     </article>
   )
 }
