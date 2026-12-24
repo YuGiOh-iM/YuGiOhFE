@@ -1,0 +1,101 @@
+import { Link, useParams } from 'react-router'
+import type { FestivalDetail, FestivalItem } from '../api/client'
+import { useFestival, useFestivals, useSummary } from '../api/queries'
+import { Loaded } from '../components'
+import { GROUPS, questionsFor, type Question } from '../council/questions'
+import { festivalPath } from '../FestivalTable'
+import { CouncilPaper } from '../report/CouncilPaper'
+import { sameFestival } from '../room/search'
+
+const ALL = {}
+
+/** 시의회 예상 질문과 답변. 검토서의 값으로 답할 수 있는 것과 없는 것을 나눠 보여 준다. */
+export function Council() {
+  const { eventId = '' } = useParams()
+  const query = useFestival(eventId)
+  const festivals = useFestivals(ALL)
+  // 다른 해의 결과가 와야 질문의 수가 정해진다. 목록을 받지 못하면 이 해의 질문만 보여 준다.
+  if (festivals.isPending) return <p role="status">불러오는 중입니다.</p>
+  return (
+    <Loaded query={query}>
+      {(detail) => <Questions detail={detail} years={sameFestival(festivals.data?.items ?? [], detail.festival)} />}
+    </Loaded>
+  )
+}
+
+function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalItem[] }) {
+  const { festival } = detail
+  const { data: summary } = useSummary()
+  const questions = questionsFor({
+    detail,
+    years,
+    chance: summary && {
+      expected: summary.expected_false_positive,
+      analyzed: (summary.status_counts['공개'] ?? 0) + (summary.status_counts['효과 불분명'] ?? 0),
+    },
+  })
+  const groups = GROUPS.map((group) => ({ ...group, items: questions.filter(({ basis }) => basis === group.basis) })).filter(
+    ({ items }) => items.length > 0,
+  )
+  const known = questions.filter(({ basis }) => basis === 'known').length
+  return (
+    <article className="sheet">
+      <CouncilPaper festival={festival} groups={groups} />
+      <div className="hero">
+        <p className="hero-top">
+          <Link to={festivalPath(festival.event_id)}>예산 검토서 보기</Link>
+        </p>
+        <p className="hero-name">
+          <b>
+            {festival.name} {festival.year}
+          </b>{' '}
+          시의회 예산 심의 준비
+        </p>
+        <h1>
+          예상 질문 {questions.length}개 가운데 {known > 0 ? `${known}개는 근거를 들어 답할 수 있습니다.` : '바로 답할 수 있는 것은 없습니다.'}
+        </h1>
+        <p className="lead">
+          시의회가 이 축제의 예산을 심의할 때 나올 만한 질문입니다. 실제 회의록이 아니라 분석 결과를 보고 만들었습니다.
+        </p>
+        <p className="hero-actions">
+          <button type="button" onClick={() => window.print()}>
+            인쇄하거나 PDF로 저장
+          </button>
+        </p>
+      </div>
+      {groups.map(({ basis, title, items }) => (
+        <section key={basis}>
+          <h2>
+            {title} {items.length}개
+          </h2>
+          <ul className="council">
+            {items.map((item) => (
+              <Answer key={item.question} item={item} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </article>
+  )
+}
+
+const Answer = ({ item: { question, answer, evidence, prepare } }: { item: Question }) => (
+  <li>
+    <h3>{question}</h3>
+    <div>
+      <p>{answer}</p>
+      {evidence.length > 0 && (
+        <ul>
+          {evidence.map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+        </ul>
+      )}
+      {prepare && (
+        <p className="council-prepare">
+          <b>따로 준비할 자료</b> {prepare}
+        </p>
+      )}
+    </div>
+  </li>
+)

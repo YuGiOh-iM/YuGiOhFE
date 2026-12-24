@@ -374,6 +374,16 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .next-step p { margin: 0; color: var(--muted); }
 .next-step .open { margin: 0; padding: 14px 24px; }
 
+/* ---- 시의회 예상 질문과 답변 ---- */
+.council, .council ul { margin: 0; padding: 0; list-style: none; }
+.council > li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px 40px; padding: 24px 0; border-top: 1px solid var(--line); }
+.council > li:last-child { padding-bottom: 0; }
+.council h3 { margin: 0; font-size: 19px; line-height: 1.5; word-break: keep-all; }
+.council p { margin: 0; font-size: 18px; line-height: 1.6; word-break: keep-all; }
+.council ul { margin-top: 10px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.council .council-prepare { margin-top: 10px; font-size: 16px; }
+.council-prepare b { margin-right: 6px; color: var(--green); }
+
 /* ---- 축제 돌아보기 ---- */
 .share-key { margin: 0 0 22px 4px; font-size: 16px; color: var(--on-red); }
 .shares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
@@ -525,6 +535,7 @@ button.open { border: 0; cursor: pointer; }
   .plan-answer, .no-match { padding: 24px 20px; border-radius: 20px; }
   .sheet .before-change { margin-top: 40px; padding-top: 48px; }
   .next-step .open { flex: 1; }
+  .council > li { grid-template-columns: minmax(0, 1fr); }
   .conditions { gap: 18px; margin-top: 28px; }
   .segments span { padding: 0 13px; }
   .field select { min-width: 0; width: 100%; }

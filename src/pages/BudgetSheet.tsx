@@ -165,6 +165,15 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
       <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} />
       <section className="next-step">
         <div>
+          <h2>시의회 예산 심의에서 무엇을 물을까요?</h2>
+          <p>이 축제의 예산을 두고 나올 만한 질문과, 근거를 붙인 답을 미리 준비하세요.</p>
+        </div>
+        <Link className="open" to={`${festivalPath(festival.event_id)}/questions`}>
+          예상 질문과 답변 보기
+        </Link>
+      </section>
+      <section className="next-step">
+        <div>
           <h2>언제, 어디에서 더 썼을까요?</h2>
           <p>시간대, 업종, 연령, 성별로 축제 때의 소비 모습을 살펴보세요.</p>
         </div>
