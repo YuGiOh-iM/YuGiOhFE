@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { MODELS, PICTURES } from './assets'
+import { MODELS, PICTURES, takeFile } from './assets'
 import { type CityShape, wallMap } from './map'
 import { lightTexture } from './ornament'
 import { boardMarquee } from './marquee'
@@ -40,7 +40,8 @@ export const BOARDS = {
 } as const
 
 export const loadModel = async (url: string) => {
-  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)
+  const file = await (await takeFile(url)).arrayBuffer()
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file, '')
   // 다른 곳으로 옮겨 단 뒤에도 찾을 수 있게 이름표를 따로 만들어 둔다
   const named = new Map<string, THREE.Object3D>()
   scene.traverse((part) => named.set(part.name, part))
@@ -49,9 +50,12 @@ export const loadModel = async (url: string) => {
 
 /** 큰 그림은 화면이 멈추지 않게 따로 풀어 둔다. 이렇게 푼 그림은 나중에 뒤집을 수 없어 여기서 방향을 정한다. */
 const loadPicture = async (url: string, flipped = false) => {
-  const loader = new THREE.ImageBitmapLoader()
-  loader.setOptions({ premultiplyAlpha: 'none', imageOrientation: flipped ? 'flipY' : 'from-image' })
-  const texture = new THREE.Texture(await loader.loadAsync(url))
+  const image = await createImageBitmap(await takeFile(url), {
+    premultiplyAlpha: 'none',
+    colorSpaceConversion: 'none',
+    imageOrientation: flipped ? 'flipY' : 'from-image',
+  })
+  const texture = new THREE.Texture(image)
   texture.flipY = false
   texture.needsUpdate = true
   texture.colorSpace = THREE.SRGBColorSpace

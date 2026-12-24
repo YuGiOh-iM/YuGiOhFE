@@ -24,14 +24,27 @@ export const PICTURES = {
   things: small ? thingsSmall : things,
 }
 
-/** 축제 목록을 기다리는 동안 방의 코드와 파일을 미리 받는다. three의 로더와 같은 방식(fetch)이라 두 번 받지 않는다. */
+const download = async (url: string) => {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`${url}: ${response.status}`)
+  return response.blob()
+}
+const early = new Map<string, Promise<Blob>>()
+
+/** 축제 목록을 기다리는 동안 방의 코드와 파일을 미리 받는다. 받지 못한 것은 방을 만들 때 다시 받고, 그때 오류를 알린다. */
 export function preloadRoom() {
-  for (const href of [...Object.values(MODELS), ...Object.values(PICTURES)]) {
-    const link = document.createElement('link')
-    Object.assign(link, { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href })
-    document.head.append(link)
+  for (const url of [...Object.values(MODELS), ...Object.values(PICTURES)]) {
+    const file = download(url)
+    file.catch(() => {})
+    early.set(url, file)
   }
-  // 받지 못하면 방을 만들 때 다시 받고, 그때 오류를 알린다.
   void import('./scene').catch(() => {})
   void import('./gyeonggi.json').catch(() => {})
+}
+
+/** 미리 받아 둔 파일을 꺼낸다. 한 번 꺼낸 것은 메모리에 남기지 않는다. */
+export function takeFile(url: string) {
+  const file = early.get(url)
+  early.delete(url)
+  return file ? file.catch(() => download(url)) : download(url)
 }
