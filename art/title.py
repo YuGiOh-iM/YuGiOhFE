@@ -31,6 +31,6 @@ def line(text, x=0, size=1.0, tight=-4):
 
 
 lit, end = line("축제", size=1.72)
-above, _ = line("가 없었다면,", x=end + 6)
-below, _ = line("이만큼 팔렸을까요?")
+above, _ = line("가 남긴", x=end + 6)
+below, _ = line("진짜 선물", size=1.5)
 print(json.dumps({"lit": lit, "above": above, "below": below}))
