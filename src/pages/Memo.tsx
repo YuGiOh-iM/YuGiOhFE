@@ -155,7 +155,7 @@ export function Memo() {
                     </>
                   )}
                 </p>
-                <div className="table-scroll">
+                <div className="table-scroll past-table">
                   <table>
                     <thead>
                       <tr>
@@ -173,11 +173,16 @@ export function Memo() {
                             {item.city} {item.name} {item.year}
                           </td>
                           <td>{item.days}일</td>
-                          <td>{budget(item.budget_mwon)}</td>
+                          <td className="spent">{budget(item.budget_mwon)}</td>
                           <td>
-                            {isEstimated(item)
-                              ? `${pct(item.lift_pct)} (${interval(item.lift_low, item.lift_high)})`
-                              : '추정 없음'}
+                            {isEstimated(item) ? (
+                              <>
+                                <span className="lift">{pct(item.lift_pct)}</span>{' '}
+                                <span className="range">({interval(item.lift_low, item.lift_high)})</span>
+                              </>
+                            ) : (
+                              '추정 없음'
+                            )}
                           </td>
                           <td>
                             <StatusBadge status={item.status} lift={item.lift_pct} />

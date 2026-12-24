@@ -2,6 +2,7 @@ import type { FestivalRow, summarize } from '../budget/compare'
 import { budget, budgetChange, pct } from '../format'
 import type { Opinion } from '../opinion/store'
 import { statusLabel } from '../options'
+import { CutNote } from '../plan/CutNote'
 import { isEstimated, liftScale } from '../plan/scale'
 import { LiftCells, LiftHeads } from './LiftCells'
 import { OpinionPart, Paper, Part } from './Paper'
@@ -66,6 +67,7 @@ export function ComparePaper({ city, category, rows, sum, chance, opinion }: Pro
         <p className="paper-note">
           결산이 큰 순서이며 효과의 순위가 아닙니다. 점은 추정값, 가로선은 90% 구간, 세로선은 0%입니다. 가로선이 세로선에
           걸치면 효과가 있었다고 말하기 어렵습니다.
+          <CutNote items={rows.map((row) => row.latest).filter(isEstimated)} />
         </p>
       </Part>
 

@@ -5,6 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import type { CityShape } from './map'
+import { pause } from './pause'
 import { ornamentMaterials, PATTERNS } from './ornament'
 import { createRandom } from './random'
 import { BOARD_HEIGHT, BOARDS, loadRoom, type View } from './room'
@@ -97,9 +98,12 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
   let dirty = true
 
   room.group.updateMatrixWorld(true)
-  buildLights()
+  await buildLights()
+  await pause()
   const { bulbs, bulbHomes } = buildTree()
+  await pause()
   hangFestivals()
+  await pause()
   scene.add(tree, room.group, toys.train)
 
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -116,11 +120,21 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
 
   // ---- 만들기 ----
 
-  function buildLights() {
+  async function buildLights() {
     // 장식의 유리와 금속에 방이 비치도록, 트리 자리에서 둘러본 방을 환경으로 쓴다
     const generator = new THREE.PMREMGenerator(renderer)
     const around = new THREE.Scene()
     around.add(room.group)
+    // 큰 그림은 하나씩 그래픽 카드에 올리고, 셰이더는 기다리는 동안 만들게 한다. 한꺼번에 하면 화면이 1초 넘게 멈춘다.
+    for (const picture of room.pictures) {
+      renderer.initTexture(picture)
+      await pause()
+    }
+    const sample = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })
+    renderer.setRenderTarget(sample)
+    await renderer.compileAsync(around, camera)
+    renderer.setRenderTarget(null)
+    sample.dispose()
     scene.environment = generator.fromScene(around, 0.01, 0.1, 60, { position: new THREE.Vector3(0, 3.4, 0) }).texture
     scene.environmentIntensity = 1
     generator.dispose()
@@ -663,6 +677,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
   renderer.setRenderTarget(composer.readBuffer)
   await renderer.compileAsync(scene, camera)
   renderer.setRenderTarget(null)
+  await pause()
   const sizeObserver = new ResizeObserver(() => resize())
   sizeObserver.observe(canvas)
   // 화면 밖으로 나가면 그리지 않는다

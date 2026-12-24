@@ -7,6 +7,8 @@ import { FestivalTable } from '../FestivalTable'
 import { budget } from '../format'
 import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { CATEGORIES, CITIES } from '../options'
+import { CutNote } from '../plan/CutNote'
+import { isEstimated } from '../plan/scale'
 import { ComparePaper } from '../report/ComparePaper'
 
 /** 예산 담당자의 시작 화면. 한 시의 축제를 나란히 놓고 본 뒤 축제마다 검토서를 연다. */
@@ -94,6 +96,7 @@ export function Budget() {
                   가장 최근 해의 결산이 큰 순서입니다. 축제 이름을 누르면 예산 검토서가 열립니다. 점은 축제가 없었을
                   때보다 매출이 달라진 비율의 추정값이고, 가로선은 실제 값이 있을 법한 범위(90% 구간)입니다. 가로선이
                   세로선(0%)에 걸치면 효과가 있었다고 말하기 어렵습니다.
+                  <CutNote items={rows.map((row) => row.latest).filter(isEstimated)} />
                 </p>
                 <CompareList rows={rows} />
                 {chance !== undefined && (

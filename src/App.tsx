@@ -31,7 +31,7 @@ export function App() {
     <>
       <header>
         <Link className="brand" to="/">
-          축제가 없었다면?
+          축제가 남긴 진짜 선물
         </Link>
         <nav>
           {MENU.map((item) => (

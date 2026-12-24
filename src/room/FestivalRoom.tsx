@@ -11,7 +11,6 @@ type Props = {
   onClear: () => void
   onVisit: (view: 'budget' | 'plan') => void
   onReady: (ready: boolean) => void
-  onFail: () => void
   onArrive: (view: View) => void
 }
 
@@ -50,9 +49,7 @@ export function FestivalRoom({ groups, state, ...on }: Props) {
       })
       .catch((error: unknown) => {
         console.error(error)
-        if (cancelled) return
-        setFailed(true)
-        latest.current.on.onFail()
+        if (!cancelled) setFailed(true)
       })
     return () => {
       cancelled = true
@@ -67,6 +64,11 @@ export function FestivalRoom({ groups, state, ...on }: Props) {
   return (
     <div className={scene ? 'room ready' : 'room'} ref={root}>
       {failed && <p className="room-failed">이 컴퓨터에서는 트리를 그릴 수 없습니다. 목록에서 축제를 골라 주세요.</p>}
+      {!scene && !failed && (
+        <p className="room-wait" aria-hidden="true">
+          트리를 꾸미는 중입니다
+        </p>
+      )}
       <p className="room-hint" aria-hidden="true">
         끌어서 방을 둘러보고, 휠로 가까이 보세요
       </p>
