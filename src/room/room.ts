@@ -10,8 +10,8 @@ import shellUrl from './assets/shell.webp'
 import thingsUrl from './assets/things.webp'
 import { type CityShape, wallMap } from './map'
 import { lightTexture } from './ornament'
+import { boardMarquee } from './marquee'
 import type { Random } from './random'
-import { boardAurora } from './aurora'
 import { boardSigns } from './signs'
 
 /** 방에서 볼 곳. 트리, 예산 검토 보드, 축제 기획 보드 */
@@ -278,7 +278,7 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
   map.paper.position.set(CORNER.x + 13.4, 6.45, CORNER.z + 0.1)
   sides.back.add(map.paper)
 
-  const auroras = { budget: boardAurora(BOARD_WIDTH, BOARD_HEIGHT, 0.72), plan: boardAurora(BOARD_WIDTH, BOARD_HEIGHT, 0.35) }
+  const marquees = { budget: boardMarquee(BOARD_WIDTH, BOARD_HEIGHT), plan: boardMarquee(BOARD_WIDTH, BOARD_HEIGHT) }
   // 방을 둘러보다가 보드를 눌러도 그 화면으로 갈 수 있게 보이지 않는 판을 댄다
   const doors = (['budget', 'plan'] as const).map((view) => {
     const door = new THREE.Mesh(new THREE.PlaneGeometry(BOARD_WIDTH, BOARD_HEIGHT))
@@ -291,11 +291,10 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
     sign.position.copy(door.position)
     sign.rotation.copy(door.rotation)
     sign.translateZ(0.02)
-    const aurora = auroras[view].mesh
-    aurora.position.copy(door.position)
-    aurora.rotation.copy(door.rotation)
-    aurora.translateZ(0.01)
-    sides[view === 'budget' ? 'back' : 'left'].add(sign, aurora)
+    const bulbs = marquees[view].mesh
+    bulbs.position.copy(door.position)
+    bulbs.rotation.copy(door.rotation)
+    sides[view === 'budget' ? 'back' : 'left'].add(sign, bulbs)
     return door
   })
 
@@ -304,7 +303,7 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
   const signOpacity = { budget: 1, plan: 1 }
   /** 실제 내용이 놓이면 함께 지우는 것 */
   const covered = new Map<THREE.Object3D, 'budget' | 'plan'>()
-  for (const view of ['budget', 'plan'] as const) covered.set(signs[view], view).set(auroras[view].mesh, view)
+  for (const view of ['budget', 'plan'] as const) covered.set(signs[view], view).set(marquees[view].mesh, view)
   const local = new THREE.Vector3()
   const fade = (side: Side, share: number) => {
     sides[side].visible = share > 0.01
@@ -347,18 +346,18 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
       if (signOpacity[view] === opacity) return
       signOpacity[view] = opacity
       const side = view === 'budget' ? 'back' : 'left'
-      signs[view].visible = auroras[view].mesh.visible = opacity > 0
+      signs[view].visible = marquees[view].mesh.visible = opacity > 0
       fade(side, shown.get(side)!)
     },
     /** 마우스를 올린 보드를 더 밝히고 글씨를 조금 키운다. */
     lightBoard(view: 'budget' | 'plan', near: number) {
-      auroras[view].light(near)
+      marquees[view].light(near)
       signs[view].scale.setScalar(1 + near * 0.03)
     },
-    /** 창밖의 눈과 난롯불, 보드의 오로라를 움직인다. */
+    /** 창밖의 눈과 난롯불, 보드 테두리의 전구를 움직인다. */
     move(seconds: number, delta: number) {
       for (const fall of falls) fall(delta)
-      for (const aurora of Object.values(auroras)) aurora.flow(seconds)
+      for (const marquee of Object.values(marquees)) marquee.run(seconds)
       flames.forEach((one, i) => {
         const beat = Math.sin(seconds * (6.1 + i * 1.3) + i * 2) + 0.6 * Math.sin(seconds * (10.7 + i) + i)
         one.scale.set(1 - beat * 0.03, 1 + beat * 0.09, 1)
