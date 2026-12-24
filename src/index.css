@@ -447,6 +447,11 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .share-bar[data-key='now'] { font-weight: 600; }
 .share-bar[data-key='now'] i { background: var(--green); }
 .share-bar[data-key='before'] { color: var(--muted); }
+/* 후기가 없거나 적은 축제가 많아, 그때는 한 줄로 작게 보여 준다 */
+.sheet .reviews[data-empty='true'] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding-block: 20px; }
+.reviews[data-empty='true'] :is(h2, p) { margin: 0; }
+.reviews[data-empty='true'] h2 { font-size: 18px; }
+.reviews[data-empty='true'] p { color: var(--muted); }
 .reviews .note { margin-top: 22px; }
 .review-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; margin-top: 24px; }
 .review-sides h3 { margin: 0 0 6px; font-size: 19px; }

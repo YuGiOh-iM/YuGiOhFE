@@ -3,7 +3,7 @@ import type { ReviewKeyword, ReviewSummary } from '../api/client'
 import { keywordsOf, overview } from './overview'
 
 const row = (sentiment: ReviewKeyword['sentiment'], keyword: string, count: number): ReviewKeyword => ({
-  area: '혼잡',
+  area: '혼잡·안전',
   sentiment,
   keyword,
   count,
@@ -12,7 +12,7 @@ const reviews = (over: Partial<ReviewSummary> = {}): ReviewSummary => ({
   model_version: 'test',
   count: 20,
   positive_count: 9,
-  mixed_count: 4,
+  tie_count: 4,
   negative_count: 5,
   no_opinion_count: 2,
   verdict: '엇갈림',
@@ -23,6 +23,10 @@ const reviews = (over: Partial<ReviewSummary> = {}): ReviewSummary => ({
 test('판정과 글 수를 함께 쓴다', () => {
   expect(overview(reviews())).toContain('엇갈렸습니다')
   expect(overview(reviews())).toContain('후기 20건')
+})
+
+test('글 수와 달라 보여도 받은 판정을 그대로 쓴다', () => {
+  expect(overview(reviews({ verdict: '부정 우세' }))).toContain('아쉬웠다는 평가가 우세')
 })
 
 test('후기가 적으면 건수만 쓴다', () => {

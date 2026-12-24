@@ -8,7 +8,7 @@ const SIDES = ['좋았던 점', '아쉬웠던 점'] as const
 export function Reviews({ reviews }: { reviews: ReviewSummary | null }) {
   const largest = Math.max(1, ...(reviews?.keywords ?? []).map((row) => row.count))
   return (
-    <section className="reviews">
+    <section className="reviews" data-empty={!reviews?.verdict}>
       <h2>다녀온 사람들은 어땠을까요?</h2>
       <p>{overview(reviews)}</p>
       {reviews && reviews.verdict && (

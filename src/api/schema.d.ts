@@ -412,7 +412,7 @@ export interface components {
          * ReviewArea
          * @enum {string}
          */
-        ReviewArea: "교통·주차" | "혼잡" | "운영·안내" | "먹거리·물가" | "시설·위생" | "콘텐츠·만족" | "날씨";
+        ReviewArea: "교통·주차" | "혼잡·안전" | "운영·안내" | "먹거리·물가" | "시설·위생" | "콘텐츠·만족" | "날씨";
         /** ReviewKeyword */
         ReviewKeyword: {
             area: components["schemas"]["ReviewArea"];
@@ -459,10 +459,10 @@ export interface components {
              */
             positive_count: number;
             /**
-             * Mixed Count
-             * @description 반반인 글
+             * Tie Count
+             * @description 긍정과 부정 키워드 수가 같은 글
              */
-            mixed_count: number;
+            tie_count: number;
             /**
              * Negative Count
              * @description 부정이 많은 글
@@ -473,7 +473,7 @@ export interface components {
              * @description 평가가 없는 글
              */
             no_opinion_count: number;
-            /** @description 후기가 10건보다 적으면 null */
+            /** @description AI가 보낸 판정 그대로. 글 수 네 개만으로 다시 계산하지 않는다. 후기가 10건보다 적으면 null */
             verdict: components["schemas"]["ReviewVerdict"] | null;
             /**
              * Keywords
