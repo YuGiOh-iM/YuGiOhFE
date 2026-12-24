@@ -6,6 +6,7 @@ import { useFestival, useFestivals } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
 import { budget, budgetChange, interval, pct } from '../format'
+import { SheetPaper } from '../report/SheetPaper'
 import { sameFestival } from '../room/search'
 import { verdict } from '../options'
 import { checksFor, dependsOnMethod } from '../sheet/checks'
@@ -34,6 +35,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
+      <SheetPaper detail={detail} years={years} change={change} />
       <div className="hero">
         <p className="hero-top">
           <Link to={`/budget?city=${encodeURIComponent(festival.city)}`}>{festival.city}시 축제와 비교하기</Link>

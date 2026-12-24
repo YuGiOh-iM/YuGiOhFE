@@ -1,0 +1,114 @@
+import type { FestivalItem, SimilarResponse } from '../api/client'
+import { StatusBadge } from '../components'
+import { budget, interval, pct } from '../format'
+import { verdict } from '../options'
+import { CONDITIONS } from '../plan/conditions'
+import { isEstimated, liftScale, tally } from '../plan/scale'
+import { LiftCells, LiftHeads } from './LiftCells'
+import { Opinion, Paper, Part } from './Paper'
+
+const ROWS = 6
+
+type Props = {
+  name: string
+  /** 기획자가 적은 칸만 */
+  written: readonly (readonly [label: string, text: string])[]
+  params: URLSearchParams
+  past: FestivalItem | undefined
+  similar: SimilarResponse | undefined
+}
+
+/** 기획자가 적은 내용에 지난 축제의 근거를 붙인 기획 메모 */
+export function MemoPaper({ name, written, params, past, similar }: Props) {
+  const recent = similar?.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS) ?? []
+  const position = liftScale(recent.filter(isEstimated))
+  return (
+    <Paper
+      kind="축제 기획 메모"
+      title={name || '새 축제'}
+      facts={CONDITIONS.map(({ key, label, options }) => [
+        label,
+        options.find(([value]) => value === params.get(key))?.[1] ?? '정하지 않음',
+      ])}
+    >
+      {written.length > 0 && (
+        <Part title="기획 내용">
+          <dl className="paper-written">
+            {written.map(([label, text]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Part>
+      )}
+      {past && (
+        <Part title="지난 축제의 결과">
+          <p>
+            <b>
+              {past.name} {past.year}
+            </b>{' '}
+            ({past.start} ~ {past.end}, 결산 {budget(past.budget_mwon)}){' '}
+            <StatusBadge status={past.status} lift={past.lift_pct} />
+          </p>
+          <p>
+            {verdict(past.status, past.lift_pct)}
+            {isEstimated(past) &&
+              ` 매출 효과 추정은 ${pct(past.lift_pct)}입니다(90% 구간 ${interval(past.lift_low, past.lift_high)}).`}
+          </p>
+        </Part>
+      )}
+      {similar && (
+        <Part title="조건이 비슷한 지난 축제">
+          {similar.count === 0 ? (
+            <p>조건이 모두 맞는 지난 축제가 없습니다.</p>
+          ) : (
+            <>
+              <p>
+                {similar.count}건의 결산 가운데 값은 <b>{budget(similar.budget_median_mwon)}</b>입니다.
+                {similar.lift_min !== null && similar.lift_max !== null && (
+                  <>
+                    {' '}
+                    효과를 추정한 {similar.analyzed_count}건은 매출이 <b>{interval(similar.lift_min, similar.lift_max)}</b>{' '}
+                    달라진 것으로 추정됐습니다({tally(similar.items)}).
+                  </>
+                )}
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>축제 (시, 기간)</th>
+                    <th className="number">결산</th>
+                    <LiftHeads />
+                  </tr>
+                </thead>
+                <tbody>
+                  {recent.map((item) => (
+                    <tr key={item.event_id}>
+                      <td>
+                        <b>
+                          {item.name} {item.year}
+                        </b>
+                        <small>
+                          {item.city}시, {item.days}일
+                        </small>
+                      </td>
+                      <td className="number">{budget(item.budget_mwon)}</td>
+                      <LiftCells item={item} position={position} />
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+          <p className="paper-note">
+            {similar.count > ROWS && `최근 ${ROWS}건만 적었습니다. `}지난 축제의 추정 결과이며, 새 축제의 매출을 예측한
+            값이 아닙니다.
+          </p>
+        </Part>
+      )}
+      <Opinion title="협의 의견" lines={4} />
+    </Paper>
+  )
+}

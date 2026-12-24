@@ -7,6 +7,7 @@ export type ResultItem = components['schemas']['ResultItem']
 export type NearbyTotal = components['schemas']['Nearby']
 export type CompositionItem = components['schemas']['CompositionItem']
 export type DailyItem = components['schemas']['DailyItem']
+export type SimilarResponse = components['schemas']['SimilarResponse']
 export type Status = components['schemas']['Status']
 
 export const api = createClient<paths>({

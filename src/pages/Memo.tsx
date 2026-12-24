@@ -7,6 +7,7 @@ import { verdict } from '../options'
 import { chosenLabels, toFilter } from '../plan/conditions'
 import { PlanSteps } from '../plan/PlanSteps'
 import { isEstimated, tally } from '../plan/scale'
+import { MemoPaper } from '../report/MemoPaper'
 
 const FIELDS = [
   ['name', '축제 이름', '예: 2027 봄 축제'],
@@ -28,7 +29,7 @@ function load(): Draft {
   }
 }
 
-/** 기획자가 적은 내용에 비슷한 지난 축제의 근거를 붙여 한 장으로 인쇄한다. */
+/** 기획자가 적은 내용에 비슷한 지난 축제의 근거를 붙여 보고서로 인쇄한다. */
 export function Memo() {
   const [params] = useSearchParams()
   const from = params.get('from')
@@ -48,6 +49,16 @@ export function Memo() {
 
   return (
     <article className="sheet memo">
+      <MemoPaper
+        name={draft.name?.trim() ?? ''}
+        written={FIELDS.flatMap(([key, label]) => {
+          const text = draft[key]?.trim()
+          return key !== 'name' && text ? [[label, text]] : []
+        })}
+        params={params}
+        past={past}
+        similar={similar.data}
+      />
       <div className="hero">
         <PlanSteps current={2} from={from} search={params.toString()} />
         <h1>{draft.name?.trim() || '새 축제 기획 메모'}</h1>
@@ -182,8 +193,8 @@ export function Memo() {
       </section>
       <section className="next-step">
         <div>
-          <h2>다 적었으면 한 장으로 뽑으세요</h2>
-          <p>적은 내용과 지난 축제의 근거가 A4 한 장에 담깁니다. 비워 둔 칸은 인쇄되지 않습니다.</p>
+          <h2>다 적었으면 보고서로 뽑으세요</h2>
+          <p>적은 내용과 지난 축제의 근거가 A4 보고서에 담깁니다. 비워 둔 칸은 인쇄되지 않습니다.</p>
         </div>
         <button type="button" className="open" onClick={() => window.print()}>
           인쇄하거나 PDF로 저장

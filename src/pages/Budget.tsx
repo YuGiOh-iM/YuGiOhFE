@@ -6,6 +6,7 @@ import { Choices, Loaded, Select } from '../components'
 import { FestivalTable } from '../FestivalTable'
 import { budget } from '../format'
 import { CATEGORIES, CITIES } from '../options'
+import { ComparePaper } from '../report/ComparePaper'
 
 /** 예산 담당자의 시작 화면. 한 시의 축제를 나란히 놓고 본 뒤 축제마다 검토서를 연다. */
 export function Budget() {
@@ -61,6 +62,7 @@ export function Budget() {
           const sum = summarize(rows)
           return (
             <>
+              <ComparePaper city={city} category={category} rows={rows} sum={sum} chance={chance} />
               <dl className="plan-answer" aria-live="polite">
                 <div>
                   <dt>{city ? `${city}시 축제` : '10개 시 축제'}</dt>
