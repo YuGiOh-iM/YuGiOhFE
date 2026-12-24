@@ -11,16 +11,29 @@ type Props = {
   search: string
 }
 
-/** 축제 기획의 세 단계. 고른 조건을 들고 옮겨 다닌다. */
+/** 축제 기획의 세 단계. 지금 단계는 노란 칸이고, 고른 조건을 들고 옮겨 다닌다. */
 export function PlanSteps({ current, from, search }: Props) {
   const paths = [from && `${festivalPath(from)}/review`, `/plan?${search}`, `/plan/memo?${search}`]
   return (
     <ol className="steps">
       {STEPS.map((name, i) => {
         const path = paths[i]
+        const label = (
+          <>
+            <b>{i + 1}</b>
+            {name}
+          </>
+        )
         return (
           <li key={name} aria-current={i === current ? 'step' : undefined}>
-            {path && i !== current ? <Link to={path}>{name}</Link> : name}
+            {path && i !== current ? (
+              <Link to={path}>{label}</Link>
+            ) : (
+              <span>
+                {label}
+                {!path && <small>지난 축제를 고르면 열립니다</small>}
+              </span>
+            )}
           </li>
         )
       })}
