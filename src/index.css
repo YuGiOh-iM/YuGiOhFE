@@ -192,7 +192,13 @@ td:has(.with-ornament) { padding-block: 10px; }
 .hero-top { margin: 0 0 24px; font-size: 16px; }
 .hero-top a { font-weight: 600; margin-right: 18px; }
 .hero-actions button { font-family: 'Pretendard Variable', sans-serif; }
-.memo-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; }
+.opinion fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.opinion legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.opinion .segments { background: var(--snow); }
+.opinion .segments label:hover input:not(:checked) + span { background: #fff; }
+.opinion .segments input:focus-visible + span { outline-color: var(--green); }
+.opinion-author { max-width: 320px; }
+.opinion-end, .memo-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; }
 .memo-form .hint { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--muted); }
 .hero-actions { margin: 28px 0 0; }
 .hero-actions button { padding: 0 22px; border-radius: 12px; min-height: 48px; border-color: #fff; background: #fff; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; }
@@ -441,11 +447,11 @@ button.open { border: 0; cursor: pointer; }
 .steps [aria-current] { color: #fff; font-weight: 700; }
 .hero > .steps + h1 { margin-top: 0; }
 .start-from { max-width: 440px; margin-top: 28px; }
-.memo-form { display: grid; gap: 20px; }
-.memo-form h2, .memo-form .note { margin: 0; }
-.memo-form label { display: grid; gap: 6px; font-weight: 600; }
-.memo-form textarea { width: 100%; padding: 12px 14px; border: 1px solid #b5acac; border-radius: 12px; font: inherit; font-weight: 400; color: inherit; resize: vertical; field-sizing: content; }
-.memo-form textarea::placeholder { color: var(--muted); }
+:is(.memo-form, .opinion) { display: grid; gap: 20px; }
+:is(.memo-form, .opinion) :is(h2, .note) { margin: 0; }
+:is(.memo-form, .opinion) > label { display: grid; gap: 6px; font-weight: 600; }
+:is(.memo-form, .opinion) :is(textarea, .opinion-author input) { width: 100%; padding: 12px 14px; border: 1px solid #b5acac; border-radius: 12px; font: inherit; font-weight: 400; color: inherit; resize: vertical; field-sizing: content; }
+:is(.memo-form, .opinion) textarea::placeholder { color: var(--muted); }
 
 
 /* 폭이 넉넉하면 시 단추를 한 줄에 둔다 */
@@ -535,60 +541,36 @@ button.open { border: 0; cursor: pointer; }
   * { print-color-adjust: exact; }
   :root { font-size: 12px; line-height: 1.4; --on-red: var(--muted); --on-red-line: var(--line); }
   .welcome { display: none; }
-  nav, .brand, .hero-top, .steps, .hero .conditions, .more, .memo-end, .memo-form .hint, .memo-form label:has(:placeholder-shown), .memo-form [data-field='name'], .all-years, .sheet section:has(> .all-years), .hero-actions, .sheet .next-step, .daily-table { display: none; }
+  nav, .brand, .hero-top, .steps, .hero .conditions, .more, .hero-actions, .sheet .next-step { display: none; }
   body { background: none; }
   .room, .carol, .stage::after { display: none !important; }
   .stage, .board { position: static; width: auto; height: auto; overflow: visible; background: none !important; color: inherit; --on-red: var(--muted) !important; }
   .board :is(.sheet section, .no-match)::after { display: none; }
-  .before-change::before, .history-budget i::before { display: none; }
   header { position: static; min-height: 0; padding: 0 0 4px; }
   .sample-notice { margin: 0; font-size: 11px; color: var(--amber); }
   .page { max-width: none; padding: 0; }
   footer { margin: 0; padding: 4px 0 0; border-color: var(--line); color: var(--muted); }
-  footer, .note, th, td, .chart-key, .answer .split dl, .amounts, .checks { font-size: 12px; }
+  footer, .note, .chart-key, .answer .split dl { font-size: 12px; }
   section { margin: 11px 0; break-inside: avoid; }
-  .board :is(.sheet section, .plan-answer), .sheet .before-change { margin-top: 11px; padding: 0; background: none; box-shadow: none; color: var(--ink); }
-  .before-change .checks li { border-color: var(--line); }
+  .board :is(.sheet section, .plan-answer) { margin-top: 11px; padding: 0; background: none; box-shadow: none; color: var(--ink); }
   .sheet { zoom: 0.84; }
   .sheet p { margin: 4px 0; }
   h1 { font-size: 25px; }
   h2 { margin-bottom: 6px; font-size: 15px; }
   /* 종이에서는 빨간 바탕 대신 흰 바탕에 쓴다 */
   .hero { margin: 0; padding: 0; background: none; box-shadow: none; clip-path: none; color: var(--ink); }
-  .hero-name b, .hero-caution, .amounts dd, .answer .split dd:not(.range) { color: var(--ink); }
+  .hero-name b, .answer .split dd:not(.range) { color: var(--ink); }
   .answer { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 32px; margin-top: 10px; }
   .answer .split-bar { height: 26px; margin-bottom: 8px; }
   .answer .split-bar i { background: var(--bar); }
   .answer .split-bar b { background: var(--green); box-shadow: none; }
   .answer .split dd:not(.range) { font-size: 22px; }
   .answer .split dl > :last-child dd:not(.range) { color: var(--green); }
-  .answer .split .range, .history-lift small { font-size: 12px; }
+  .answer .split .range { font-size: 12px; }
   .answer .note { margin-top: 6px; }
-  .amounts > div { padding: 6px 0; }
-  .amounts dd { font-size: 16px; }
-  /* 그래프는 화면 크기로 그려져 있어서 종이 폭에 맞게 그림째 줄인다. */
-  .daily-plot { height: 155px; }
-  .daily-plot .recharts-responsive-container > div, .daily-plot .recharts-wrapper, .daily-plot .recharts-surface { width: 100% !important; height: 100% !important; }
   th, td { padding: 4px 8px 4px 0; }
   .badge { font-size: 11px; padding: 1px 8px; }
-  .history li { gap: 2px; padding-bottom: 4px; }
-  .history-budget i { width: 76px; margin-top: 0; }
-  .history-budget { height: 84px; margin-bottom: 2px; font-size: 11px; }
-  .history-lift strong { font-size: 15px; }
-  :focus-visible, .memo-form textarea { outline: 0 !important; }
-  .memo-form { gap: 10px; }
-  .memo-form:not(:has(textarea:not(:placeholder-shown))) { display: none; }
-  .memo-form label { gap: 0; }
-  .memo-form textarea { padding: 0; border: 0; resize: none; }
+  :focus-visible { outline: 0 !important; }
   .plan-answer { padding: 0; background: none; box-shadow: none; }
   .plan-answer dd:not(.note) { font-size: 20px; }
-  .compare-head, .compare li { grid-template-columns: minmax(0, 1.5fr) 110px 132px minmax(0, 1fr) 100px 84px; gap: 2px 12px; }
-  .compare-head { margin: 10px 0 4px; font-size: 11px; }
-  .compare .year-bars a > span { height: 30px; }
-  .compare li { min-height: 0; padding: 5px 0; break-inside: avoid; }
-  .compare-name a { font-size: 13px; text-decoration: none; }
-  .compare :is(.compare-budget, .compare-lift) strong { font-size: 14px; }
-  .compare small { font-size: 11px; }
-  .checks label { padding: 5px 0; }
-  .checks input { width: 14px; height: 14px; margin-top: 1px; }
 }

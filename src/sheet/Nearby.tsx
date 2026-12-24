@@ -1,7 +1,7 @@
 import type { NearbyTotal } from '../api/client'
 import { interval, pct } from '../format'
 
-const MEANING: Record<NearbyTotal['verdict'], string> = {
+export const MEANING: Record<NearbyTotal['verdict'], string> = {
   늘었다: '옆 동네 매출도 함께 늘어난 것으로 추정됩니다.',
   줄었다: '옆 동네 매출은 줄어든 것으로 추정됩니다. 손님이 옮겨 왔을 수 있습니다.',
   '구분 안 됨': '옆 동네 매출이 늘었는지 줄었는지 구분되지 않습니다. 손님이 옮겨 오지 않았다는 뜻은 아닙니다.',

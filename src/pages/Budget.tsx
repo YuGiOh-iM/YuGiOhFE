@@ -5,7 +5,9 @@ import { festivalRows, summarize } from '../budget/compare'
 import { Choices, Loaded, Select } from '../components'
 import { FestivalTable } from '../FestivalTable'
 import { budget } from '../format'
+import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { CATEGORIES, CITIES } from '../options'
+import { ComparePaper } from '../report/ComparePaper'
 
 /** 예산 담당자의 시작 화면. 한 시의 축제를 나란히 놓고 본 뒤 축제마다 검토서를 연다. */
 export function Budget() {
@@ -22,6 +24,7 @@ export function Budget() {
       },
       { replace: true },
     )
+  const [opinion, setOpinion] = useOpinion(`비교표-${city || '전체'}`)
   const chance = useSummary().data?.expected_false_positive
   const query = useFestivals({ city: city || undefined, category: category || undefined })
 
@@ -61,6 +64,7 @@ export function Budget() {
           const sum = summarize(rows)
           return (
             <>
+              <ComparePaper city={city} category={category} rows={rows} sum={sum} chance={chance} opinion={opinion} />
               <dl className="plan-answer" aria-live="polite">
                 <div>
                   <dt>{city ? `${city}시 축제` : '10개 시 축제'}</dt>
@@ -97,6 +101,7 @@ export function Budget() {
                   </p>
                 )}
               </section>
+              <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} />
               <section>
                 <details className="all-years">
                   <summary>모든 해를 표로 보기 ({items.length}건)</summary>

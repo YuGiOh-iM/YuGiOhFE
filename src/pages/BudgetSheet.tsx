@@ -6,7 +6,9 @@ import { useFestival, useFestivals } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
 import { budget, budgetChange, interval, pct } from '../format'
+import { SheetPaper } from '../report/SheetPaper'
 import { sameFestival } from '../room/search'
+import { BUDGET_CHOICES, OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
 import { checksFor, dependsOnMethod } from '../sheet/checks'
 import { Nearby } from '../sheet/Nearby'
@@ -31,9 +33,11 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
     years.filter((item) => item.start < festival.start),
     festival,
   )
+  const [opinion, setOpinion] = useOpinion(festival.event_id)
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
+      <SheetPaper detail={detail} years={years} change={change} opinion={opinion} />
       <div className="hero">
         <p className="hero-top">
           <Link to={`/budget?city=${encodeURIComponent(festival.city)}`}>{festival.city}시 축제와 비교하기</Link>
@@ -158,6 +162,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           ))}
         </ul>
       </section>
+      <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} />
       <section className="next-step">
         <div>
           <h2>언제, 어디에서 더 썼을까요?</h2>
