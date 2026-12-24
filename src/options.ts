@@ -1,8 +1,8 @@
 import type { Status } from './api/client'
 
 export const CITIES = ['광명', '부천', '수원', '시흥', '안산', '안양', '용인', '포천', '하남', '화성']
-/** 업종 이름은 AI 결과가 나오면 맞춘다. 지금은 예시 데이터의 이름이다. */
-export const CATEGORIES = ['음식', '소매']
+/** 효과를 고를 수 있는 업종. 업종별 결과가 아직 없어 비워 두었고, 비어 있으면 예산 검토에서 선택 칸이 나오지 않는다. */
+export const CATEGORIES: string[] = []
 
 /** 판정의 짧은 이름. `공개`는 결과를 써도 된다는 내부 이름이라 화면에는 방향을 쓴다. */
 export function statusLabel(status: Status | null, lift: number | null) {
