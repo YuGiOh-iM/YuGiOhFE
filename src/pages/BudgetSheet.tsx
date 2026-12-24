@@ -86,6 +86,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           </div>
         )}
         <p className="hero-actions">
+          <Link to={`${festivalPath(festival.event_id)}/questions`}>시의회 예상 질문 보기</Link>
           <button type="button" onClick={() => window.print()}>
             인쇄하거나 PDF로 저장
           </button>
