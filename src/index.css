@@ -71,7 +71,7 @@ td:has(.with-ornament) { padding-block: 10px; }
 .hero-tree { position: absolute; right: -28px; bottom: 26px; height: min(446px, 100% - 92px); aspect-ratio: 888 / 1200; background: url('./decor/tree.webp') 0 0 / 100%; }
 .hero-tree::after { content: ''; position: absolute; inset: 0; background: url('./decor/tree-lights.webp') 0 0 / 100%; animation: glow 3s ease-in-out infinite alternate; }
 .hero > [aria-hidden] + h1 { margin-top: 20px; }
-@media (prefers-reduced-motion: reduce) { header::after, .hero-snow::before, .hero-tree::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { header::after, .hero-snow::before, .hero-tree::after, .festival-photo { animation: none; } }
 .hero a { color: inherit; }
 .hero .note, .hero p { color: var(--on-red); }
 .hero-top { margin: 0 0 24px; font-size: 16px; }
@@ -121,6 +121,14 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .map-labels button:is(:hover, [aria-pressed='true']) small { color: var(--muted); }
 .map-tag { position: absolute; left: 0; top: 0; padding: 7px 13px; border-radius: 10px; background: #fff; color: var(--ink); font-weight: 600; font-size: 14px; line-height: 1.35; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgb(0 0 0 / 0.3); }
 .map-failed { position: absolute; right: 24px; top: 40%; width: 40%; }
+
+/* 다가간 트리 옆에 걸린 사진 한 장 */
+.festival-photo { position: absolute; z-index: 1; right: max(24px, calc(50vw - 760px)); top: 168px; width: clamp(200px, 18vw, 320px); margin: 0; padding: 10px 10px 14px; background: #fff; color: var(--ink); border-radius: 4px; box-shadow: 0 24px 50px rgb(40 0 8 / 0.5); rotate: 2.5deg; transform-origin: 50% 0; animation: hang 0.7s 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.festival-photo img { display: block; width: 100%; height: auto; max-height: 46svh; object-fit: contain; border-radius: 2px; }
+.festival-photo figcaption { padding: 10px 4px 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.festival-photo small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.festival-photo a { color: inherit; }
+@keyframes hang { from { opacity: 0; transform: translateY(-16px) rotate(-7deg); } }
 
 .finder::after { content: ''; position: absolute; inset: auto 0 -1px; height: 64px; background: url('./decor/ground.svg') 0 0 / 100% 100%; pointer-events: none; }
 .finder-panel { position: relative; z-index: 1; width: min(440px, 40vw); margin-left: max(24px, calc(50vw - 540px)); min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 34px; isolation: isolate; }
@@ -371,6 +379,12 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
   .picked-top { padding: 22px 20px 14px; }
   .picked h2 { font-size: 21px; margin-bottom: 4px; }
   .picked-body { padding-inline: 20px; }
+  .festival-photo { right: 14px; top: 76px; width: 132px; padding: 6px 6px 8px; }
+  .festival-photo figcaption { padding: 6px 2px 0; font-size: 12px; }
+  .festival-photo small { font-size: 10px; }
+  .festival-photo img { max-height: 21svh; }
+  /* 좁은 화면에서는 이름표가 사진에 가린다. 이름은 아래 상자에 있다. */
+  .finder:has(.festival-photo) :is(.map-labels, .map-tag) { display: none; }
 
   .answer, .shares, .conditions, .plan-answer { grid-template-columns: minmax(0, 1fr); }
   .answer { margin-top: 32px; }

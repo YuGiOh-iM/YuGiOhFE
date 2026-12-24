@@ -7,6 +7,7 @@ import { FestivalCard } from '../map/FestivalCard'
 import { FestivalMap } from '../map/FestivalMap'
 import { FestivalPicker } from '../map/FestivalPicker'
 import { matches, sameFestival } from '../map/search'
+import { FestivalPhoto } from '../photo/FestivalPhoto'
 
 const ALL = {}
 
@@ -70,6 +71,7 @@ function Finder({ festivals }: { festivals: FestivalItem[] }) {
   return (
     <section className="finder">
       <FestivalMap festivals={festivals} state={mapState} panel={panel} onCity={chooseCity} onFestival={pick} />
+      {picked && <FestivalPhoto festival={picked} />}
       <div className="finder-panel" ref={panel}>
         <Intro />
         {picked ? (
