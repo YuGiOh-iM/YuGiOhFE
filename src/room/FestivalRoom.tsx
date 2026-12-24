@@ -1,41 +1,48 @@
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { View } from './room'
 import type { createRoomScene, RoomState } from './scene'
 import type { FestivalGroup } from './search'
 
+type Scene = Awaited<ReturnType<typeof createRoomScene>>
 type Props = {
   groups: FestivalGroup[]
   state: RoomState
-  panel: RefObject<HTMLElement | null>
   onPick: (key: string) => void
   onClear: () => void
+  onReady: (ready: boolean) => void
+  onArrive: (view: View) => void
 }
 
-/** 트리가 있는 3D 방. 그리지 못하는 컴퓨터에서도 옆의 목록만으로 모든 축제를 찾을 수 있다. */
-export function FestivalRoom({ groups, state, panel, onPick, onClear }: Props) {
+/** 트리와 벽 보드가 있는 3D 방. 그리지 못하는 컴퓨터에서도 목록과 보드의 내용은 모두 쓸 수 있다. */
+export function FestivalRoom({ groups, state, ...on }: Props) {
   const root = useRef<HTMLDivElement>(null)
-  const [scene, setScene] = useState<ReturnType<typeof createRoomScene>>()
+  const [scene, setScene] = useState<Scene>()
   const [failed, setFailed] = useState(false)
-  // 장면은 한 번만 만들고, 누를 때는 항상 최신 함수를 부른다.
-  const handlers = useRef({ onPick, onClear })
+  // 장면은 한 번만 만들고, 언제나 최신 함수와 상태를 쓴다.
+  const latest = useRef({ state, on })
   useEffect(() => {
-    handlers.current = { onPick, onClear }
+    latest.current = { state, on }
   })
 
   useEffect(() => {
-    let made: ReturnType<typeof createRoomScene> | undefined
+    let made: Scene | undefined
     let cancelled = false
-    // Three.js는 크므로 방이 필요한 첫 화면에서만 받는다.
+    // Three.js와 방은 크므로 글이 먼저 보인 뒤에 받는다.
     Promise.all([import('./scene'), import('./gyeonggi.json')])
-      .then(([{ createRoomScene }, shapes]) => {
-        if (cancelled || !root.current || !panel.current) return
-        made = createRoomScene({
+      .then(async ([{ createRoomScene }, shapes]) => {
+        if (cancelled || !root.current) return
+        made = await createRoomScene({
           root: root.current,
-          panel: panel.current,
+          state: latest.current.state,
           cities: shapes.default,
           groups,
-          onPick: (key) => handlers.current.onPick(key),
-          onClear: () => handlers.current.onClear(),
+          onPick: (key) => latest.current.on.onPick(key),
+          onClear: () => latest.current.on.onClear(),
+          onArrive: (view) => latest.current.on.onArrive(view),
         })
+        if (cancelled) return made.dispose()
+        latest.current.on.onArrive(latest.current.state.view)
+        latest.current.on.onReady(true)
         setScene(made)
       })
       .catch((error: unknown) => {
@@ -45,9 +52,10 @@ export function FestivalRoom({ groups, state, panel, onPick, onClear }: Props) {
     return () => {
       cancelled = true
       made?.dispose()
+      latest.current.on.onReady(false)
       setScene(undefined)
     }
-  }, [groups, panel])
+  }, [groups])
 
   useEffect(() => scene?.update(state), [scene, state])
 

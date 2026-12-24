@@ -4,7 +4,6 @@ import type { FestivalDetail } from '../api/client'
 import { changeFrom } from '../budget/compare'
 import { useFestival, useFestivals } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
-import { Hero } from '../decor/Hero'
 import { festivalPath } from '../FestivalTable'
 import { budget, budgetChange, interval, pct } from '../format'
 import { sameFestival } from '../room/search'
@@ -35,7 +34,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
-      <Hero>
+      <div className="hero">
         <p className="hero-top">
           <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>트리로 돌아가기</Link>
         </p>
@@ -86,7 +85,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
             인쇄하거나 PDF로 저장
           </button>
         </p>
-      </Hero>
+      </div>
 
       {daily.length > 0 && (
         <section>

@@ -1,28 +1,20 @@
 import * as THREE from 'three'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { PHOTOS, thumbSrc } from '../photo/photos'
-import { buildRoom, type CityShape } from './furniture'
+import type { CityShape } from './map'
 import { ornamentMaterials, PATTERNS } from './ornament'
 import { createRandom } from './random'
+import { BOARD_HEIGHT, BOARDS, loadRoom, type View } from './room'
 import { type FestivalGroup, groupKey } from './search'
 import { seasonOf } from './season'
-import {
-  blow,
-  branchRadius,
-  needleMaterial,
-  starGeometry,
-  TREE_BASE,
-  TREE_HEIGHT,
-  TREE_RADIUS,
-  treeShape,
-  wind,
-} from './tree'
+import { loadToys } from './toys'
+import { blow, branchRadius, firTree, TREE_BASE, TREE_HEIGHT, wind } from './tree'
 
 export type RoomState = {
+  view: View
   city: string
   picked: string | null
   hovered: string | null
@@ -33,12 +25,13 @@ export type RoomState = {
 type Options = {
   /** 방이 들어갈 자리. 캔버스와 이름표를 이 안에 만든다. */
   root: HTMLElement
-  /** 방을 가리는 왼쪽 판. 트리를 남은 자리의 가운데에 둔다. */
-  panel: HTMLElement
+  state: RoomState
   cities: CityShape[]
   groups: FestivalGroup[]
   onPick: (key: string) => void
   onClear: () => void
+  /** 카메라가 보던 곳을 옮겨 새 자리에 거의 닿았을 때 */
+  onArrive: (view: View) => void
 }
 
 type Hanging = {
@@ -55,9 +48,10 @@ type Hanging = {
   scale: number
 }
 
-const BULBS = 170
-const BERRIES = 54
-const FILLERS = 48
+const BULBS = 210
+const FILLERS = 116
+/** 트리와 보드 사이를 오가는 데 걸리는 시간 (초) */
+const FLIGHT = 1.7
 /** 가만히 두면 트리가 도는 빠르기 (rad/s) */
 const IDLE_SPIN = 0.055
 
@@ -66,9 +60,13 @@ const approach = (value: number, goal: number, rate: number) =>
   Math.abs(goal - value) < 0.001 ? goal : value + (goal - value) * rate
 
 /** 축제 장식을 건 큰 트리와 방을 그린다. WebGL을 쓸 수 없으면 오류를 던진다. */
-export function createRoomScene({ root, panel, cities, groups, onPick, onClear }: Options) {
+export async function createRoomScene({ root, state: first, cities, groups, onPick, onClear, onArrive }: Options) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const random = createRandom()
+  const [room, toys] = await Promise.all([
+    loadRoom(cities, new Set(groups.map((group) => group.city)), random),
+    loadToys(),
+  ])
   const canvas = document.createElement('canvas')
   // 같은 일을 하는 목록이 옆에 있어서, 화면 낭독기에는 그림으로만 알린다.
   canvas.setAttribute('role', 'img')
@@ -86,15 +84,15 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
   const hangings: Hanging[] = []
   const byKey = new Map<string, Hanging>()
 
-  let state: RoomState = { city: '', picked: null, hovered: null, shown: new Set(groups.map(groupKey)) }
+  let state = first
   let pointed: string | null = null
   let dirty = true
 
+  room.group.updateMatrixWorld(true)
   buildLights()
   const { bulbs, bulbHomes } = buildTree()
   hangFestivals()
-  const room = buildRoom(cities, new Set(groups.map((group) => group.city)), random)
-  scene.add(tree, room.group)
+  scene.add(tree, room.group, toys.train)
 
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1
@@ -105,58 +103,40 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
     new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }),
   )
   composer.addPass(new RenderPass(scene, camera))
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.6, 1.3))
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.34, 0.65, 1.25))
   composer.addPass(new OutputPass())
 
   // ---- 만들기 ----
 
   function buildLights() {
+    // 장식의 유리와 금속에 방이 비치도록, 트리 자리에서 둘러본 방을 환경으로 쓴다
     const generator = new THREE.PMREMGenerator(renderer)
-    scene.environment = generator.fromScene(new RoomEnvironment(), 0.02).texture
-    scene.environmentIntensity = 0.34
+    const around = new THREE.Scene()
+    around.add(room.group)
+    scene.environment = generator.fromScene(around, 0.01, 0.1, 60, { position: new THREE.Vector3(0, 3.4, 0) }).texture
+    scene.environmentIntensity = 1
     generator.dispose()
-    const key = new THREE.DirectionalLight('#ffe2bd', 1.75)
-    key.position.set(-5, 12, 11)
+    const key = new THREE.DirectionalLight('#ffdcae', 2.6)
+    key.position.set(-6, 11, 11)
     key.castShadow = true
     key.shadow.mapSize.set(2048, 2048)
-    key.shadow.radius = 5
+    key.shadow.radius = 4
     key.shadow.bias = -0.0005
     key.shadow.normalBias = 0.03
-    Object.assign(key.shadow.camera, { left: -13, right: 13, top: 13, bottom: -9, near: 1, far: 38 })
-    scene.add(key, new THREE.HemisphereLight('#ffe6c8', '#7a3418', 0.6))
+    Object.assign(key.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 4, far: 28 })
+    key.target.position.set(0, 3, 0)
+    const hearth = new THREE.PointLight('#ff8a3c', 16, 16, 1.7)
+    hearth.position.set(5.5, 1.6, -2)
+    const moon = new THREE.DirectionalLight('#8fb0ff', 0.5)
+    moon.position.set(-9, 5, -4)
+    scene.add(key, key.target, hearth, moon)
   }
 
   function buildTree() {
-    const matte = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.88, envMapIntensity: 0.5 })
-    const { geometry, twigs } = treeShape(random)
-    const branches = new THREE.InstancedMesh(geometry, needleMaterial(), twigs.length)
-    twigs.forEach(({ matrix, tint }, i) => {
-      branches.setMatrixAt(i, matrix)
-      branches.setColorAt(i, tint)
-    })
-    branches.castShadow = branches.receiveShadow = true
-    const core = new THREE.Mesh(
-      new THREE.ConeGeometry(TREE_RADIUS * 0.66, TREE_HEIGHT * 0.92, 24),
-      new THREE.MeshStandardMaterial({ color: '#06251a', roughness: 1, envMapIntensity: 0 }),
-    )
-    core.position.y = TREE_BASE + TREE_HEIGHT * 0.45
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 1.2, 14), matte('#5a3018'))
-    trunk.position.y = 0.6
-    const star = new THREE.Mesh(
-      starGeometry(),
-      new THREE.MeshStandardMaterial({
-        color: '#ffd061',
-        metalness: 0.6,
-        roughness: 0.3,
-        emissive: '#ffab2e',
-        emissiveIntensity: 1,
-        flatShading: true,
-      }),
-    )
-    star.position.y = TREE_BASE + TREE_HEIGHT + 0.42
-
+    const { star, trunk } = toys
+    star.position.y = TREE_BASE + TREE_HEIGHT + 0.3
     const bulbMesh = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(0.05, 8, 6),
+      new THREE.SphereGeometry(0.048, 8, 6),
       new THREE.MeshBasicMaterial({ toneMapped: false }),
       BULBS,
     )
@@ -167,23 +147,7 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
       const r = branchRadius(t) + 0.04
       return new THREE.Vector3(Math.cos(angle) * r, TREE_BASE + TREE_HEIGHT * t - 0.16 * r, Math.sin(angle) * r)
     })
-    const berries = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(0.085, 14, 10),
-      new THREE.MeshStandardMaterial({ color: '#b3121f', roughness: 0.25, metalness: 0.2 }),
-      BERRIES,
-    )
-    const matrix = new THREE.Matrix4()
-    for (let i = 0; i < BERRIES; i++) {
-      const t = 0.94 * (1 - Math.sqrt(1 - (i + 0.5) / BERRIES))
-      const angle = i * 2.39996 + 1
-      const r = branchRadius(t) - 0.02
-      berries.setMatrixAt(
-        i,
-        matrix.makeTranslation(Math.cos(angle) * r, TREE_BASE + TREE_HEIGHT * t - 0.2 * r, Math.sin(angle) * r),
-      )
-    }
-    berries.castShadow = true
-    tree.add(branches, core, trunk, star, bulbMesh, berries)
+    tree.add(...firTree(random), trunk, star, bulbMesh)
     return { bulbs: bulbMesh, bulbHomes: homes }
   }
 
@@ -283,22 +247,42 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
       byKey.set(hanging.key, hanging)
     })
 
-    // 사이사이의 빈 곳은 누르지 않는 작은 공으로 채운다
-    const colors = ['autumn', 'spring', 'summer', 'winter'] as const
+    // 사이사이의 빈 곳은 누르지 않는 장난감과 작은 공으로 채운다
+    const colors = ['autumn', 'spring', 'winter', 'summer'] as const
+    const glass = new THREE.MeshPhysicalMaterial({ color: '#b01226', metalness: 0.55, roughness: 0.18, clearcoat: 1 })
+    const turns: THREE.Matrix4[][] = toys.toys.map(() => [])
+    const placer = new THREE.Object3D()
     for (let i = 0; i < FILLERS; i++) {
       const angle = i * 2.39996
-      const t = roomiest(angle, 0.03, 0.86)
-      const size = random(0.15, 0.2)
-      const bauble = new THREE.Mesh(ball, materialOf(colors[i % 4]!, i % PATTERNS))
+      const t = roomiest(angle, 0.02, 0.9)
+      const r = branchRadius(t) + 0.02
+      const small = 1 - t * 0.35
+      placer.position.set(Math.cos(angle) * r, TREE_BASE + TREE_HEIGHT * t - 0.05 * r, Math.sin(angle) * r)
+      if (i % 5 < 2) {
+        placer.rotation.set(random(-0.12, 0.02), Math.PI / 2 - angle + random(-0.3, 0.3), random(-0.16, 0.16), 'YXZ')
+        placer.position.y += 0.3
+        placer.scale.setScalar(1.12 * small)
+        placer.updateMatrix()
+        turns[(i * 3) % turns.length]!.push(placer.matrix.clone())
+        continue
+      }
+      const season = colors[i % 4]!
+      const bauble = new THREE.Mesh(ball, i % 3 ? materialOf(season, i % PATTERNS) : glass)
       const top = new THREE.Mesh(cap, gold)
-      const r = branchRadius(t) + 0.03
-      bauble.scale.setScalar(size)
-      bauble.position.set(Math.cos(angle) * r, TREE_BASE + TREE_HEIGHT * t - 0.15 * r, Math.sin(angle) * r)
+      bauble.scale.setScalar(random(0.13, 0.21) * small)
+      bauble.position.copy(placer.position)
       bauble.castShadow = true
       top.position.y = 1.04
       bauble.add(top)
       tree.add(bauble)
     }
+    toys.toys.forEach((toy, kind) => {
+      toy.updateMatrix()
+      const many = new THREE.InstancedMesh(toy.geometry, toy.material, turns[kind]!.length)
+      turns[kind]!.forEach((turn, i) => many.setMatrixAt(i, turn.multiply(toy.matrix)))
+      many.castShadow = many.receiveShadow = true
+      tree.add(many)
+    })
   }
 
   // ---- 움직임 ----
@@ -342,6 +326,8 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
   let spin = 0
   let spinGoal: number | null = null
   const eye = { height: 3.6, distance: 20, shift: 0 }
+  const part = <T extends HTMLElement>(selector: string) => root.parentElement?.querySelector<T>(selector) ?? null
+  const panelEdge = () => part('.finder-panel')?.getBoundingClientRect().right ?? 0
   const goal = { ...eye }
   let wide = true
   let quality = 1
@@ -350,8 +336,8 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
     const picked = state.picked ? byKey.get(state.picked) : undefined
     const width = canvas.clientWidth
     const edge = root.getBoundingClientRect().left
-    const letter = root.parentElement?.querySelector<HTMLElement>('.letter')
-    const from = wide ? panel.getBoundingClientRect().right - edge : 0
+    const letter = part('.letter')
+    const from = wide ? panelEdge() - edge : 0
     const to = wide && picked && letter ? letter.offsetLeft : width
     const free = Math.max(0.2, (to - from) / width)
     goal.shift = (from + to) / 2 - width / 2
@@ -361,7 +347,7 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
       goal.distance = Math.max(wide ? 12 : 10, 4.4 / (half * camera.aspect * free))
       goal.height = Math.max(1.8, picked.home.y - picked.drop)
     } else {
-      goal.distance = Math.max((wide ? 10.2 : 9) / half, (wide ? 9 : 7) / (half * camera.aspect * free))
+      goal.distance = Math.max((wide ? 9.1 : 8.8) / half, (wide ? 9 : 7) / (half * camera.aspect * free))
       goal.height = 3.3
     }
     const mine = hangings.filter((item) => item.city === state.city)
@@ -398,12 +384,12 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
 
   function placeTag() {
     const named = byKey.get(pointed ?? state.hovered ?? '')
-    const visible = named && named.key !== state.picked && frontness(named) > 0
+    const visible = state.view === 'tree' && !flight && named && named.key !== state.picked && frontness(named) > 0
     if (visible) {
       centerOf(named).project(camera)
       const box = root.getBoundingClientRect()
-      const from = wide ? panel.getBoundingClientRect().right - box.left + 12 : 8
-      const letter = wide && state.picked ? root.parentElement?.querySelector<HTMLElement>('.letter') : null
+      const from = wide ? panelEdge() - box.left + 12 : 8
+      const letter = wide && state.picked ? part('.letter') : null
       const to = letter ? letter.offsetLeft - 12 : canvas.clientWidth - 8
       tag.textContent = named.label
       const half = tag.offsetWidth / 2
@@ -412,6 +398,67 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
       tag.style.transform = `translate(${x}px, ${canvas.offsetTop + y}px) translateX(-50%)`
     }
     tag.style.visibility = visible ? 'visible' : 'hidden'
+  }
+
+  // 트리와 보드 사이는 카메라가 날아간다. 자세는 위치, 방향, 화면에서 옆으로 민 거리다.
+  const newPose = () => ({ position: new THREE.Vector3(), turn: new THREE.Quaternion(), x: 0, y: 0 })
+  const here = newPose()
+  const start = newPose()
+  const end = newPose()
+  let flight: { done: number; told: boolean } | null = null
+  const up = new THREE.Vector3(0, 1, 0)
+  const looking = new THREE.Matrix4()
+  const target = new THREE.Vector3()
+
+  function poseFor(view: View, pose: typeof here) {
+    if (view === 'tree') {
+      pose.position.set(0, eye.height + eye.distance * 0.13, eye.distance)
+      target.set(0, eye.height, 0)
+      pose.x = eye.shift
+      pose.y = 0
+    } else {
+      // 보드의 안쪽이 내용이 놓일 자리와 꼭 맞는 거리에 선다
+      const { clientWidth: width, clientHeight: height } = canvas
+      const box = part('.board')?.getBoundingClientRect() ?? canvas.getBoundingClientRect()
+      const edge = canvas.getBoundingClientRect()
+      const { at, turn } = BOARDS[view]
+      const distance = (height * BOARD_HEIGHT) / (box.height * 2 * Math.tan((camera.fov * Math.PI) / 360))
+      target.copy(at)
+      pose.position.set(Math.sin(turn), 0, Math.cos(turn)).multiplyScalar(distance).add(at)
+      room.group.localToWorld(target)
+      room.group.localToWorld(pose.position)
+      pose.x = box.left - edge.left + box.width / 2 - width / 2
+      pose.y = box.top - edge.top + box.height / 2 - height / 2
+    }
+    pose.turn.setFromRotationMatrix(looking.lookAt(pose.position, target, up))
+  }
+
+  function placeCamera(delta: number) {
+    poseFor(state.view, end)
+    if (flight) {
+      flight.done = Math.min(1, flight.done + delta / FLIGHT)
+      const t = flight.done
+      const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2
+      here.position.lerpVectors(start.position, end.position, eased)
+      here.turn.slerpQuaternions(start.turn, end.turn, eased)
+      here.x = start.x + (end.x - start.x) * eased
+      here.y = start.y + (end.y - start.y) * eased
+      if (t > 0.72 && !flight.told) {
+        flight.told = true
+        onArrive(state.view)
+      }
+      if (t === 1) flight = null
+      dirty = true
+    } else {
+      here.position.copy(end.position)
+      here.turn.copy(end.turn)
+      here.x = end.x
+      here.y = end.y
+    }
+    const { clientWidth: width, clientHeight: height } = canvas
+    camera.position.copy(here.position)
+    camera.quaternion.copy(here.turn)
+    camera.setViewOffset(width, height, -here.x, -here.y, width, height)
   }
 
   let last = 0
@@ -443,9 +490,7 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
       spin += IDLE_SPIN * delta
     }
     tree.rotation.y = spin
-    camera.position.set(0, eye.height + eye.distance * 0.13, eye.distance)
-    camera.lookAt(0, eye.height, 0)
-    camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, -eye.shift, 0, canvas.clientWidth, canvas.clientHeight)
+    placeCamera(delta)
 
     for (const item of hangings) {
       const big = item.key === state.picked || item.key === (pointed ?? state.hovered)
@@ -455,11 +500,13 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
       item.group.scale.setScalar(next)
       dirty = true
     }
-    if (!calm) {
+    // 보드 앞에 서 있는 동안에는 움직이는 것이 보이지 않으므로 그리지 않는다
+    if (!calm && (state.view === 'tree' || flight)) {
       wind.value = now / 1000
       swingOrnaments(now / 1000)
       lightBulbs(now / 1000)
       room.move(now / 1000, delta)
+      toys.drive(now / 1000)
       dirty = true
     }
     if (!dirty) return
@@ -497,11 +544,13 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
   }
 
   canvas.addEventListener('pointerdown', (event) => {
+    if (state.view !== 'tree') return
     dragging = { x: event.clientX, spin, moved: false }
     canvas.setPointerCapture(event.pointerId)
   })
   canvas.addEventListener('pointermove', (event) => {
     if (!dragging) {
+      if (state.view !== 'tree') return
       setPointed(event.pointerType === 'mouse' ? hit(event) : null)
       return
     }
@@ -521,7 +570,7 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
   canvas.addEventListener('pointerup', (event) => {
     const turned = dragging?.moved
     release()
-    if (turned) return
+    if (turned || state.view !== 'tree') return
     const key = hit(event)
     if (key) onPick(key)
     else if (state.picked) onClear()
@@ -546,7 +595,13 @@ export function createRoomScene({ root, panel, cities, groups, onPick, onClear }
 
   return {
     update(next: RoomState) {
-      const moved = next.city !== state.city || next.picked !== state.picked
+      const moved = next.city !== state.city || next.picked !== state.picked || next.view !== state.view
+      if (next.view !== state.view) {
+        Object.assign(start, { x: here.x, y: here.y })
+        start.position.copy(here.position)
+        start.turn.copy(here.turn)
+        flight = { done: calm ? 1 : 0, told: false }
+      }
       state = next
       if (moved) {
         pointed = null

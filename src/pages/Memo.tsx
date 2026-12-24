@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
-import { Hero } from '../decor/Hero'
 import { budget, interval, pct } from '../format'
 import { verdict } from '../options'
 import { chosenLabels, toFilter } from '../plan/conditions'
@@ -46,7 +45,7 @@ export function Memo() {
 
   return (
     <article className="sheet memo">
-      <Hero>
+      <div className="hero">
         <PlanSteps current={2} from={from} search={params.toString()} />
         <h1>{draft.name?.trim() || '새 축제 기획 메모'}</h1>
         <p className="lead">
@@ -57,7 +56,7 @@ export function Memo() {
             인쇄하거나 PDF로 저장
           </button>
         </p>
-      </Hero>
+      </div>
 
       <section className="memo-form">
         <h2>기획 내용</h2>

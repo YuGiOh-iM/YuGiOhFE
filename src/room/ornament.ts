@@ -75,33 +75,15 @@ export function ornamentMaterials() {
   }
 }
 
-/** 빛이 번지는 점(눈송이) 또는 네 갈래 반짝임 */
-export function lightTexture(sparkle: boolean) {
+/** 가장자리로 갈수록 옅어지는 흰 점. 눈송이로 쓴다. */
+export function lightTexture() {
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 128
+  canvas.width = canvas.height = 64
   const pen = canvas.getContext('2d')!
-  const radius = sparkle ? 20 : 62
-  const dot = pen.createRadialGradient(64, 64, 0, 64, 64, radius)
+  const dot = pen.createRadialGradient(32, 32, 0, 32, 32, 31)
   dot.addColorStop(0, '#fff')
   dot.addColorStop(1, 'rgba(255,255,255,0)')
   pen.fillStyle = dot
-  pen.fillRect(0, 0, 128, 128)
-  if (sparkle) {
-    pen.translate(64, 64)
-    for (let i = 0; i < 2; i++) {
-      const ray = pen.createLinearGradient(-62, 0, 62, 0)
-      ray.addColorStop(0, 'rgba(255,255,255,0)')
-      ray.addColorStop(0.5, '#fff')
-      ray.addColorStop(1, 'rgba(255,255,255,0)')
-      pen.fillStyle = ray
-      pen.beginPath()
-      pen.moveTo(-62, 0)
-      pen.lineTo(0, -3)
-      pen.lineTo(62, 0)
-      pen.lineTo(0, 3)
-      pen.fill()
-      pen.rotate(Math.PI / 2)
-    }
-  }
+  pen.fillRect(0, 0, 64, 64)
   return new THREE.CanvasTexture(canvas)
 }
