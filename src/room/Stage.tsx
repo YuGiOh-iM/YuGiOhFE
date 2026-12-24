@@ -5,6 +5,7 @@ import { useFestivals } from '../api/queries'
 import { Back } from './Back'
 import { FestivalRoom } from './FestivalRoom'
 import type { View } from './room'
+import { Welcome } from './Welcome'
 import { type FestivalGroup, groupFestivals, groupKey, matches } from './search'
 
 const ALL = {}
@@ -49,6 +50,9 @@ export function Stage({ footer }: { footer: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [reached, setReached] = useState(view)
   const open = !ready || reached === view
+  // 첫 화면으로 처음 들어왔을 때만 선물 상자를 보여 준다. 보드 화면은 글을 바로 읽게 한다.
+  const [welcome, setWelcome] = useState<'waiting' | 'opening' | 'done'>(view === 'tree' ? 'waiting' : 'done')
+  if (welcome !== 'done' && (festivals.isError || view !== 'tree')) setWelcome('done')
 
   const everything = useMemo(() => groupFestivals(items ?? []), [items])
   const groups = useMemo(
@@ -89,7 +93,7 @@ export function Stage({ footer }: { footer: ReactNode }) {
   }
 
   return (
-    <div className="stage" data-view={view} data-open={open}>
+    <div className="stage" data-view={view} data-open={open} data-welcome={welcome}>
       {items && (
         <FestivalRoom
           groups={everything}
@@ -108,6 +112,9 @@ export function Stage({ footer }: { footer: ReactNode }) {
           <Outlet context={finder} />
           {footer}
         </Board>
+      )}
+      {welcome !== 'done' && (
+        <Welcome ready={items !== undefined} onOpen={() => setWelcome('opening')} onDone={() => setWelcome('done')} />
       )}
     </div>
   )

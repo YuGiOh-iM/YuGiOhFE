@@ -8,12 +8,14 @@
 | `night.py` | 창밖의 눈 덮인 수원화성 그림(`night.png`) |
 | `room.py` | 방, 가구, 벽 보드. `--look`은 시험 사진, `--bake`는 빛 굽기 |
 | `tree.py` | 트리 장식, 별, 기차 |
+| `gift.py` | 처음 들어올 때 열리는 선물 상자와 뚜껑 그림 |
 | `finish.py` | 구운 빛의 잡티를 지우고 webp로 저장 |
 
 ```bash
 uv venv --python 3.13 .venv && uv pip install bpy pyoidn scipy pillow
 SAMPLES=16 python room.py --bake 결과폴더      # 4코어에서 약 20분
 python tree.py --out 결과폴더
+python gift.py ../../src/room/assets
 python finish.py 결과폴더 ../../src/room/assets
 npx @gltf-transform/cli optimize 결과폴더/room.glb ../../src/room/assets/room.glb --compress meshopt --simplify false --flatten false --join false --instance false --palette false
 ```
