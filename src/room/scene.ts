@@ -659,6 +659,10 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
   swingOrnaments(0)
   resize()
   Object.assign(eye, goal)
+  // 셰이더를 미리 만들어 첫 장면에서 화면이 멈추지 않게 한다. 실제로 그릴 곳을 정해 둬야 같은 셰이더가 나온다.
+  renderer.setRenderTarget(composer.readBuffer)
+  await renderer.compileAsync(scene, camera)
+  renderer.setRenderTarget(null)
   const sizeObserver = new ResizeObserver(() => resize())
   sizeObserver.observe(canvas)
   // 화면 밖으로 나가면 그리지 않는다

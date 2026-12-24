@@ -45,4 +45,8 @@ for file in sorted(os.listdir(source)):
     image = Image.fromarray((out[::-1] * 255 + 0.5).astype(np.uint8))
     path = os.path.join(target, name + ".webp")
     image.save(path, quality=84, method=5)
+    # 휴대폰에서 쓸 절반 크기. src/room/assets.ts에서 고른다
+    if max(image.size) >= 2048:
+        half = image.resize((image.width // 2, image.height // 2), Image.LANCZOS)
+        half.save(os.path.join(target, name + "-small.webp"), quality=82, method=6)
     print(name, image.size, round(filled.mean(), 2), os.path.getsize(path) // 1024, "KB")

@@ -27,6 +27,15 @@ function errorMessage(status: number | null) {
   return '결과를 불러오지 못했습니다. 잠시 뒤에 다시 불러와 주세요.'
 }
 
+/** 축제가 열린 날. 좁은 화면에서 날짜 가운데가 끊기지 않게 한다. */
+export function Held({ festival: { start, end, days } }: { festival: { start: string; end: string; days: number } }) {
+  return (
+    <>
+      <span className="date">{start}</span> ~ <span className="date">{end}</span> ({days}일)
+    </>
+  )
+}
+
 /** API의 판정을 처음 보는 사람도 아는 말로 바꿔 쓴다. */
 export function StatusBadge({ status, lift }: { status: Status | null; lift: number | null }) {
   const label = statusLabel(status, lift)

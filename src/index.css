@@ -173,13 +173,13 @@ td:has(.with-ornament) { padding-block: 10px; }
 }
 .welcome p { margin: 4px 0 0; font: 24px Jua, Pretendard, sans-serif; }
 .welcome p::after { content: '...'; animation: welcome-dots 1.5s steps(1) infinite; }
-.welcome button { margin-top: 18px; color: inherit; background: none; border-color: rgb(255 233 201 / 0.5); opacity: 0; visibility: hidden; animation: welcome-late 0.4s 6s forwards; }
-.opening { animation: welcome-away 0.75s 1.15s ease-in forwards; pointer-events: none; }
+.welcome button { margin-top: 18px; color: inherit; background: none; border-color: rgb(255 233 201 / 0.5); opacity: 0; visibility: hidden; animation: welcome-late 0.4s 2s forwards; }
+.opening { animation: welcome-away 0.5s 0.7s ease-in forwards; pointer-events: none; }
 .opening :is(p, button) { opacity: 0; transition: opacity 0.2s; animation: none; }
-.opening .gift { animation: gift-crouch 0.6s ease-out; }
-.opening .gift-lid { animation: gift-off 1.15s 0.28s cubic-bezier(0.2, 0.7, 0.4, 1) forwards; }
-.opening .gift-light { animation: gift-light 1.5s 0.3s ease-in forwards; }
-.opening .gift i { animation: gift-spark 1.2s calc(0.36s + var(--late)) cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
+.opening .gift { animation: gift-crouch 0.4s ease-out; }
+.opening .gift-lid { animation: gift-off 0.85s 0.16s cubic-bezier(0.2, 0.7, 0.4, 1) forwards; }
+.opening .gift-light { animation: gift-light 1s 0.18s ease-in forwards; }
+.opening .gift i { animation: gift-spark 0.85s calc(0.2s + var(--late)) cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
 @keyframes gift-shake { 0%, 52%, 100% { transform: none; } 60% { transform: rotate(-3.5deg); } 68% { transform: translateY(-3%) rotate(3.5deg); } 76% { transform: rotate(-2.5deg); } 84% { transform: rotate(1.5deg); } }
 @keyframes gift-peek { 0%, 58%, 88%, 100% { transform: none; } 68% { transform: translateY(-5%) rotate(2deg); } 76% { transform: translateY(-1%); } }
 @keyframes gift-crouch { 40% { transform: scale(1.06, 0.9); } 70% { transform: scale(0.97, 1.05); } }
@@ -213,6 +213,7 @@ td:has(.with-ornament) { padding-block: 10px; }
 .hero-actions button { padding: 0 22px; border-radius: 12px; min-height: 48px; border-color: #fff; background: #fff; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; }
 .hero-actions button:hover { background: #ffecec; }
 .hero-name { margin: 0 0 10px; font-size: 17px; }
+.date { white-space: nowrap; }
 .hero-name b { color: #fff; font-weight: 600; }
 
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 14px; font-weight: 600; line-height: 1.5; background: #f1eeee; color: var(--muted); white-space: nowrap; }
@@ -279,7 +280,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .thumb { max-width: 48px; max-height: 44px; border: 3px solid #fffdf8; border-radius: 3px; box-shadow: 0 3px 8px rgb(50 0 8 / 0.35); }
 .found li:nth-child(odd) .thumb { rotate: -4deg; }
 .found li:nth-child(even) .thumb { rotate: 3deg; }
-.found li b { font-weight: 600; }
+.found li b { font-weight: 600; overflow-wrap: anywhere; }
 .found li small { grid-area: 2 / 2; font-size: 14px; color: var(--on-red); }
 .found li [aria-current] small { color: var(--muted); }
 .found .badge { grid-area: 1 / 3 / 3 / 4; }
@@ -395,6 +396,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 
 /* ---- 축제 돌아보기 ---- */
 .share-key { margin: 0 0 22px 4px; font-size: 16px; color: var(--on-red); }
+.share-key [data-key='now']::before { box-shadow: 0 0 0 2px #fff; }
 .shares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .shares section { margin: 0; }
 .shares h2 { margin-bottom: 8px; }
@@ -515,33 +517,49 @@ button.open { border: 0; cursor: pointer; }
   .room-hint { display: none; }
   header { min-height: 60px; padding: 0 8px; justify-content: center; }
   header .brand { display: none; }
+  /* 뒤로 가기는 글을 가리지 않게 메뉴 왼쪽에 둔다 */
+  header:has(+ main .back) { justify-content: flex-end; }
+  .back { z-index: 4; inset: 8px auto auto 8px; width: 44px; height: 44px; font-size: 0; }
   nav { gap: 0; padding: 4px; }
   nav a { padding: 0 16px; font-size: 15px; }
   .sample-notice { margin: 0; font-size: 13px; }
   .sheet section { padding: 28px 20px; border-radius: 20px; }
   section { margin: 20px 0; }
-  .hero { padding: 24px 4px 36px; }
+  .hero { padding: 20px 4px 32px; }
   .hero-top { margin-bottom: 16px; }
 
   /* 위는 방, 아래는 목록으로 화면 하나를 나눈다. 고르면 목록 자리에 편지가 온다. */
-  .stage[data-view='tree'] .room { inset: 0 0 calc(56% - 22px); }
+  .stage[data-view='tree'] .room { inset: 0 0 calc(62% - 22px); }
   .room-failed { left: 20px; right: 20px; top: 20%; width: auto; }
-  .finder-panel { inset: 44% 0 0; width: auto; padding: 14px 14px 0; gap: 10px; border-radius: 22px 22px 0 0; box-shadow: 0 -10px 30px rgb(40 8 0 / 0.35); }
-  .title svg { width: 176px; }
+  .finder-panel { inset: 38% 0 0; width: auto; padding: 14px 14px 0; gap: 10px; border-radius: 22px 22px 0 0; box-shadow: 0 -10px 30px rgb(40 8 0 / 0.35); }
+  .title svg { width: 150px; }
   .intro p { display: none; }
   .picker input { height: 46px; }
-  .cities { display: flex; margin-top: 6px; overflow-x: auto; scrollbar-width: none; }
+  /* 오른쪽 끝을 흐리게 해서 옆으로 더 있음을 알린다 */
+  .cities { display: flex; margin-top: 6px; padding-right: 28px; overflow-x: auto; scrollbar-width: none; mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
   .cities button { flex: none; min-width: 44px; min-height: 40px; padding: 0 11px; }
   .found { margin-top: 6px; border-radius: 18px 18px 0 0; border-bottom: 0; }
   .found .count { padding: 10px 16px 4px; font-size: 16px; }
-  .letter { inset: 30% 10px 10px; width: auto; max-height: none; translate: none; padding: 10px; }
-  .letter-body { flex: 1; padding: 22px 16px 14px; }
+  .letter { inset: auto 10px 10px; width: auto; max-height: 80%; translate: none; padding: 10px; }
+  .letter-body { flex: 1; padding: 20px 16px 12px; }
+  .letter :is(.festival-photo, .verdict, .split, .years) { margin-top: 12px; }
+  .letter .verdict { font-size: 16px; }
   .letter h2 { font-size: 21px; }
   .letter-foot { padding: 10px; }
-  .festival-photo img { max-height: 22svh; }
+  .festival-photo img { max-height: 18svh; border-width: 5px; }
+  .festival-photo figcaption { margin-top: 5px; }
 
   .answer, .shares, .review-sides, .conditions, .plan-answer { grid-template-columns: minmax(0, 1fr); }
   .answer { margin-top: 32px; }
+  .board :is(.answer .split dl, .amounts, .plan-answer) { gap: 20px 12px; }
+  .board :is(.answer .split dl, .amounts, .plan-answer) > div { flex: 1 1 130px; padding: 20px 14px 16px; }
+  .board .answer > :is(div, dl) { flex-basis: 100%; }
+  .board :is(.answer .split dl, .amounts) dt { font-size: 15px; }
+  .board .answer .split dl dd:not(.range), .board .answer .split dl > :last-child dd:not(.range) { font-size: 28px; }
+  .board .answer .split .range { font-size: 14px; }
+  .board .amounts dd { font-size: 24px; white-space: nowrap; }
+  .plan-answer dd:not(.note) { font-size: 26px; white-space: nowrap; }
+  .hero-top a { display: inline-block; padding: 8px 0; }
   .answer .split-bar { height: 44px; }
   .daily-plot { height: 260px; }
   .history li { flex-basis: 74px; }
@@ -557,6 +575,9 @@ button.open { border: 0; cursor: pointer; }
   .council > li { grid-template-columns: minmax(0, 1fr); }
   .conditions { gap: 18px; margin-top: 28px; }
   .segments span { padding: 0 13px; }
+  .stage[data-view='budget'] .conditions fieldset { flex: 1 0 100%; }
+  .stage[data-view='budget'] .segments { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 6px; }
+  .stage[data-view='budget'] .segments span { justify-content: center; padding: 0; }
   .field select { min-width: 0; width: 100%; }
   .similar li { grid-template-columns: minmax(0, 1fr) auto; padding: 18px 0; }
   .steps { gap: 12px; margin-bottom: 24px; font-size: 15px; }
