@@ -419,6 +419,7 @@ def frame():
 
 
 BOARD_W, BOARD_H = 9.6, 4.6
+FRAME = "#5b2d15"
 
 
 def board(name, color, kind):
@@ -426,9 +427,19 @@ def board(name, color, kind):
     parts = []
     w, h, rim = BOARD_W, BOARD_H, 0.34
     for z in (h / 2 + rim / 2, -h / 2 - rim / 2):
-        parts.append(box(w + rim * 2, 0.26, rim, WOOD, "wood-x", (0, -0.13, z - rim / 2), bevel=0.08, segments=3))
+        parts.append(box(w + rim * 2, 0.26, rim, FRAME, "wood-x", (0, -0.13, z - rim / 2), bevel=0.08, segments=3))
     for x in (-w / 2 - rim / 2, w / 2 + rim / 2):
-        parts.append(box(rim, 0.24, h + 0.1, WOOD, "wood-z", (x, -0.12, -h / 2 - 0.05), bevel=0.08, segments=3))
+        parts.append(box(rim, 0.24, h + 0.1, FRAME, "wood-z", (x, -0.12, -h / 2 - 0.05), bevel=0.08, segments=3))
+    # 안쪽 금테와 네 귀의 놋쇠 장식
+    for z in (h / 2 + 0.03, -h / 2 - 0.03):
+        parts.append(pipe([(-w / 2 - 0.03, -0.2, z), (w / 2 + 0.03, -0.2, z)], 0.035, GOLD, sides=10))
+    for x in (-w / 2 - 0.03, w / 2 + 0.03):
+        parts.append(pipe([(x, -0.2, -h / 2 - 0.03), (x, -0.2, h / 2 + 0.03)], 0.035, GOLD, sides=10))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = sx * (w / 2 + rim / 2), sz * (h / 2 + rim / 2)
+            parts.append(box(rim * 1.12, 0.06, rim * 1.12, GOLD, "paint", (x, -0.26, z - rim * 0.56), bevel=0.025))
+            parts.append(ball(0.06, "#f0cf7a", at=(x, -0.3, z), size=(1, 0.6, 1), detail=12))
     parts.append(box(w + 0.1, 0.08, h + 0.1, color, kind, (0, -0.04, -h / 2 - 0.05), bevel=0))
     # 위쪽을 비추는 그림 등과 솔가지
     for x in (-2.7, 2.7):
@@ -605,7 +616,7 @@ def night_material(path):
 # ---- 빛 굽기 ----
 
 # 카메라가 가는 자리. 여기서 등을 돌린 면은 버려 그림을 아낀다.
-EYES = [(7, -17.5, 5.8), (4.5, -11, 3), (3, -9, 6), (X0 + 21.7, -5, 4.6), (X0 + 11, Y0 - 15.4, 4.6), (1, -20, 6)]
+EYES = [(-5.4, -17.5, 4), (12, -14.5, 8), (18, -5, 3), (18, -4, 7), (9, -8, 2.5), (7, -17.5, 5.8), (4.5, -11, 3), (3, -9, 6), (X0 + 21.7, -5, 4.6), (X0 + 11, Y0 - 15.4, 4.6), (1, -20, 6)]
 
 
 def drop_hidden(made):
@@ -643,7 +654,7 @@ def bake(scene, folder, tree, rug):
     glow.visible_diffuse = glow.visible_shadow = False
     for one in flames:
         one.visible_diffuse = one.visible_shadow = False
-    sizes = {"floor": 2048, "shell": 2048, "boards": 2048, "things": 4096}
+    sizes = {"floor": 2048, "shell": 2048, "boards": 4096, "things": 4096}
     baked = [(join(solid[name], name), size) for name, size in sizes.items()] + [(rug, 1024)]
     rug.name = "rug"
     only = os.environ.get("ONLY", "").split(",")  # 한 부분만 다시 구울 때 그 이름

@@ -24,6 +24,7 @@ const PANE = { width: 3.1, height: 4.7, y: 5.05 }
 
 /** 보드 안쪽의 가운데와 높이. art/blender/room.py의 board()와 같다. */
 export const BOARD_HEIGHT = 4.6
+const BOARD_WIDTH = 9.6
 export const BOARDS = {
   budget: { at: new THREE.Vector3(CORNER.x + 21.7, 4.5, CORNER.z + 0.24), turn: 0 },
   plan: { at: new THREE.Vector3(CORNER.x + 0.24, 4.5, CORNER.z + 15.4), turn: Math.PI / 2 },
@@ -147,7 +148,7 @@ function flame(mesh: THREE.Mesh<THREE.BufferGeometry>) {
   const color = new THREE.Color()
   for (let i = 0; i < at.count; i++) {
     const high = (point.fromBufferAttribute(at, i).applyMatrix4(mesh.matrix).y - box.min.y) / (box.max.y - box.min.y)
-    color.setRGB(5, 3.1 * (1 - high) + 0.7, 1.1 * (1 - high) ** 2 + 0.08).toArray(colors, i * 3)
+    color.setRGB(2.9, 1.75 * (1 - high) + 0.42, 0.6 * (1 - high) ** 2 + 0.05).toArray(colors, i * 3)
   }
   mesh.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
   mesh.material = new THREE.MeshBasicMaterial({ vertexColors: true })
@@ -198,8 +199,21 @@ export async function loadRoom(cities: CityShape[], festive: ReadonlySet<string>
   map.paper.position.set(CORNER.x + 13.4, 6.45, CORNER.z + 0.1)
   group.add(map.paper)
 
+  // 방을 둘러보다가 보드를 눌러도 그 화면으로 갈 수 있게 보이지 않는 판을 댄다
+  const doors = (['budget', 'plan'] as const).map((view) => {
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(BOARD_WIDTH, BOARD_HEIGHT))
+    door.position.copy(BOARDS[view].at)
+    door.rotation.y = BOARDS[view].turn
+    door.visible = false
+    door.userData.view = view
+    group.add(door)
+    return door
+  })
+
   return {
     group,
+    /** 광선이 닿은 보드. 다른 것에 가린 보드도 고르므로 트리 장식을 먼저 살핀다. */
+    boardAt: (ray: THREE.Raycaster) => ray.intersectObjects(doors)[0]?.object.userData.view as 'budget' | 'plan' | undefined,
     showCity: map.show,
     /** 창밖의 눈과 난롯불을 움직인다. */
     move(seconds: number, delta: number) {

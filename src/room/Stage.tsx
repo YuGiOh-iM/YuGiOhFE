@@ -1,5 +1,5 @@
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Outlet, useLocation, useNavigationType, useOutletContext, useSearchParams } from 'react-router'
+import { Outlet, useLocation, useNavigate, useNavigationType, useOutletContext, useSearchParams } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { useFestivals } from '../api/queries'
 import { FestivalRoom } from './FestivalRoom'
@@ -34,6 +34,7 @@ export const useFinder = () => useOutletContext<Finder>()
  */
 export function Stage({ footer }: { footer: ReactNode }) {
   const view = viewOf(useLocation().pathname)
+  const navigate = useNavigate()
   const festivals = useFestivals(ALL)
   const items = festivals.data?.items
   // 고른 시와 축제를 주소에 남겨서, 검토서에서 돌아오거나 공유해도 그대로 보이게 한다.
@@ -94,6 +95,7 @@ export function Stage({ footer }: { footer: ReactNode }) {
           state={roomState}
           onPick={finder.pickGroup}
           onClear={finder.close}
+          onVisit={(board) => void navigate(`/${board}`)}
           onReady={setReady}
           onArrive={setReached}
         />

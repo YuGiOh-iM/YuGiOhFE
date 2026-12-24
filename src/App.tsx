@@ -7,6 +7,7 @@ import { Memo } from './pages/Memo'
 import { Plan } from './pages/Plan'
 import { Review } from './pages/Review'
 import { Stage, viewOf } from './room/Stage'
+import { Carol } from './sound/Carol'
 
 const MENU = [
   { view: 'tree', to: '/', name: '트리' },
@@ -38,6 +39,7 @@ export function App() {
             </Link>
           ))}
         </nav>
+        <Carol />
         {summary?.model_version.startsWith('sample') && (
           <p className="sample-notice">예시 데이터입니다. 축제와 숫자는 모두 지어낸 값입니다.</p>
         )}

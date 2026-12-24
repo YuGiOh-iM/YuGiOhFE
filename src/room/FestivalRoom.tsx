@@ -9,6 +9,7 @@ type Props = {
   state: RoomState
   onPick: (key: string) => void
   onClear: () => void
+  onVisit: (view: 'budget' | 'plan') => void
   onReady: (ready: boolean) => void
   onArrive: (view: View) => void
 }
@@ -38,6 +39,7 @@ export function FestivalRoom({ groups, state, ...on }: Props) {
           groups,
           onPick: (key) => latest.current.on.onPick(key),
           onClear: () => latest.current.on.onClear(),
+          onVisit: (view) => latest.current.on.onVisit(view),
           onArrive: (view) => latest.current.on.onArrive(view),
         })
         if (cancelled) return made.dispose()
@@ -62,6 +64,9 @@ export function FestivalRoom({ groups, state, ...on }: Props) {
   return (
     <div className={scene ? 'room ready' : 'room'} ref={root}>
       {failed && <p className="room-failed">이 컴퓨터에서는 트리를 그릴 수 없습니다. 목록에서 축제를 골라 주세요.</p>}
+      <p className="room-hint" aria-hidden="true">
+        끌어서 방을 둘러보고, 휠로 가까이 보세요
+      </p>
     </div>
   )
 }
