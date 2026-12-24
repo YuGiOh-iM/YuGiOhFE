@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { ReviewKeyword, ReviewSummary } from '../api/client'
-import { keywordsOf, overview } from './reviews'
+import { keywordsOf, overview } from './overview'
 
 const row = (sentiment: ReviewKeyword['sentiment'], keyword: string, count: number): ReviewKeyword => ({
   area: '혼잡',

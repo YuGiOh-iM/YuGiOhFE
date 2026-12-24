@@ -1,6 +1,6 @@
 import type { ReviewKeyword, ReviewSummary } from '../api/client'
 import { percent } from '../format'
-import { keywordsOf, overview } from './reviews'
+import { keywordsOf, overview } from './overview'
 
 const SIDES = ['좋았던 점', '아쉬웠던 점'] as const
 
