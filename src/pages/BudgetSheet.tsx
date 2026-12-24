@@ -9,7 +9,7 @@ import { festivalPath } from '../FestivalTable'
 import { budget, budgetChange, interval, pct } from '../format'
 import { sameFestival } from '../map/search'
 import { verdict } from '../options'
-import { checksFor } from '../sheet/checks'
+import { checksFor, dependsOnMethod } from '../sheet/checks'
 import { Nearby } from '../sheet/Nearby'
 import { YearHistory } from '../sheet/YearHistory'
 import { Split } from '../Split'
@@ -51,6 +51,11 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           <StatusBadge status={festival.status} lift={festival.lift_pct} />
           {festival.status_reason && ` 사유: ${festival.status_reason}`}
         </p>
+        {dependsOnMethod(detail) && (
+          <p className="hero-caution">
+            다른 계산 방법으로는 같은 판정이 나오지 않았습니다. 이 결과만으로 예산을 정하지 마세요.
+          </p>
+        )}
 
         {total && (
           <div className="answer">

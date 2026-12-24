@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { FestivalDetail } from '../api/client'
-import { checksFor } from './checks'
+import { checksFor, dependsOnMethod } from './checks'
 
 const detail = (over: object, festival: object = {}) =>
   ({
@@ -24,4 +24,19 @@ test('옆 동네는 줄었다고 판정됐을 때만 손님이 옮겨 왔는지 
   expect(texts(detail({ nearby: { verdict: '줄었다' } }))[0]).toContain('손님이 축제가 열린 동으로 옮겨 온 것인지')
   expect(texts(detail({ nearby: { verdict: '구분 안 됨' } }))).toHaveLength(1)
   expect(texts(detail({ nearby: { verdict: '늘었다' } }))).toHaveLength(1)
+})
+
+const overlap = (kind: string, note: string) => ({ kind, start: null, end: null, note, source_url: null })
+
+test('겹친 일 목록에 있는 공휴일과 장기 축제는 한 번만 쓴다', () => {
+  const overlaps = [overlap('공휴일', '한글날'), overlap('장기 축제', '빛 축제와 기간이 겹칩니다.')]
+  const festival = { holiday_overlap: ['한글날'], long_event_overlap: ['수원-빛축제-2025'] }
+  expect(texts(detail({ overlaps }, festival))).toHaveLength(3)
+})
+
+test('방법에 따라 판정이 달라지는 것은 겹친 일의 영향이라고 쓰지 않는다', () => {
+  const value = detail({ overlaps: [overlap('방법에 따라 다름', '단순 이중차분으로는 같은 판정이 나오지 않습니다.')] })
+  expect(dependsOnMethod(value)).toBe(true)
+  expect(texts(value)[0]).toBe('방법에 따라 다름: 단순 이중차분으로는 같은 판정이 나오지 않습니다.')
+  expect(dependsOnMethod(detail({}))).toBe(false)
 })
