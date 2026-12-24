@@ -2,6 +2,7 @@ import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'reac
 import { Outlet, useLocation, useNavigate, useNavigationType, useOutletContext, useSearchParams } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { useFestivals } from '../api/queries'
+import { Back } from './Back'
 import { FestivalRoom } from './FestivalRoom'
 import type { View } from './room'
 import { Welcome } from './Welcome'
@@ -132,8 +133,11 @@ function Board({ children }: { children: ReactNode }) {
     board.current?.scrollTo(0, (returning && depths.current.get(key)) || 0)
   }, [pathname])
   return (
-    <div className="board" ref={board} onScroll={(event) => depths.current.set(key, event.currentTarget.scrollTop)}>
-      <div className="page">{children}</div>
-    </div>
+    <>
+      <div className="board" ref={board} onScroll={(event) => depths.current.set(key, event.currentTarget.scrollTop)}>
+        <div className="page">{children}</div>
+      </div>
+      <Back />
+    </>
   )
 }

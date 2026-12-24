@@ -138,7 +138,14 @@ td:has(.with-ornament) { padding-block: 10px; }
 .stage:not([data-view='tree'])::after { content: ''; position: absolute; inset: 112px 0 62px; margin-inline: auto; width: var(--wide); pointer-events: none; box-shadow: inset 0 16px 16px -10px rgb(20 0 0 / 0.6), inset 0 -8px 12px -8px rgb(20 0 0 / 0.55), inset 10px 0 12px -10px rgb(20 0 0 / 0.5), inset -10px 0 12px -10px rgb(20 0 0 / 0.5); }
 .page { max-width: 1128px; margin: 0 auto; padding: 0 24px 40px; }
 .lost { padding-top: 80px; font-size: 20px; }
-@media (min-width: 1700px) { .page { max-width: 1280px; } }
+/* 스크롤해도 남는 뒤로 가기. 넓으면 글 왼쪽 빈자리에, 좁으면 글과 버튼을 덜 가리는 오른쪽 아래에 둔다. */
+.back { position: absolute; z-index: 2; right: 14px; bottom: 28px; display: grid; justify-items: center; align-content: center; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: #fffdf4; color: var(--red); font-size: 13px; font-weight: 700; line-height: 1.2; box-shadow: 0 0 0 2px rgb(153 0 24 / 0.18), 0 6px 18px rgb(30 0 0 / 0.45); cursor: pointer; transition: opacity 0.35s, visibility 0.35s; }
+.back:hover { background: #ffecec; }
+.back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.stage[data-view='plan'] .back { color: var(--pine); }
+.stage[data-open='false'] .back { opacity: 0; visibility: hidden; transition: none; }
+@media (min-width: 1250px) { .back { --text: 1080px; top: 142px; bottom: auto; right: auto; left: calc(50% - min(var(--text), var(--wide) - 48px) / 2 - 80px); } }
+@media (min-width: 1700px) { .page { max-width: 1280px; } .back { --text: 1232px; } }
 
 /* 보드에 바로 쓴 글. 가장 중요한 답을 크게 둔다. */
 .hero { position: relative; padding: 36px 0 44px; color: #fff; }
@@ -200,7 +207,9 @@ td:has(.with-ornament) { padding-block: 10px; }
 .opinion-author { max-width: 320px; }
 .opinion-end, .memo-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; }
 .memo-form .hint { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--muted); }
-.hero-actions { margin: 28px 0 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
+.hero-actions a { display: flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 12px; background: #ffe9ae; color: var(--red); font-weight: 700; font-size: 16px; text-decoration: none; }
+.hero-actions a:hover { background: #ffdf8a; }
 .hero-actions button { padding: 0 22px; border-radius: 12px; min-height: 48px; border-color: #fff; background: #fff; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; }
 .hero-actions button:hover { background: #ffecec; }
 .hero-name { margin: 0 0 10px; font-size: 17px; }
@@ -374,6 +383,16 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .next-step p { margin: 0; color: var(--muted); }
 .next-step .open { margin: 0; padding: 14px 24px; }
 
+/* ---- 시의회 예상 질문과 답변 ---- */
+.council, .council ul { margin: 0; padding: 0; list-style: none; }
+.council > li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px 40px; padding: 24px 0; border-top: 1px solid var(--line); }
+.council > li:last-child { padding-bottom: 0; }
+.council h3 { margin: 0; font-size: 19px; line-height: 1.5; word-break: keep-all; }
+.council p { margin: 0; font-size: 18px; line-height: 1.6; word-break: keep-all; }
+.council ul { margin-top: 10px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.council .council-prepare { margin-top: 10px; font-size: 16px; }
+.council-prepare b { margin-right: 6px; color: var(--green); }
+
 /* ---- 축제 돌아보기 ---- */
 .share-key { margin: 0 0 22px 4px; font-size: 16px; color: var(--on-red); }
 .shares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
@@ -525,6 +544,7 @@ button.open { border: 0; cursor: pointer; }
   .plan-answer, .no-match { padding: 24px 20px; border-radius: 20px; }
   .sheet .before-change { margin-top: 40px; padding-top: 48px; }
   .next-step .open { flex: 1; }
+  .council > li { grid-template-columns: minmax(0, 1fr); }
   .conditions { gap: 18px; margin-top: 28px; }
   .segments span { padding: 0 13px; }
   .field select { min-width: 0; width: 100%; }
@@ -553,7 +573,7 @@ button.open { border: 0; cursor: pointer; }
   * { print-color-adjust: exact; }
   :root { font-size: 12px; line-height: 1.4; --on-red: var(--muted); --on-red-line: var(--line); }
   .welcome { display: none; }
-  nav, .brand, .hero-top, .steps, .hero .conditions, .more, .hero-actions, .sheet .next-step { display: none; }
+  nav, .brand, .back, .hero-top, .steps, .hero .conditions, .more, .hero-actions, .sheet .next-step { display: none; }
   body { background: none; }
   .room, .carol, .stage::after { display: none !important; }
   .stage, .board { position: static; width: auto; height: auto; overflow: visible; background: none !important; color: inherit; --on-red: var(--muted) !important; }

@@ -72,6 +72,12 @@
   .paper-checks li::before { content: ''; position: absolute; left: 0; top: 1.3mm; width: 3.2mm; height: 3.2mm; border: 0.3mm solid var(--ink); }
   .paper-dots li::before { content: ''; position: absolute; left: 1.5mm; top: 2.7mm; width: 1.2mm; height: 1.2mm; border-radius: 50%; background: var(--red); }
 
+  .paper-part:has(.paper-council) { break-inside: auto; }
+  .paper-council li { padding: 2mm 0; border-top: 0.2mm solid #cfc9ca; break-inside: avoid; }
+  .paper-council h3 { margin: 0; font-size: 10.5pt; line-height: 1.5; }
+  .paper-council small { display: block; font-size: 8.5pt; color: var(--muted); }
+  .paper-council b { color: var(--ink); }
+
   .paper-opinion { padding: 2.5mm 5mm; border: 0.3mm solid #cfc9ca; }
   .paper-opinion p { display: flex; gap: 8mm; }
   .paper-opinion span::before { content: ''; display: inline-block; width: 3.2mm; height: 3.2mm; margin-right: 1.8mm; vertical-align: -0.4mm; border: 0.3mm solid var(--ink); }

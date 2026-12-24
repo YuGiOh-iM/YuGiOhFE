@@ -86,6 +86,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           </div>
         )}
         <p className="hero-actions">
+          <Link to={`${festivalPath(festival.event_id)}/questions`}>시의회 예상 질문 보기</Link>
           <button type="button" onClick={() => window.print()}>
             인쇄하거나 PDF로 저장
           </button>
@@ -163,6 +164,15 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         </ul>
       </section>
       <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} />
+      <section className="next-step">
+        <div>
+          <h2>시의회 예산 심의에서 무엇을 물을까요?</h2>
+          <p>이 축제의 예산을 두고 나올 만한 질문과, 근거를 붙인 답을 미리 준비하세요.</p>
+        </div>
+        <Link className="open" to={`${festivalPath(festival.event_id)}/questions`}>
+          예상 질문과 답변 보기
+        </Link>
+      </section>
       <section className="next-step">
         <div>
           <h2>언제, 어디에서 더 썼을까요?</h2>

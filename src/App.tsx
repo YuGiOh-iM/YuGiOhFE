@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { useSummary } from './api/queries'
 import { Budget } from './pages/Budget'
 import { BudgetSheet } from './pages/BudgetSheet'
+import { Council } from './pages/Council'
 import { Home } from './pages/Home'
 import { Memo } from './pages/Memo'
 import { Plan } from './pages/Plan'
@@ -51,6 +52,7 @@ export function App() {
             <Route path="/budget" element={<Budget />} />
             <Route path="/festivals" element={<Navigate to={`/budget${search}`} replace />} />
             <Route path="/festivals/:eventId" element={<BudgetSheet />} />
+            <Route path="/festivals/:eventId/questions" element={<Council />} />
             <Route path="/festivals/:eventId/review" element={<Review />} />
             <Route path="/plan" element={<Plan />} />
             <Route path="/plan/memo" element={<Memo />} />
