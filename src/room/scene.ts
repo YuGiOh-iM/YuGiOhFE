@@ -673,6 +673,8 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
   swingOrnaments(0)
   resize()
   Object.assign(eye, goal)
+  // 카메라 앞을 막는 벽을 처음부터 감춰 둔다. 그러지 않으면 방이 나타날 때 벽이 잠깐 비친다.
+  placeCamera(1)
   // 셰이더를 미리 만들어 첫 장면에서 화면이 멈추지 않게 한다. 실제로 그릴 곳을 정해 둬야 같은 셰이더가 나온다.
   renderer.setRenderTarget(composer.readBuffer)
   await renderer.compileAsync(scene, camera)

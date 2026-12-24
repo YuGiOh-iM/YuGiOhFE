@@ -155,6 +155,49 @@ td:has(.with-ornament) { padding-block: 10px; }
 /* 보드에 바로 쓴 글. 가장 중요한 답을 크게 둔다. */
 .hero { position: relative; padding: 36px 0 44px; color: #fff; }
 .stage[data-view='plan'] { --on-red: #e2eee7; }
+/* 처음 들어올 때 덮는 선물 상자. 움직임은 모두 transform과 opacity라서 방을 만드는 동안에도 끊기지 않는다. */
+.welcome {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 46%, #2c6b4f, #123f2e 45%, #08231a 100%); color: #ffe9c9;
+}
+.stage[data-welcome='waiting'] :is(.title, .title *) { animation-play-state: paused; }
+.gift { position: relative; width: min(56vmin, 460px); aspect-ratio: 1; }
+.gift img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gift, .gift-lid { transform-origin: 50% 86%; }
+.gift { animation: gift-shake 1.9s ease-in-out infinite; }
+.gift-lid { animation: gift-peek 1.9s ease-in-out infinite; }
+.gift-shadow { position: absolute; left: 12%; right: 12%; top: 76%; height: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent); }
+.gift-light {
+  position: absolute; left: 49%; top: 44%; width: 60%; aspect-ratio: 1; margin: -30%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, #fffdf2, #ffe6a3 35%, rgb(255 200 90 / 0.45) 62%, transparent);
+}
+.gift i {
+  position: absolute; left: 49%; top: 44%; width: var(--size); height: var(--size); opacity: 0;
+  background: radial-gradient(closest-side, #fff, #ffd76a 45%, transparent); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  scale: 2;
+}
+.welcome p { margin: 4px 0 0; font: 24px Jua, Pretendard, sans-serif; }
+.welcome p::after { content: '...'; animation: welcome-dots 1.5s steps(1) infinite; }
+.welcome button { margin-top: 18px; color: inherit; background: none; border-color: rgb(255 233 201 / 0.5); opacity: 0; visibility: hidden; animation: welcome-late 0.4s 1.2s forwards; }
+.opening { animation: welcome-away 0.5s 0.7s ease-in forwards; pointer-events: none; }
+.opening :is(p, button) { opacity: 0; transition: opacity 0.2s; animation: none; }
+.opening .gift { animation: gift-crouch 0.4s ease-out; }
+.opening .gift-lid { animation: gift-off 0.85s 0.16s cubic-bezier(0.2, 0.7, 0.4, 1) forwards; }
+.opening .gift-light { animation: gift-light 1s 0.18s ease-in forwards; }
+.opening .gift i { animation: gift-spark 0.85s calc(0.2s + var(--late)) cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
+@keyframes gift-shake { 0%, 52%, 100% { transform: none; } 60% { transform: rotate(-3.5deg); } 68% { transform: translateY(-3%) rotate(3.5deg); } 76% { transform: rotate(-2.5deg); } 84% { transform: rotate(1.5deg); } }
+@keyframes gift-peek { 0%, 58%, 88%, 100% { transform: none; } 68% { transform: translateY(-5%) rotate(2deg); } 76% { transform: translateY(-1%); } }
+@keyframes gift-crouch { 40% { transform: scale(1.06, 0.9); } 70% { transform: scale(0.97, 1.05); } }
+@keyframes gift-off { 35% { transform: translate(6%, -46%) rotate(9deg); opacity: 1; } 100% { transform: translate(48%, -120%) rotate(52deg); opacity: 0; } }
+@keyframes gift-light { 25% { opacity: 1; transform: scale(1); } 55% { opacity: 1; transform: scale(1.7); } 100% { opacity: 1; transform: scale(9); } }
+@keyframes gift-spark { 0% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(160deg); } }
+@keyframes welcome-away { to { opacity: 0; } }
+@keyframes welcome-late { to { opacity: 1; visibility: visible; } }
+@keyframes welcome-dots { 0% { content: '.'; } 33% { content: '..'; } 66% { content: '...'; } }
+@media (prefers-reduced-motion: reduce) {
+  .welcome :is(.gift, .gift *) { animation: none; }
+  .opening { animation: welcome-away 0.4s forwards; }
+}
 @media (prefers-reduced-motion: reduce) { .letter, .title * { animation: none !important; } .stage * { transition: none !important; } }
 .hero a { color: inherit; }
 .hero .note, .hero p { color: var(--on-red); }
@@ -578,6 +621,7 @@ button.open { border: 0; cursor: pointer; }
   @page { size: A4; margin: 10mm; }
   * { print-color-adjust: exact; }
   :root { font-size: 12px; line-height: 1.4; --on-red: var(--muted); --on-red-line: var(--line); }
+  .welcome { display: none; }
   nav, .brand, .back, .hero-top, .steps, .hero .conditions, .more, .hero-actions, .sheet .next-step { display: none; }
   body { background: none; }
   .room, .carol, .stage::after { display: none !important; }
