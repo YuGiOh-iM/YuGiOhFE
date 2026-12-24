@@ -1,9 +1,8 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import type { FestivalDetail, FestivalItem } from '../api/client'
 import { useFestival, useFestivals, useSummary } from '../api/queries'
 import { Loaded } from '../components'
 import { GROUPS, questionsFor, type Question } from '../council/questions'
-import { festivalPath } from '../FestivalTable'
 import { CouncilPaper } from '../report/CouncilPaper'
 import { sameFestival } from '../room/search'
 
@@ -42,9 +41,6 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
     <article className="sheet">
       <CouncilPaper festival={festival} groups={groups} />
       <div className="hero">
-        <p className="hero-top">
-          <Link to={festivalPath(festival.event_id)}>예산 검토서 보기</Link>
-        </p>
         <p className="hero-name">
           <b>
             {festival.name} {festival.year}
