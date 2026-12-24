@@ -331,7 +331,11 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
   }
   const eye = { height: 3.6, distance: 20, shift: 0, yaw: 0, pitch: 0.13, zoom: 1 }
   const part = <T extends HTMLElement>(selector: string) => root.parentElement?.querySelector<T>(selector) ?? null
-  const panelEdge = () => part('.finder-panel')?.getBoundingClientRect().right ?? 0
+  // 보드에서 돌아올 때 목록은 화면 밖에서 밀려 들어온다. 움직이는 중에도 자리 잡을 곳을 잰다.
+  const panelEdge = () => {
+    const panel = part('.finder-panel')
+    return panel ? panel.offsetLeft + panel.offsetWidth : 0
+  }
   const goal = { ...eye }
   let wide = true
   let quality = 1
@@ -339,9 +343,8 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
   function aim() {
     const picked = state.picked ? byKey.get(state.picked) : undefined
     const width = canvas.clientWidth
-    const edge = root.getBoundingClientRect().left
     const letter = part('.letter')
-    const from = wide ? panelEdge() - edge : 0
+    const from = wide ? panelEdge() : 0
     const to = wide && picked && letter ? letter.offsetLeft : width
     const free = Math.max(0.2, (to - from) / width)
     goal.shift = (from + to) / 2 - width / 2
@@ -388,8 +391,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
     const visible = state.view === 'tree' && !flight && named && named.key !== state.picked && frontness(named) > 0
     if (visible) {
       centerOf(named).project(camera)
-      const box = root.getBoundingClientRect()
-      const from = wide ? panelEdge() - box.left + 12 : 8
+      const from = wide ? panelEdge() + 12 : 8
       const letter = wide && state.picked ? part('.letter') : null
       const to = letter ? letter.offsetLeft - 12 : canvas.clientWidth - 8
       tag.textContent = named.label
