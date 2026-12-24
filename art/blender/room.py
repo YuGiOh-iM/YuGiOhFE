@@ -478,10 +478,10 @@ def clock():
 
 def boards():
     """길이와 색이 조금씩 다른 마룻널"""
-    row, y = 0, -9.0
+    row, y = 0, Y0 - 22.2
     while y < Y0:
         x = X0 - rng.uniform(0, 3)
-        while x < 17:
+        while x < X0 + 28:
             long = rng.uniform(2.6, 4.6)
             k = rng.uniform(0.72, 1.18)
             r, g, b = rgb("#a9602f")
@@ -496,7 +496,10 @@ def build(night):
     long = 28
     back = group(wall(long), (X0, Y0, 0))
     left = group(wall(22), (X0, Y0 - 22, 0), math.pi / 2)
-    shell.extend(back + left)
+    # 트리 둘레를 한 바퀴 돌 때 보이는 맞은편 두 벽
+    front = group(wall(long), (X0 + long, Y0 - 22, 0), math.pi)
+    right = group(wall(22), (X0 + long, Y0, 0), -math.pi / 2)
+    shell.extend(back + left + front + right)
     shell.append(box(long, 22, 0.2, "#e6d3b2", "plaster", (X0 + long / 2, Y0 - 11, HIGH), bevel=0))
     for i in range(4):
         shell.append(box(0.5, 20, 0.42, "#7b4323", "wood-y", (X0 + 3 + i * 5, Y0 - 10, HIGH - 0.42), bevel=0.05))
@@ -507,8 +510,14 @@ def build(night):
     def left_wall(parts, d, z=0.0, y=0.0):
         return group(parts, (X0 + y, Y0 - d, z), math.pi / 2)
 
+    def front_wall(parts, x, z=0.0, y=0.0):
+        return group(parts, (X0 + x, Y0 - 22 + y, z), math.pi)
+
+    def right_wall(parts, d, z=0.0, y=0.0):
+        return group(parts, (X0 + long - y, Y0 - d, z), -math.pi / 2)
+
     panes = []
-    for put, x, half in ((back_wall, 3.2, 1), (left_wall, 3.7, 0)):
+    for put, x, half in ((back_wall, 3.2, 1), (left_wall, 3.7, 0), (front_wall, 3.4, 0), (front_wall, 11.0, 1), (front_wall, 19.6, 0), (right_wall, 3.4, 0), (right_wall, 10.6, 1), (right_wall, 17.6, 0)):
         parts, pane = window(night, half)
         things.extend(put(parts, x, 5.05))
         panes.append(put([pane], x, 5.05)[0])
@@ -520,6 +529,16 @@ def build(night):
     things.extend(back_wall([lathe([(0, 0), (0.24, 0), (0.3, 0.1), (0.36, 0.4), (0.2, 0.78), (0.14, 0.9), (0.18, 1.0), (0.13, 0.98), (0, 0.9)], "#1f5f73", at=(-0.85, -0.5, 4.15), smooth=180)], 8.5))
     things.extend(left_wall(plant((-0.6, -0.5, 4.15), 1.05), 7.9))
     things.extend(back_wall(clock(), 8.5, 6.6))
+    for put, x in ((front_wall, 7.2), (right_wall, 7.0), (front_wall, 15.3), (front_wall, 23.9), (right_wall, 14.1)):
+        books, _ = bookshelf(decor=x > 8)
+        things.extend(put(books, x))
+        things.extend(put(plant((0.6 if x > 7 else -0.6, -0.5, 4.15), 1.0), x))
+    things.extend(front_wall(clock(), 7.2, 6.6))
+    things.extend(group(armchair(), (X0 + 11.2, Y0 - 19.6, 0), 2.7))
+    things.extend(group(lamp(), (X0 + 1.6, Y0 - 20.4, 0)))
+    things.extend(group(armchair(), (X0 + 25.2, Y0 - 11.2, 0), -1.9))
+    things.extend(string_lights((X0 + 27, Y0 - 21.38, HIGH - 0.62), (X0 + 0.35, Y0 - 21.38, HIGH - 0.62), 8))
+    things.extend(string_lights((X0 + 27.38, Y0 - 0.35, HIGH - 0.62), (X0 + 27.38, Y0 - 21, HIGH - 0.62), 7))
     parts, fires = fireplace()
     things.extend(back_wall(parts, 13.4))
     flames.extend(back_wall(fires, 13.4))
@@ -580,6 +599,10 @@ def light_up(scene):
     point("lamp", (X0 + 1.55, Y0 - 1.6, 4.4), 0.3, "#ffb765", 330)
     point("hearth", (X0 + 13.4, Y0 - 1.0, 1.25), 0.35, "#ff7a2c", 420)
     point("tree", (0, 0, 2.2), 1.6, "#ffb45e", 160)
+    # 맞은편 두 벽
+    area("far-front", (2, -3, 8), (0, -15, 3), 5, "#ffcf98", 520)
+    area("far-right", (9, 0, 8), (21, 0, 3), 5, "#ffcf98", 520)
+    point("far-lamp", (X0 + 1.6, Y0 - 20.4, 4.4), 0.3, "#ffb765", 330)
     for x, y in ((X0 + 3.2, Y0 - 0.25), (X0 + 0.25, Y0 - 3.7)):
         area("moon", (x, y, 5.1), (x + (3 if y < 5 else 0), y - (3 if y > 5 else 0), 1.5), 2.6, "#7fa4ff", 60)
     scene.world.use_nodes = True
@@ -616,13 +639,15 @@ def night_material(path):
 # ---- 빛 굽기 ----
 
 # 카메라가 가는 자리. 여기서 등을 돌린 면은 버려 그림을 아낀다.
-EYES = [(-5.4, -17.5, 4), (12, -14.5, 8), (18, -5, 3), (18, -4, 7), (9, -8, 2.5), (7, -17.5, 5.8), (4.5, -11, 3), (3, -9, 6), (X0 + 21.7, -5, 4.6), (X0 + 11, Y0 - 15.4, 4.6), (1, -20, 6)]
+EYES = [(-5.4, -17.5, 4), (12, -14.5, 8), (18, -5, 3), (18, -4, 7), (9, -8, 2.5), (7, -17.5, 5.8), (4.5, -11, 3), (3, -9, 6), (X0 + 21.7, -5, 4.6), (X0 + 11, Y0 - 15.4, 4.6), (1, -20, 6),
+    (0, 6, 4), (-6, 0, 4), (-5, 5.5, 5), (8, 5.5, 5), (0, -2, 1.5)]
 
 
 def drop_hidden(made):
     bm = bmesh.new()
     bm.from_mesh(made.data)
-    away = [f for f in bm.faces if all((Vector(e) - f.calc_center_median()).dot(f.normal) < -0.02 for e in EYES)]
+    outside = lambda at: at.x > X0 + 28.01 or at.y < Y0 - 22.01
+    away = [f for f in bm.faces if outside(f.calc_center_median()) or all((Vector(e) - f.calc_center_median()).dot(f.normal) < -0.02 for e in EYES)]
     bmesh.ops.delete(bm, geom=away, context="FACES")
     bm.to_mesh(made.data)
     bm.free()
@@ -654,7 +679,7 @@ def bake(scene, folder, tree, rug):
     glow.visible_diffuse = glow.visible_shadow = False
     for one in flames:
         one.visible_diffuse = one.visible_shadow = False
-    sizes = {"floor": 2048, "shell": 2048, "boards": 4096, "things": 4096}
+    sizes = {"floor": 2048, "shell": 3072, "boards": 3072, "things": 4096}
     baked = [(join(solid[name], name), size) for name, size in sizes.items()] + [(rug, 1024)]
     rug.name = "rug"
     only = os.environ.get("ONLY", "").split(",")  # 한 부분만 다시 구울 때 그 이름
@@ -720,7 +745,7 @@ if __name__ == "__main__":
     if "--bake" in sys.argv:
         bake(scene, sys.argv[sys.argv.index("--bake") + 1], tree, rug)
     if "--look" in sys.argv:
-        a = 0.38
+        a = float(os.environ.get("AT", 0)) + 0.38
         d, h = 19, 3.3
         eye = (math.sin(a) * d * 1, -math.cos(a) * d, h + d * 0.13)
         side = (-math.cos(a) * -1, 0)

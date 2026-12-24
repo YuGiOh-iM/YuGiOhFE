@@ -53,13 +53,8 @@ type Hanging = {
 const BULBS = 210
 const FILLERS = 116
 /** 트리와 보드 사이를 오가는 데 걸리는 시간 (초) */
-const FLIGHT = 1.7
-/** 가만히 두면 트리가 도는 빠르기 (rad/s) */
-const IDLE_SPIN = 0.055
-/** 손으로 돌린 뒤 이만큼 가만히 두면 다시 저절로 돈다 (초) */
-const REST = 12
-/** 벽을 뚫고 나가지 않게 카메라가 옆과 위아래로 돌 수 있는 범위 (rad) */
-const YAW = { min: -0.6, max: 0.95 }
+const FLIGHT = 2
+/** 카메라가 위아래로 돌 수 있는 범위 (rad). 옆으로는 트리 둘레를 끝없이 돈다. */
 const PITCH = { min: 0.02, max: 0.5 }
 const ZOOM = { min: 0.5, max: 1 }
 
@@ -86,7 +81,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
   root.prepend(canvas, tag)
 
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color('#2a1310')
+  scene.background = new THREE.Color('#5a2f17')
   const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 90)
   const tree = new THREE.Group()
   const hangings: Hanging[] = []
@@ -135,9 +130,12 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
     key.target.position.set(0, 3, 0)
     const hearth = new THREE.PointLight('#ff8a3c', 16, 16, 1.7)
     hearth.position.set(5.5, 1.6, -2)
+    // 뒤로 돌아갔을 때도 사진이 어둡지 않게 반대쪽에서 약하게 비춘다
+    const behind = new THREE.DirectionalLight('#ffd3a0', 1.5)
+    behind.position.set(5, 8, -11)
     const moon = new THREE.DirectionalLight('#8fb0ff', 0.5)
     moon.position.set(-9, 5, -4)
-    scene.add(key, key.target, hearth, moon)
+    scene.add(key, key.target, behind, hearth, moon)
   }
 
   function buildTree() {
@@ -186,7 +184,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
       return best
     }
 
-    // 같은 시의 축제를 이웃한 줄기에 모아, 시를 고르면 트리가 그쪽으로 돈다
+    // 같은 시의 축제를 이웃한 줄기에 모아, 시를 고르면 카메라가 그쪽으로 간다
     const sorted = groups.toSorted((a, b) => a.city.localeCompare(b.city, 'ko') || a.name.localeCompare(b.name, 'ko'))
     sorted.forEach((group, i) => {
       const photo = PHOTOS[group.name]
@@ -326,13 +324,11 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
 
   // ---- 카메라와 크기 ----
 
-  /** 장식의 각도가 앞(+z)을 보게 하는 회전. 지금 각도에서 가까운 쪽으로 돈다. */
+  /** 그 각도에 걸린 장식을 마주 보는 카메라의 방향. 지금 자리에서 가까운 쪽으로 돈다. */
   const facing = (angle: number) => {
-    const turn = angle - Math.PI / 2
-    return turn + Math.round((spin - turn) / (Math.PI * 2)) * Math.PI * 2
+    const yaw = Math.PI / 2 - angle
+    return yaw + Math.round((eye.yaw - yaw) / (Math.PI * 2)) * Math.PI * 2
   }
-  let spin = 0
-  let spinGoal: number | null = null
   const eye = { height: 3.6, distance: 20, shift: 0, yaw: 0, pitch: 0.13, zoom: 1 }
   const part = <T extends HTMLElement>(selector: string) => root.parentElement?.querySelector<T>(selector) ?? null
   const panelEdge = () => part('.finder-panel')?.getBoundingClientRect().right ?? 0
@@ -358,16 +354,12 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
       goal.distance = Math.max((wide ? 9.1 : 8.8) / half, (wide ? 9 : 7) / (half * camera.aspect * free))
       goal.height = 3.3
     }
-    Object.assign(goal, { yaw: 0, pitch: 0.13, zoom: 1 })
+    Object.assign(goal, { pitch: 0.13, zoom: 1 })
     const mine = hangings.filter((item) => item.city === state.city)
-    if (picked) spinGoal = facing(picked.angle)
-    else if (mine.length) spinGoal = facing(mine.reduce((sum, item) => sum + item.angle, 0) / mine.length)
-    else spinGoal = null
+    if (picked) goal.yaw = facing(picked.angle)
+    else if (mine.length) goal.yaw = facing(mine.reduce((sum, item) => sum + item.angle, 0) / mine.length)
     room.showCity(picked?.city ?? state.city)
-    if (calm) {
-      Object.assign(eye, goal)
-      if (spinGoal !== null) spin = spinGoal
-    }
+    if (calm) Object.assign(eye, goal)
     dirty = true
   }
 
@@ -389,7 +381,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
   const point = new THREE.Vector3()
   const centerOf = (item: Hanging) => item.group.localToWorld(point.set(0, -item.drop, 0))
   /** 1이면 정면, 0보다 작으면 트리 뒤쪽 */
-  const frontness = (item: Hanging) => Math.sin(item.angle - spin + eye.yaw)
+  const frontness = (item: Hanging) => Math.sin(item.angle + eye.yaw)
 
   function placeTag() {
     const named = byKey.get(pointed ?? state.hovered ?? '')
@@ -409,22 +401,19 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
     tag.style.visibility = visible ? 'visible' : 'hidden'
   }
 
-  // 트리와 보드 사이는 카메라가 날아간다. 자세는 위치, 방향, 화면에서 옆으로 민 거리다.
-  const newPose = () => ({ position: new THREE.Vector3(), turn: new THREE.Quaternion(), x: 0, y: 0 })
+  // 트리와 보드 사이는 카메라가 날아간다. 자세는 위치, 보는 곳, 화면에서 옆으로 민 거리다.
+  const newPose = () => ({ position: new THREE.Vector3(), target: new THREE.Vector3(), x: 0, y: 0 })
   const here = newPose()
   const start = newPose()
   const end = newPose()
   let flight: { done: number; told: boolean } | null = null
-  const up = new THREE.Vector3(0, 1, 0)
-  const looking = new THREE.Matrix4()
-  const target = new THREE.Vector3()
 
   function poseFor(view: View, pose: typeof here) {
     if (view === 'tree') {
       const distance = eye.distance * eye.zoom
       const flat = Math.cos(eye.pitch) * distance
       pose.position.set(Math.sin(eye.yaw) * flat, eye.height + Math.sin(eye.pitch) * distance, Math.cos(eye.yaw) * flat)
-      target.set(0, eye.height, 0)
+      pose.target.set(0, eye.height, 0)
       pose.x = eye.shift
       pose.y = 0
     } else {
@@ -434,27 +423,38 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
       const edge = canvas.getBoundingClientRect()
       const { at, turn } = BOARDS[view]
       const distance = (height * BOARD_HEIGHT) / (box.height * 2 * Math.tan((camera.fov * Math.PI) / 360))
-      target.copy(at)
+      pose.target.copy(at)
       pose.position.set(Math.sin(turn), 0, Math.cos(turn)).multiplyScalar(distance).add(at)
-      room.group.localToWorld(target)
+      room.group.localToWorld(pose.target)
       room.group.localToWorld(pose.position)
       pose.x = box.left - edge.left + box.width / 2 - width / 2
       pose.y = box.top - edge.top + box.height / 2 - height / 2
     }
-    pose.turn.setFromRotationMatrix(looking.lookAt(pose.position, target, up))
   }
 
+  const signs = { budget: 1, plan: 1 }
   function placeCamera(delta: number) {
     poseFor(state.view, end)
     if (flight) {
       flight.done = Math.min(1, flight.done + delta / FLIGHT)
       const t = flight.done
-      const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2
-      here.position.lerpVectors(start.position, end.position, eased)
-      here.turn.slerpQuaternions(start.turn, end.turn, eased)
+      const eased = t ** 3 * (t * (6 * t - 15) + 10)
+      // 트리 둘레를 따라 돌면서 간다. 곧장 가로지르면 트리에 부딪히거나 화면이 홱 돈다.
+      const from = Math.atan2(start.position.x, start.position.z)
+      const turn = Math.atan2(end.position.x, end.position.z) - from
+      const angle = from + (turn - Math.round(turn / (Math.PI * 2)) * Math.PI * 2) * eased
+      const near = Math.hypot(start.position.x, start.position.z)
+      const flat = near + (Math.hypot(end.position.x, end.position.z) - near) * eased
+      here.position.set(
+        Math.sin(angle) * flat,
+        start.position.y + (end.position.y - start.position.y) * eased,
+        Math.cos(angle) * flat,
+      )
+      here.target.lerpVectors(start.target, end.target, eased)
       here.x = start.x + (end.x - start.x) * eased
       here.y = start.y + (end.y - start.y) * eased
-      if (t > 0.72 && !flight.told) {
+      // 거의 멈춘 뒤에 내용을 놓아야 글과 보드가 따로 놀지 않는다
+      if (t > 0.9 && !flight.told) {
         flight.told = true
         onArrive(state.view)
       }
@@ -462,20 +462,28 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
       dirty = true
     } else {
       here.position.copy(end.position)
-      here.turn.copy(end.turn)
+      here.target.copy(end.target)
       here.x = end.x
       here.y = end.y
     }
     const { clientWidth: width, clientHeight: height } = canvas
     camera.position.copy(here.position)
-    camera.quaternion.copy(here.turn)
+    camera.lookAt(here.target)
     camera.setViewOffset(width, height, -here.x, -here.y, width, height)
+    if (room.clearView(here.position, calm ? 1 : delta * 3.5)) dirty = true
+    for (const view of ['budget', 'plan'] as const) {
+      const covered = state.view === view && (!flight || flight.told)
+      const next = approach(signs[view], covered ? 0 : 1, calm ? 1 : 1 - Math.exp(-delta * 9))
+      if (next === signs[view]) continue
+      signs[view] = next
+      room.showSign(view, next)
+      dirty = true
+    }
   }
 
   let last = 0
   let slowFrames = 0
-  let dragging: { x: number; y: number; spin: number; yaw: number; pitch: number; moved: boolean } | null = null
-  let touched = -Infinity
+  let dragging: { x: number; y: number; yaw: number; pitch: number; moved: boolean } | null = null
   function frame(now: number) {
     const gap = now - last
     const delta = Math.min(0.1, gap / 1000)
@@ -483,7 +491,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
     last = now
     // 느린 컴퓨터에서는 해상도를 낮춰 움직임을 지킨다
     slowFrames = Math.max(0, slowFrames + (gap > 30 ? 1 : -1))
-    if (slowFrames > 60 && quality > 0.55) {
+    if (slowFrames > 60 && quality > 0.55 && !flight) {
       quality *= 0.8
       slowFrames = 0
       resize()
@@ -494,14 +502,6 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
       if (next !== eye[axis]) dirty = true
       eye[axis] = next
     }
-    if (spinGoal !== null && !dragging) {
-      const next = approach(spin, spinGoal, rate(3))
-      if (next !== spin) dirty = true
-      spin = next
-    } else if (!calm && !dragging && !pointed && !state.hovered && now - touched > REST * 1000) {
-      spin += IDLE_SPIN * delta
-    }
-    tree.rotation.y = spin
     placeCamera(delta)
 
     for (const item of hangings) {
@@ -583,7 +583,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
       dragging = null
       return
     }
-    dragging = { x: event.clientX, y: event.clientY, spin, yaw: goal.yaw, pitch: goal.pitch, moved: false }
+    dragging = { x: event.clientX, y: event.clientY, yaw: goal.yaw, pitch: goal.pitch, moved: false }
     canvas.setPointerCapture(event.pointerId)
   })
   canvas.addEventListener('pointermove', (event) => {
@@ -604,12 +604,9 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
     if (!dragging.moved) return
     setPointed(null)
     canvas.style.cursor = 'grabbing'
-    spinGoal = null
-    // 방은 벽이 있어 조금만 돌고, 트리는 뒤쪽 사진까지 볼 수 있게 끝없이 돈다
-    spin = dragging.spin + far * 0.005
-    goal.yaw = THREE.MathUtils.clamp(dragging.yaw - far * 0.0032, YAW.min, YAW.max)
+    // 트리는 서 있고 카메라가 트리를 가운데 두고 돈다
+    goal.yaw = dragging.yaw - far * 0.006
     goal.pitch = THREE.MathUtils.clamp(dragging.pitch + high * 0.0028, PITCH.min, PITCH.max)
-    touched = performance.now()
     root.dataset.turned = ''
     dirty = true
   })
@@ -653,7 +650,7 @@ export async function createRoomScene({ root, state: first, cities, groups, onPi
       if (next.view !== state.view) {
         Object.assign(start, { x: here.x, y: here.y })
         start.position.copy(here.position)
-        start.turn.copy(here.turn)
+        start.target.copy(here.target)
         flight = { done: calm ? 1 : 0, told: false }
       }
       state = next

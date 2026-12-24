@@ -11,6 +11,7 @@ type Props = {
   onClear: () => void
   onVisit: (view: 'budget' | 'plan') => void
   onReady: (ready: boolean) => void
+  onFail: () => void
   onArrive: (view: View) => void
 }
 
@@ -49,7 +50,9 @@ export function FestivalRoom({ groups, state, ...on }: Props) {
       })
       .catch((error: unknown) => {
         console.error(error)
-        if (!cancelled) setFailed(true)
+        if (cancelled) return
+        setFailed(true)
+        latest.current.on.onFail()
       })
     return () => {
       cancelled = true
