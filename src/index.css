@@ -408,6 +408,16 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .share-bar[data-key='now'] { font-weight: 600; }
 .share-bar[data-key='now'] i { background: var(--green); }
 .share-bar[data-key='before'] { color: var(--muted); }
+.reviews .note { margin-top: 22px; }
+.review-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; margin-top: 24px; }
+.review-sides h3 { margin: 0 0 6px; font-size: 19px; }
+.review-sides ul { margin: 0; padding: 0; list-style: none; }
+.review-sides li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); word-break: keep-all; }
+.review-sides small { margin-right: 6px; color: var(--muted); font-size: 14px; }
+.review-sides i { grid-column: 1 / -1; height: 12px; border-radius: 2px 5px 5px 2px; background: var(--green); }
+.review-sides [data-side='아쉬웠던 점'] i { background: var(--amber); }
+.review-count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.review-count b { margin-right: 4px; color: var(--ink); font-size: 16px; }
 .next-plan .open { background: var(--pine); color: #fff; }
 button.open { border: 0; cursor: pointer; }
 
@@ -530,7 +540,7 @@ button.open { border: 0; cursor: pointer; }
   .letter-foot { padding: 10px; }
   .festival-photo img { max-height: 22svh; }
 
-  .answer, .shares, .conditions, .plan-answer { grid-template-columns: minmax(0, 1fr); }
+  .answer, .shares, .review-sides, .conditions, .plan-answer { grid-template-columns: minmax(0, 1fr); }
   .answer { margin-top: 32px; }
   .answer .split-bar { height: 44px; }
   .daily-plot { height: 260px; }

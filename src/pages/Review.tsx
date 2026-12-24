@@ -7,6 +7,7 @@ import { pctPoint } from '../format'
 import { planPath } from '../plan/conditions'
 import { PlanSteps } from '../plan/PlanSteps'
 import { headline } from '../review/headline'
+import { Reviews } from '../review/Reviews'
 
 const QUESTIONS = [
   ['시간대', '평소보다 언제 더 썼을까요?'],
@@ -21,7 +22,7 @@ export function Review() {
   const query = useFestival(eventId)
   return (
     <Loaded query={query}>
-      {({ festival, composition }) => (
+      {({ festival, composition, reviews }) => (
         <article className="sheet">
           <div className="hero">
             <PlanSteps current={0} from={eventId} search={planPath(festival).split('?')[1]!} />
@@ -56,6 +57,8 @@ export function Review() {
               </div>
             </>
           )}
+          {/* 후기 칸이 없는 옛 API에서는 아무것도 보여 주지 않는다. */}
+          {reviews !== undefined && <Reviews reviews={reviews} />}
           <section className="next-step next-plan">
             <div>
               <h2>내년에는 무엇을 바꿔 볼까요?</h2>
