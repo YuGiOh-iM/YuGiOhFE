@@ -56,12 +56,10 @@ h2 { margin: 0 0 20px; font-size: clamp(22px, 2.3vw, 26px); font-weight: 700; li
 section { margin: 28px 0; }
 .sheet section { padding: 36px 40px 40px; background: #fff; border-radius: 24px; box-shadow: var(--panel-shadow); }
 @media screen {
-  /* 펠트에는 오려 붙인 글자, 칠판에는 분필 글씨 */
-  .hero h1 { font-family: Jua, 'Pretendard Variable', sans-serif; font-weight: 400; font-size: clamp(32px, 3.9vw, 54px); line-height: 1.22; letter-spacing: -0.01em; word-spacing: -0.14em; color: #fff3df; text-shadow: 0 1px 0 #dcc7a5, 0 2px 0 #c7ad88, 0 3px 1px rgb(40 0 0 / 0.5), 0 8px 10px rgb(40 0 0 / 0.45); }
-  .stage[data-view='plan'] .hero { font-family: Gaegu, 'Pretendard Variable', sans-serif; font-weight: 700; }
-  .stage[data-view='plan'] .hero h1 { font-family: inherit; font-weight: 700; font-size: clamp(38px, 4.6vw, 62px); line-height: 1.1; color: #fbfaf3; text-shadow: 0 0 1px #fff, 0 0 9px rgb(255 255 255 / 0.28); }
-  .stage[data-view='plan'] .hero :is(.lead, .hero-top, .hero-name, legend, label, select) { font-size: 21px; line-height: 1.4; }
-  .stage[data-view='plan'] .hero :is(.lead, .hero-name) { font-family: 'Pretendard Variable', sans-serif; font-size: 18px; font-weight: 500; }
+  .hero h1 { font-weight: 800; font-size: clamp(30px, 3.6vw, 50px); color: #fff3df; text-shadow: 0 2px 8px rgb(40 0 0 / 0.45); }
+  .stage[data-view='plan'] .hero h1 { color: #fbfaf3; text-shadow: none; }
+  .stage[data-view='plan'] .hero :is(.hero-top, legend, label, select) { font-size: 17px; font-weight: 600; line-height: 1.4; }
+  .stage[data-view='plan'] .hero :is(.lead, .hero-name) { font-size: 18px; font-weight: 500; }
 
   /* 고르는 단추: 펠트에는 바느질한 천 조각, 칠판에는 분필로 두른 칸 */
   .hero .segments { gap: 8px; padding: 0; background: none; }
@@ -74,7 +72,7 @@ section { margin: 28px 0; }
   .stage[data-view='plan'] .hero .segments label:hover span { background: rgb(255 255 255 / 0.14); }
   .stage[data-view='plan'] .hero .segments input:checked + span { background: #ffe07a; border-color: #ffe07a; color: #17382b; }
   .stage[data-view='plan'] .hero .segments input:focus-visible + span { outline: 3px solid #fff; }
-  .stage[data-view='plan'] .hero select { border: 2px solid rgb(255 255 255 / 0.62); border-radius: 22px 9px 20px 10px / 10px 20px 9px 22px; background-color: transparent; box-shadow: none; color: #f6f5ec; font-family: inherit; }
+  .stage[data-view='plan'] .hero select { border: 2px solid rgb(255 255 255 / 0.62); border-radius: 22px 9px 20px 10px / 10px 20px 9px 22px; background-color: transparent; box-shadow: none; color: #f6f5ec; }
   .hero select option { background: #fff; color: var(--ink); }
 
   /* 중요한 숫자는 한 장씩 핀으로 꽂은 쪽지 */
@@ -177,7 +175,7 @@ td:has(.with-ornament) { padding-block: 10px; }
   background: radial-gradient(closest-side, #fff, #ffd76a 45%, transparent); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
   scale: 2;
 }
-.welcome p { margin: 4px 0 0; font: 24px Jua, Pretendard, sans-serif; }
+.welcome p { margin: 4px 0 0; font-size: 21px; font-weight: 700; }
 .welcome p::after { content: '...'; animation: welcome-dots 1.5s steps(1) infinite; }
 .welcome button { margin-top: 18px; color: inherit; background: none; border-color: rgb(255 233 201 / 0.5); opacity: 0; visibility: hidden; animation: welcome-late 0.4s 1.2s forwards; }
 .opening { animation: welcome-away 0.5s 0.7s ease-in forwards; pointer-events: none; }
@@ -204,7 +202,6 @@ td:has(.with-ornament) { padding-block: 10px; }
 .hero .note, .hero p { color: var(--on-red); }
 .hero-top { margin: 0 0 24px; font-size: 16px; }
 .hero-top a { font-weight: 600; margin-right: 18px; }
-.hero-actions button { font-family: 'Pretendard Variable', sans-serif; }
 .opinion fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .opinion legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
 .opinion .segments { background: var(--snow); }
@@ -261,8 +258,8 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .finder-panel { position: absolute; z-index: 1; inset: 0 auto 0 0; width: clamp(340px, 31vw, 500px); padding: clamp(18px, 3.4svh, 34px) clamp(16px, 1.7vw, 28px) 20px; display: flex; flex-direction: column; gap: 18px; background: linear-gradient(165deg, #a80e24, #740014); box-shadow: 12px 0 40px rgb(40 8 0 / 0.35); }
 /* 전구 간판 제목. 글자 그림은 art/title.py가 만든다. */
 .title svg { display: block; width: min(76%, 34svh); overflow: visible; fill: #fff8ee; filter: drop-shadow(0 3px 0 rgb(70 0 12 / 0.55)); }
-.sign > :first-child { fill: #ffe9b8; stroke: #6d0012; stroke-width: 9; paint-order: stroke; }
-.bulbs { fill: none; stroke: #fff6d8; stroke-width: 6.4; stroke-linecap: round; stroke-dasharray: 0 11; filter: drop-shadow(0 0 3px #ff9d1f) drop-shadow(0 0 9px #ffa62b); }
+.sign > :first-child { fill: #ffe9b8; stroke: #6d0012; stroke-width: 7; paint-order: stroke; }
+.bulbs { fill: none; stroke: #fff6d8; stroke-width: 4.6; stroke-linecap: round; stroke-dasharray: 0 9.5; filter: drop-shadow(0 0 3px #ff9d1f) drop-shadow(0 0 9px #ffa62b); }
 .sign > :first-child { animation: sign 2.4s 1.1s both; }
 .bulbs { animation: bulbs 2.4s 1.1s both; }
 @keyframes sign { 0%, 14%, 30%, 44% { fill: #5c0a14; } 20%, 26%, 36%, 52%, 100% { fill: #ffe9b8; } }
@@ -502,7 +499,7 @@ button.open { border: 0; cursor: pointer; }
 
 /* ---- 축제 기획의 세 단계와 기획 메모 ---- */
 /* 세 칸을 선으로 이어 순서를 보이고, 지금 단계만 노랗게 채운다 */
-.steps { font-family: 'Pretendard Variable', sans-serif; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 0 0 32px; padding: 0; list-style: none; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 0 0 32px; padding: 0; list-style: none; font-size: 17px; font-weight: 700; line-height: 1.35; }
 .steps li { position: relative; display: grid; }
 .steps li + li::before { content: ''; position: absolute; right: 100%; top: 50%; width: 28px; border-top: 2px dashed rgb(255 255 255 / 0.6); }
 .steps :is(a, span) { display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 2px 10px; min-height: 56px; padding: 8px 14px; border: 2px solid rgb(255 255 255 / 0.62); border-radius: 14px; color: #fff; text-decoration: none; }

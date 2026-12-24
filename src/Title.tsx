@@ -4,7 +4,7 @@ import title from './title.json'
 export const Title = () => (
   <h1 className="title">
     <span className="unseen">축제가 남긴 진짜 선물</span>
-    <svg viewBox="-4 -136 474 296" aria-hidden="true">
+    <svg viewBox="-4 -144 572 314" aria-hidden="true">
       {title.lit.map((letter) => (
         <g key={letter} className="sign">
           <path d={letter} />

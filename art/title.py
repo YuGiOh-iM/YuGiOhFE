@@ -1,6 +1,6 @@
 """첫 화면 제목의 글자를 그림으로 바꾼다. python art/title.py 글꼴.woff2 > src/title.json
 
-글꼴은 검은고딕(Black Han Sans, SIL OFL 1.1), npm의 @fontsource/black-han-sans에서 받았다.
+글꼴은 Pretendard Black(SIL OFL 1.1), node_modules/pretendard/dist/web/static/woff2/Pretendard-Black.woff2다.
 """
 
 import json

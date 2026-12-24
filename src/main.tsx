@@ -5,8 +5,6 @@ import { BrowserRouter } from 'react-router'
 import { ApiError } from './api/queries'
 import { App } from './App'
 import { preloadRoom } from './room/assets'
-import '@fontsource/gaegu/700.css'
-import '@fontsource/jua/400.css'
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './index.css'
 
