@@ -444,6 +444,21 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .share-bar[data-key='now'] { font-weight: 600; }
 .share-bar[data-key='now'] i { background: var(--green); }
 .share-bar[data-key='before'] { color: var(--muted); }
+/* 후기가 없거나 적은 축제가 많아, 그때는 한 줄로 작게 보여 준다 */
+.sheet .reviews[data-empty='true'] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding-block: 20px; }
+.reviews[data-empty='true'] :is(h2, p) { margin: 0; }
+.reviews[data-empty='true'] h2 { font-size: 18px; }
+.reviews[data-empty='true'] p { color: var(--muted); }
+.reviews .note { margin-top: 22px; }
+.review-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; margin-top: 24px; }
+.review-sides h3 { margin: 0 0 6px; font-size: 19px; }
+.review-sides ul { margin: 0; padding: 0; list-style: none; }
+.review-sides li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); word-break: keep-all; }
+.review-sides small { margin-right: 6px; color: var(--muted); font-size: 14px; }
+.review-sides i { grid-column: 1 / -1; height: 12px; border-radius: 2px 5px 5px 2px; background: var(--green); }
+.review-sides [data-side='아쉬웠던 점'] i { background: var(--amber); }
+.review-count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.review-count b { margin-right: 4px; color: var(--ink); font-size: 16px; }
 .next-plan .open { background: var(--pine); color: #fff; }
 button.open { border: 0; cursor: pointer; }
 
@@ -589,7 +604,7 @@ button.open { border: 0; cursor: pointer; }
   .past-table .spent::before { content: '결산 '; color: var(--muted); }
   .table-scroll .badge { padding: 3px 8px; font-size: 13px; white-space: nowrap; }
 
-  .answer, .shares, .conditions, .plan-answer { grid-template-columns: minmax(0, 1fr); }
+  .answer, .shares, .review-sides, .conditions, .plan-answer { grid-template-columns: minmax(0, 1fr); }
   .answer { margin-top: 32px; }
   .board :is(.answer .split dl, .amounts, .plan-answer) { gap: 20px 12px; }
   .board :is(.answer .split dl, .amounts, .plan-answer) > div { flex: 1 1 130px; padding: 20px 14px 16px; }
