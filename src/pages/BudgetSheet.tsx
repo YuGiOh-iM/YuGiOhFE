@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation, useMatch, useParams } from 'react-router'
 import type { FestivalDetail } from '../api/client'
 import { changeFrom } from '../budget/compare'
 import { useFestival, useFestivals, useSummary } from '../api/queries'
-import { Held, Loaded, StatusBadge, YearLabel } from '../components'
+import { Held, Loaded, StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
 import { budget, interval, pct } from '../format'
 import { SheetPaper } from '../report/SheetPaper'
@@ -59,7 +59,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           <Link to={`/budget?${new URLSearchParams({ city: festival.city, year: String(festival.year) })}`}>{festival.year}년 {festival.city}시 축제와 비교하기</Link>
           <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>홈에서 보기</Link>
         </p>
-        <h1>{festival.name} <YearLabel year={festival.year} /> 예산 검토서</h1>
+        <h1>{festival.name} {festival.year}년 예산 검토서</h1>
         <p className="hero-name">
           {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, <Held festival={festival} />
           {!total && `, 공시 결산 ${budget(festival.budget_mwon)}`}

@@ -40,7 +40,7 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
                   <YearLabel year={latest.year} />
                 </b>
                 <small>
-                  {latest.city}시{years.length > 1 && ` · 조건이 맞는 해 ${Object.values(held(years)).join('')}`}
+                  {latest.city}시{years.length > 1 && ` · 조건이 맞는 해 ${held(years)}`}
                 </small>
                 <small className="reference-conditions">{caseConditions(latest)}</small>
                 <span className="reference-facts">

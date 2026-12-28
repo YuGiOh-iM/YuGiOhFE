@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
-import { HeldYears, StatusBadge } from '../components'
+import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { PHOTOS, thumbSrc } from '../photo/photos'
-import { type FestivalGroup, groupKey } from './search'
+import { type FestivalGroup, groupKey, held } from './search'
 
 type Props = {
   cities: string[]
@@ -87,7 +87,7 @@ export function FestivalPicker({ cities, groups, city, query, picked, onCity, on
                   </span>
                   <b>{name}</b>
                   <small>
-                    {group.city}시 <HeldYears years={years} />
+                    {group.city}시, {held(years)}
                   </small>
                   <StatusBadge status={latest.status} lift={latest.lift_pct} />
                 </button>
