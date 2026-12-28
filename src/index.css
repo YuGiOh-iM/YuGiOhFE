@@ -200,7 +200,13 @@ td:has(.with-ornament) { padding-block: 10px; }
 .opinion .segments input:focus-visible + span { outline-color: var(--green); }
 .opinion-author { max-width: 320px; }
 .opinion-end, .memo-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; }
-.memo-form .hint { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--muted); }
+.memo-field > label { display: grid; gap: 6px; font-weight: 600; }
+.memo-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.memo-facts button { min-height: 44px; padding: 8px 14px; border: 1.5px dashed #7fa08c; border-radius: 10px; background: #f1f6ee; color: #17382b; font-size: 15px; line-height: 1.45; text-align: left; cursor: pointer; }
+.memo-facts button:hover:enabled { background: #e1ecdf; }
+.memo-facts button:disabled { border-style: solid; border-color: transparent; color: #55665d; cursor: default; }
+.memo-field[data-field='conclusion'] { padding: 18px; border-radius: 14px; background: #ffe9ae; }
+.memo-field[data-field='conclusion'] .memo-facts button { background: #fffaf0; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
 .hero-actions button { padding: 0 22px; border-radius: 12px; min-height: 48px; border-color: #fff; background: #fff; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; }
 .hero-actions button:hover { background: #ffecec; }
@@ -599,6 +605,11 @@ button.open { border: 0; cursor: pointer; }
   .budget-line s { bottom: 0; height: 26px; border-left: 2px solid rgb(255 255 255 / 0.5); translate: -1px; }
   .budget-line s[data-picked] { z-index: 1; height: 46px; border-left: 5px solid #fff; translate: -2.5px; }
   .budget-line b { top: 0; bottom: 0; border-left: 4px solid #ffe07a; translate: -2px; }
+  .budget-line u { z-index: 1; bottom: 0; height: 54px; border-left: 4px solid #a8d4ff; translate: -2px; }
+  .budget-line u::before, .budget-mine i { content: ''; width: 14px; height: 14px; border-radius: 50%; background: #a8d4ff; }
+  .budget-line u::before { position: absolute; left: -9px; top: -6px; }
+  .budget-range .budget-mine { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; font-weight: 600; word-break: keep-all; }
+  .budget-mine i { flex: none; }
   .budget-range .budget-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 15px; color: var(--muted); }
   .budget-ends span:nth-child(2) { text-align: center; }
   .budget-ends span:last-child { text-align: right; }

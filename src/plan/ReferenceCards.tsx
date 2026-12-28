@@ -17,7 +17,8 @@ type Props = { items: FestivalItem[]; from: string | undefined; picks: string[];
 /** 조건이 비슷한 축제를 사진 카드로 놓고 참고할 축제를 고르게 한다. 여러 해가 맞으면 가장 최근 해만 놓는다. */
 export function ReferenceCards({ items, from, picks, onPick }: Props) {
   const [all, setAll] = useState(false)
-  const groups = groupFestivals(items).sort((a, b) => b.latest.start.localeCompare(a.latest.start))
+  const clear = ({ latest }: { latest: FestivalItem }) => Number(latest.status === '공개')
+  const groups = groupFestivals(items).sort((a, b) => clear(b) - clear(a) || b.latest.start.localeCompare(a.latest.start))
   const full = picks.length >= MAX_PICKS
   return (
     <>

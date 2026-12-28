@@ -14,6 +14,8 @@ type Props = {
   name: string
   /** 기획자가 적은 칸만 */
   written: readonly (readonly [label: string, text: string])[]
+  /** 기획자가 내린 결론. 회의에서 먼저 보도록 맨 위에 싣는다. */
+  conclusion: string
   params: URLSearchParams
   past: FestivalItem | undefined
   similar: SimilarResponse | undefined
@@ -23,7 +25,7 @@ type Props = {
 }
 
 /** 기획자가 적은 내용에 지난 축제의 근거를 붙인 기획 메모 */
-export function MemoPaper({ name, written, params, past, similar, picked, opinion }: Props) {
+export function MemoPaper({ name, written, conclusion, params, past, similar, picked, opinion }: Props) {
   const recent = similar?.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS) ?? []
   const rows = picked.length ? picked : recent
   const position = liftScale(rows.filter(isEstimated))
@@ -36,6 +38,11 @@ export function MemoPaper({ name, written, params, past, similar, picked, opinio
         options.find(([value]) => value === params.get(key))?.[1] ?? '정하지 않음',
       ])}
     >
+      {conclusion && (
+        <Part title="결론">
+          <p className="paper-conclusion">{conclusion}</p>
+        </Part>
+      )}
       {written.length > 0 && (
         <Part title="기획 내용">
           <dl className="paper-written">

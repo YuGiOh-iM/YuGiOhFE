@@ -68,6 +68,7 @@
   .paper-written > div { display: grid; grid-template-columns: 46mm 1fr; border-bottom: 0.2mm solid #cfc9ca; }
   .paper-written { border-top: 0.4mm solid var(--ink); }
   .paper-written dd { white-space: pre-wrap; }
+  .paper .paper-conclusion { padding: 2.5mm 4mm; border-left: 1mm solid var(--red); background: #f9f3f2; font-size: 10.5pt; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
 
   .paper :is(.paper-checks, .paper-dots) li { position: relative; padding: 0.5mm 0 0.5mm 6mm; }
   .paper-checks li::before { content: ''; position: absolute; left: 0; top: 1.3mm; width: 3.2mm; height: 3.2mm; border: 0.3mm solid var(--ink); }

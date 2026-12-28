@@ -78,7 +78,7 @@ export function Plan() {
               <div className="past-look">
                 <section>
                   <h2>비슷한 축제는 보통 얼마를 썼을까요?</h2>
-                  <BudgetRange items={data.items} picks={picks} />
+                  <BudgetRange items={data.items} picks={picks} from={from} />
                 </section>
                 <section>
                   <h2>매출은 얼마나 달라졌을까요?</h2>
@@ -88,8 +88,8 @@ export function Plan() {
               <section>
                 <h2>참고할 축제를 골라 보세요</h2>
                 <p className="note" aria-live="polite">
-                  조건이 비슷한 지난 축제는 {data.count}건입니다.{data.count < FEW && ' 사례가 적으니 참고만 하세요.'} 같은 축제는
-                  가장 최근 해만 놓았고, 금액은 그해 결산입니다. 카드를 누르면 검토서가 열립니다.
+                  조건이 비슷한 지난 축제는 {data.count}건입니다.{data.count < FEW && ' 사례가 적으니 참고만 하세요.'} 판정이
+                  분명한 축제부터 놓았고, 같은 축제는 가장 최근 해만 놓았습니다. 금액은 그해 결산입니다. 카드를 누르면 검토서가 열립니다.
                 </p>
                 <ReferenceCards items={data.items} from={from?.event_id} picks={picks} onPick={pick} />
               </section>
