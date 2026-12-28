@@ -132,7 +132,7 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
         {mixedNote(detail) && <p>{mixedNote(detail)}</p>}
         <ul className="paper-checks">
           {checksFor(detail).map((check) => (
-            <li key={check.text}>{check.text}</li>
+            <li key={check.text} data-checked={opinion.checked.includes(check.text) || undefined}>{check.text}</li>
           ))}
         </ul>
       </Part>

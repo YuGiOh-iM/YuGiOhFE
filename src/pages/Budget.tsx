@@ -13,7 +13,8 @@ import { ComparePaper } from '../report/ComparePaper'
 export function Budget() {
   // 고른 조건을 주소에 남겨서 새로고침하거나 공유해도 그대로 보이게 한다.
   const [params, setParams] = useSearchParams()
-  const city = params.get('city') ?? ''
+  // 없는 시가 적힌 주소로 들어오면 전체를 보여 준다.
+  const city = CITIES.find((name) => name === params.get('city')) ?? ''
   // 고를 수 없는 업종이 적힌 옛 주소로 들어오면 전체 매출을 보여 준다.
   const category = CATEGORIES.find((name) => name === params.get('category')) ?? ''
   const set = (key: string, value: string) =>

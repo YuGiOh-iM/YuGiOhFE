@@ -58,15 +58,17 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
           {festival.name} {festival.year}
         </p>
         <h2>시의회 예상 질문 {questions.length}개</h2>
-        <ul className="council-tally">
-          {groups.map(({ basis, short, items }) => (
-            <li key={basis}>
-              <button type="button" data-basis={basis} onClick={() => sections.current[basis]?.scrollIntoView({ behavior: 'smooth' })}>
-                {short} <strong>{items.length}</strong>
-              </button>
-            </li>
-          ))}
-        </ul>
+        {groups.length > 1 && (
+          <ul className="council-tally">
+            {groups.map(({ basis, short, items }) => (
+              <li key={basis}>
+                <button type="button" data-basis={basis} onClick={() => sections.current[basis]?.scrollIntoView({ behavior: 'smooth' })}>
+                  {short} <strong>{items.length}</strong>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <button type="button" className="council-print" onClick={() => window.print()}>
           질문과 답변 PDF로 저장
         </button>

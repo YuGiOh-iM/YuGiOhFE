@@ -11,6 +11,7 @@ import { sameFestival } from '../room/search'
 import { viewOf } from '../room/view'
 import { BUDGET_CHOICES, OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
+import { isEstimated } from '../plan/scale'
 import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
 import { Effect } from '../sheet/Effect'
 import { Spent } from '../sheet/Spent'
@@ -42,6 +43,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const { state } = location
   // 기획하다가 참고로 연 검토서에서 새 기획을 또 시작하게 하지 않는다.
   const planning = viewOf(location) === 'plan'
+  const estimated = years.some(isEstimated)
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
@@ -60,8 +62,8 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           {!total && `, 결산 ${budget(festival.budget_mwon)}`}
         </p>
         <h1>{verdict(festival.status, festival.lift_pct)}</h1>
-        {/* 늘거나 줄었다고 판정한 축제는 제목이 이미 같은 말을 한다. */}
-        {festival.status !== '공개' && (
+        {/* 나머지 판정은 제목이 이미 같은 말을 한다. */}
+        {(festival.status === '효과 불분명' || festival.status_reason) && (
           <p className="hero-status">
             <StatusBadge status={festival.status} lift={festival.lift_pct} />
             {festival.status_reason && ` 사유: ${festival.status_reason}`}
@@ -146,9 +148,11 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
 
       {years.length > 1 && (
         <section>
-          <h2>예산을 더 쓴 해에 효과도 컸을까요?</h2>
+          <h2>{estimated ? '예산을 더 쓴 해에 효과도 컸을까요?' : '해마다 얼마를 썼을까요?'}</h2>
           <YearHistory years={years} current={festival.event_id} />
-          <p className="note">막대는 결산, 아래 숫자는 축제가 없었을 때보다 매출이 달라진 비율의 추정과 90% 구간입니다.</p>
+          <p className="note">
+            {estimated ? '막대는 결산, 아래 숫자는 축제가 없었을 때보다 매출이 달라진 비율의 추정과 90% 구간입니다.' : '막대는 결산입니다.'}
+          </p>
         </section>
       )}
 
@@ -159,7 +163,17 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           {checksFor(detail).map((check) => (
             <li key={check.text}>
               <label>
-                <input type="checkbox" />
+                <input
+                  type="checkbox"
+                  checked={opinion.checked.includes(check.text)}
+                  onChange={({ target }) =>
+                    setOpinion({
+                      checked: target.checked
+                        ? [...opinion.checked, check.text]
+                        : opinion.checked.filter((text) => text !== check.text),
+                    })
+                  }
+                />
                 <span>{check.text}</span>
               </label>
               {check.source && <a href={check.source}>출처</a>}

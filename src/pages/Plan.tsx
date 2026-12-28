@@ -33,6 +33,11 @@ export function Plan() {
       { replace: true },
     )
 
+  const chosen = CONDITIONS.flatMap(({ key, label, options }) => {
+    const text = options.find(([option]) => option === params.get(key))?.[1]
+    return text ? [{ key, label, text }] : []
+  })
+
   return (
     <article className="sheet chalk">
       <div className="hero">
@@ -69,7 +74,17 @@ export function Plan() {
         {(data) =>
           data.count === 0 ? (
             <div role="status" className="no-match">
-              <p>조건이 모두 맞는 지난 축제가 없습니다. 조건을 하나씩 ‘상관없음’으로 바꿔 보세요.</p>
+              <p>
+                {chosen.length > 1
+                  ? '조건이 모두 맞는 지난 축제가 없습니다. 하나씩 빼고 찾아보세요.'
+                  : '이 조건에 맞는 지난 축제가 없습니다.'}
+              </p>
+              {chosen.length > 1 &&
+                chosen.map(({ key, label, text }) => (
+                  <button key={key} type="button" onClick={() => choose(key, '')}>
+                    {label} ‘{text}’ 빼기
+                  </button>
+                ))}
               <button type="button" onClick={() => setParams(cleared, { replace: true })}>
                 조건 모두 지우기
               </button>

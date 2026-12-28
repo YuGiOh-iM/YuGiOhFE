@@ -22,14 +22,15 @@ const FIELDS = [
 ] as const
 type Key = 'name' | (typeof FIELDS)[number][0]
 type Draft = Partial<Record<Key, string>>
-const SAVED = 'plan-memo'
+/** 축제마다 따로 쓴다. 새로 만드는 축제는 처음부터 쓰던 이름을 그대로 쓴다. */
+const savedAs = (from: string | null) => (from ? `plan-memo:${from}` : 'plan-memo')
 const isEmpty = (draft: Draft) => !Object.values(draft).some((text) => text.trim())
 const ROWS = 5
 const ALL = {}
 
-function load(): Draft {
+function load(from: string | null): Draft {
   try {
-    return JSON.parse(localStorage.getItem(SAVED) ?? '{}')
+    return JSON.parse(localStorage.getItem(savedAs(from)) ?? '{}')
   } catch {
     return {}
   }
@@ -37,25 +38,29 @@ function load(): Draft {
 
 /** 기획자가 적은 내용에 비슷한 지난 축제의 근거를 붙여 보고서로 인쇄한다. */
 export function Memo() {
+  const from = useSearchParams()[0].get('from')
+  return <MemoFor key={from} from={from} />
+}
+
+function MemoFor({ from }: { from: string | null }) {
   const [params] = useSearchParams()
-  const from = params.get('from')
   const similar = useSimilar(toFilter(params))
   const festivals = useFestivals(ALL).data?.items ?? []
   const past = festivals.find((item) => item.event_id === from)
   const picked = pickedFrom(festivals, picksOf(params))
   const composition = useFestival(from ?? '').data?.composition ?? []
   const facts = memoFacts({ past, composition, similar: similar.data?.items ?? [], picked })
-  const [draft, setDraft] = useState(load)
+  const [draft, setDraft] = useState(() => load(from))
   // 잘못 지워도 되돌릴 수 있게 지우기 전 내용을 들고 있는다.
-  const [erased, setErased] = useState<Draft>()
+  const [erased, setErased] = useState<{ draft: Draft; said: string }>()
   useEffect(() => {
     try {
-      localStorage.setItem(SAVED, JSON.stringify(draft))
+      localStorage.setItem(savedAs(from), JSON.stringify(draft))
     } catch {
       // 저장이 막힌 브라우저에서도 쓰고 인쇄할 수 있다.
     }
-  }, [draft])
-  const [opinion, setOpinion] = useOpinion('기획 메모')
+  }, [draft, from])
+  const [opinion, setOpinion] = useOpinion(from ? `기획 메모-${from}` : '기획 메모')
   const chosen = chosenLabels(params)
   const write = (key: Key, text: string) => setDraft({ ...draft, [key]: text })
   const insert = (key: Key, fact: string) => {
@@ -112,7 +117,9 @@ export function Memo() {
 
       <section className="memo-form">
         <h2 className="unseen">기획 내용</h2>
-        <p className="note">+가 붙은 근거는 앞에서 본 값입니다. 누르면 답에 들어갑니다.</p>
+        {FIELDS.some(([key]) => facts[key].length > 0) && (
+          <p className="note">+가 붙은 근거는 앞에서 본 값입니다. 누르면 답에 들어갑니다.</p>
+        )}
         {FIELDS.map(([key, label, example]) => (
           <div key={key} className="memo-field" data-field={key}>
             <label>
@@ -132,7 +139,8 @@ export function Memo() {
             <button
               type="button"
               onClick={() => {
-                setDraft(erased)
+                setDraft(erased.draft)
+                setOpinion({ text: erased.said })
                 setErased(undefined)
               }}
             >
@@ -143,8 +151,9 @@ export function Memo() {
               <button
                 type="button"
                 onClick={() => {
-                  setErased(draft)
+                  setErased({ draft, said: opinion.text })
                   setDraft({})
+                  setOpinion({ text: '' })
                 }}
               >
                 모두 지우고 새로 쓰기

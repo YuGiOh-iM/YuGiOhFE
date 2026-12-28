@@ -131,6 +131,8 @@ td:has(.with-ornament) { padding-block: 10px; }
 .stage:not([data-view='tree'])::after { content: ''; position: absolute; inset: 112px 0 62px; margin-inline: auto; width: var(--wide); pointer-events: none; box-shadow: inset 0 16px 16px -10px rgb(20 0 0 / 0.6), inset 0 -8px 12px -8px rgb(20 0 0 / 0.55), inset 10px 0 12px -10px rgb(20 0 0 / 0.5), inset -10px 0 12px -10px rgb(20 0 0 / 0.5); }
 .page { max-width: 1128px; margin: 0 auto; padding: 0 24px 40px; }
 .lost { padding-top: 80px; font-size: 20px; }
+.failed { padding: 56px 0 24px; font-size: 18px; }
+.failed .open { width: fit-content; padding-inline: 24px; background: #fffdf4; color: var(--red); }
 /* 스크롤해도 남는 뒤로 가기. 넓으면 글 왼쪽 빈자리에, 좁으면 글과 버튼을 덜 가리는 오른쪽 아래에 둔다. */
 .back { position: absolute; z-index: 2; right: 14px; bottom: 28px; display: grid; justify-items: center; align-content: center; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: #fffdf4; color: var(--red); font-size: 13px; font-weight: 700; line-height: 1.2; box-shadow: 0 0 0 2px rgb(153 0 24 / 0.18), 0 6px 18px rgb(30 0 0 / 0.45); cursor: pointer; transition: opacity 0.35s, visibility 0.35s; }
 .back:hover { background: #ffecec; }
@@ -529,7 +531,7 @@ button.open { border: 0; cursor: pointer; }
 .segments input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
 .no-match { padding: 36px 40px; background: #fff; border-radius: 24px; box-shadow: var(--panel-shadow); }
 .no-match p { margin: 0 0 16px; }
-.no-match button { min-height: 44px; font-weight: 600; cursor: pointer; }
+.no-match button { min-height: 44px; margin: 0 10px 10px 0; font-weight: 600; cursor: pointer; }
 
 /* ---- 예산 검토: 한 시의 축제를 나란히 ---- */
 .compare { margin: 0; padding: 0; list-style: none; }
@@ -778,7 +780,7 @@ button.open { border: 0; cursor: pointer; }
   .stage .board .review .shares section { padding: 40px 16px 10px; }
   .memo .lift-rows li { --photo: 84px; padding: 12px; }
   .memo .lift-rows .past-face { grid-column: 1 / -1; }
-  .memo .lift-rows li, .memo .lift-axis { grid-template-columns: minmax(0, 1fr) 112px; gap: 8px 14px; }
+  .memo .lift-rows li, .memo .lift-axis { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; }
   .memo .lift-rows .lift-plot { grid-area: 2 / 1; }
   .memo .lift-axis { padding: 0 13px; }
 }
