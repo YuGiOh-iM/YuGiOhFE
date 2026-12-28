@@ -11,7 +11,7 @@ export function StepBars({ by, rows }: { by: string; rows: Row[] }) {
     <>
       <p className="step-heads">
         <span>{by}</span>
-        <span>회차 수</span>
+        <span>축제 개수</span>
       </p>
       <dl className="step-bars">
         {rows.map((row) => (
@@ -23,7 +23,7 @@ export function StepBars({ by, rows }: { by: string; rows: Row[] }) {
                   {row.parts.map(({ tone, count }) => count > 0 && <i key={tone} data-tone={tone} style={{ flexGrow: count }} />)}
                 </span>
               )}
-              <b data-none={total(row) === 0 || undefined}>{total(row) > 0 ? `${total(row)}회차` : '없음'}</b>
+              <b data-none={total(row) === 0 || undefined}>{total(row) > 0 ? `${total(row)}개` : '없음'}</b>
             </dd>
           </div>
         ))}

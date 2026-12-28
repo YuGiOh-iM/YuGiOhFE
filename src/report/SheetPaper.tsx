@@ -52,9 +52,17 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
           {total && <p className="paper-why">{beforeReason(total, weekBefore(daily, festival))}</p>}
           {singleCategory && (
             <p className="paper-category">
-              <b>{singleCategory.category} 업종 참고</b> · 축제 전 대비 {pct(singleCategory.naive_pct)} · 축제가 없었을 때보다{' '}
-              <b>{pct(singleCategory.lift_pct)}</b> (90% 구간 {interval(singleCategory.lift_low, singleCategory.lift_high)}){' '}
-              <StatusBadge status={singleCategory.status} lift={singleCategory.lift_pct} />
+              <b>{singleCategory.category} 업종만 보면</b>{' '}
+              <StatusBadge status={singleCategory.status} lift={singleCategory.lift_pct} />{' '}
+              {singleCategory.status === '공개' ? (
+                <>
+                  축제가 없었을 때보다 <b>{pct(singleCategory.lift_pct)}</b>
+                </>
+              ) : (
+                '늘었는지 줄었는지 알 수 없습니다.'
+              )}{' '}
+              (90% 구간 {interval(singleCategory.lift_low, singleCategory.lift_high)}). {oneSidedNote(singleCategory)} 이 축제의 판정은
+              전체 매출로만 합니다.
             </p>
           )}
           {dependsOnMethod(detail) && (

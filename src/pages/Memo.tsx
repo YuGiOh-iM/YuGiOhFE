@@ -232,7 +232,8 @@ function MemoFor({ from, draftId, storageKey }: { from: string | null; draftId: 
                     <MedianBudget similar={data} />{' '}
                     {data.lift_min !== null && data.lift_max !== null && (
                       <>
-                        매출 변화를 추정한 {data.analyzed_count}회차의 값은 <b>{interval(data.lift_min, data.lift_max)}</b> 사이입니다({tally(data.items)}).
+                        효과를 추정한 축제 {data.analyzed_count}개는 매출이 <b>{interval(data.lift_min, data.lift_max)}</b>{' '}
+                        달라진 것으로 추정됐습니다({tally(data.items)}).
                       </>
                     )}
                   </p>
@@ -257,7 +258,7 @@ function MemoFor({ from, draftId, storageKey }: { from: string | null; draftId: 
                 )}
                 {picked.length === 0 && (
                   <p className="note">
-                    {data.count > ROWS && `최근 ${ROWS}회차만 적었습니다. `}
+                    {data.count > ROWS && `최근 ${ROWS}개만 적었습니다. `}
                     <Link to={`/plan/similar?${params}`}>참고할 축제를 직접 고르기</Link>
                   </p>
                 )}

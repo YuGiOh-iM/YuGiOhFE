@@ -103,7 +103,7 @@ function SideBySide({ details, from, memo }: { details: FestivalDetail[]; from: 
         <div>
           {shared.length > 0 ? (
             <p>
-              두 회차 이상에서 나온 아쉬운 점은{' '}
+              두 축제 이상에서 나온 아쉬운 점은{' '}
               <b>
                 {shared
                   .slice(0, KEYWORDS)
@@ -140,7 +140,7 @@ function Face({ item, first }: { item: FestivalItem; first: boolean }) {
         {item.city}시 · {caseConditions(item)}
       </small>
       <small className="side-mobile-summary">
-        {first && <b>기준 회차</b>}
+        {first && <b>기준 축제</b>}
         <span>결산 {budget(item.budget_mwon)}</span>
         <span>카드 매출 {isClear(item) ? pct(item.lift_pct) : statusLabel(item.status, item.lift_pct)}</span>
       </small>

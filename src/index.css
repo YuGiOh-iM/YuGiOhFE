@@ -1100,6 +1100,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .similar-heading h2 { margin: 0; }
   .similar-count { margin: 0; color: var(--muted); font-size: 15px; }
   .similar-count strong { color: #fffdf4; }
+  .similar-years { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 15px; word-break: keep-all; }
   .case-panel { --ink: #1a3328; --muted: #4f6459; --case-line: #d7e1d8; --case-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.25fr) 112px; padding: 14px 18px; border: 1px solid #d8dfd5; border-radius: 14px; background: #fffdf4; color: var(--ink); font-variant-numeric: tabular-nums; }
   .case-note { margin: 0 0 12px; padding: 8px 10px; border-left: 3px solid #91b6dc; background: var(--accent-surface); color: #2e465d; font-size: 14px; }
   .case-columns, .case-row { display: grid; grid-template-columns: var(--case-columns); align-items: center; gap: 8px 28px; padding-inline: 10px; }
