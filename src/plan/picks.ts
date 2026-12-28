@@ -17,3 +17,7 @@ export function togglePick(params: URLSearchParams, id: string) {
 /** 고른 순서대로 축제를 찾는다. 모르는 id는 뺀다. */
 export const pickedFrom = <T extends { event_id: string }>(items: T[], picks: string[]) =>
   picks.flatMap((id) => items.find((item) => item.event_id === id) ?? [])
+
+/** 나란히 비교할 축제. 처음에 고른 지난 축제를 맨 앞에 두고, 참고할 축제는 고른 순서대로 놓는다. */
+export const comparedIds = (params: URLSearchParams) =>
+  [...new Set([params.get('from'), ...picksOf(params)])].filter((id) => id !== null && id !== '') as string[]

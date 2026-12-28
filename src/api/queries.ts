@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import type { paths } from './schema'
 
@@ -28,12 +28,16 @@ export const useFestivals = (query: FestivalFilter) =>
     placeholderData: keepPreviousData,
   })
 
-export const useFestival = (eventId: string) =>
-  useQuery({
+const festivalQuery = (eventId: string) =>
+  queryOptions({
     queryKey: ['festival', eventId],
     queryFn: () => unwrap(api.GET('/api/festivals/{event_id}', { params: { path: { event_id: eventId } } })),
     enabled: eventId !== '',
   })
+
+export const useFestival = (eventId: string) => useQuery(festivalQuery(eventId))
+
+export const useFestivalDetails = (eventIds: string[]) => useQueries({ queries: eventIds.map(festivalQuery) })
 
 export const useSimilar = (query: SimilarFilter) =>
   useQuery({

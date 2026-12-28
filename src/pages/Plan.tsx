@@ -2,7 +2,7 @@ import { Link, useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Choices, Loaded, YearLabel } from '../components'
 import { CONDITIONS, planStartPath, toFilter } from '../plan/conditions'
-import { MAX_PICKS, pickedFrom, picksOf, togglePick } from '../plan/picks'
+import { comparedIds, MAX_PICKS, pickedFrom, picksOf, togglePick } from '../plan/picks'
 import { PlanSteps } from '../plan/PlanSteps'
 import { SimilarResults } from '../plan/SimilarResults'
 
@@ -93,9 +93,16 @@ export function Plan() {
       </Loaded>
       <section className="picked" data-any={picks.length > 0 || undefined}>
         <div aria-live="polite">
-          <h2>
-            참고할 축제 {picks.length}/{MAX_PICKS}
-          </h2>
+          <div className="picked-head">
+            <h2>
+              참고할 축제 {picks.length}/{MAX_PICKS}
+            </h2>
+            {comparedIds(params).length > 1 && (
+              <Link className="picked-compare" to={`/plan/compare?${params}`}>
+                나란히 비교하기
+              </Link>
+            )}
+          </div>
           {picked.length > 0 ? (
             <ul>
               {picked.map((item) => (

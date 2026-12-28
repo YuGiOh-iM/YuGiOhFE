@@ -6,6 +6,7 @@ test('안쪽 화면은 한 단계 위로 간다', () => {
   expect(parentOf('/festivals/a/review')).toBe('/plan')
   expect(parentOf('/festivals/a')).toBe('/budget')
   expect(parentOf('/plan/memo')).toBe('/plan/similar')
+  expect(parentOf('/plan/compare')).toBe('/plan/similar')
   expect(parentOf('/plan/similar')).toBe('/plan')
 })
 
