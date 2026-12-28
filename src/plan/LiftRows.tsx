@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Status } from '../api/client'
 import { interval, pct } from '../format'
 import { LiftPlot } from './LiftPlot'
@@ -7,6 +8,8 @@ export type LiftRow = {
   name: string
   /** 이름 아래에 작게 적는 말 */
   note?: string
+  /** 이름과 작은 말 대신 놓을 축제 사진과 이름 */
+  face?: ReactNode
   lift_pct: number
   /** 90% 구간. 구간을 계산하지 않은 값이면 비운다. */
   range?: readonly [low: number, high: number]
@@ -30,15 +33,17 @@ export function LiftRows({ rows }: { rows: readonly LiftRow[] }) {
         </span>
       </p>
       <ul>
-        {rows.map(({ name, note, range, status }, i) => {
+        {rows.map(({ name, note, face, range, status }, i) => {
           const value = values[i]!
           const crosses = value.lift_low <= 0 && value.lift_high >= 0
           return (
             <li key={name}>
-              <span>
-                {name}
-                {note && <small>{note}</small>}
-              </span>
+              {face ?? (
+                <span>
+                  {name}
+                  {note && <small>{note}</small>}
+                </span>
+              )}
               <LiftPlot value={value} position={position} status={range ? (status ?? (crosses ? '효과 불분명' : '공개')) : null} />
               <span className="lift-value">
                 <strong>{pct(value.lift_pct)}</strong>

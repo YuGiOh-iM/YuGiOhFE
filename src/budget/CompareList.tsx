@@ -3,6 +3,7 @@ import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { budget, budgetChange, interval, pct } from '../format'
+import { PHOTOS, thumbSrc } from '../photo/photos'
 import { LiftPlot } from '../plan/LiftPlot'
 import { isEstimated, liftScale } from '../plan/scale'
 import type { FestivalRow } from './compare'
@@ -22,8 +23,10 @@ export function CompareList({ rows }: { rows: FestivalRow[] }) {
       <ol className="compare">
         {rows.map(({ name, city, years, latest, change: diff }) => (
           <li key={latest.event_id}>
-            <span className="compare-name with-ornament">
-              <Ornament date={latest.start} />
+            <span className="compare-name">
+              <span className="compare-photo">
+                {PHOTOS[name] ? <img src={thumbSrc(PHOTOS[name])} alt="" loading="lazy" /> : <Ornament date={latest.start} />}
+              </span>
               <span>
                 <Link to={festivalPath(latest.event_id)}>{name}</Link>
                 <small>

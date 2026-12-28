@@ -9,6 +9,7 @@ import { chosenLabels, toFilter } from '../plan/conditions'
 import { memoFacts } from '../plan/facts'
 import { pickedFrom, picksOf } from '../plan/picks'
 import { LiftRows } from '../plan/LiftRows'
+import { PastFace } from '../photo/PastFace'
 import { PlanSteps } from '../plan/PlanSteps'
 import { isEstimated, tally } from '../plan/scale'
 import { Tag } from '../plan/Tag'
@@ -191,7 +192,12 @@ export function Memo() {
                   <LiftRows
                     rows={shown.filter(isEstimated).map((item) => ({
                       name: `${item.name} ${item.year}`,
-                      note: `${item.event_id === from ? '처음에 고른 축제, ' : ''}${item.days}일, 결산 ${budget(item.budget_mwon)}`,
+                      face: (
+                        <PastFace
+                          festival={item}
+                          tag={item.event_id === from ? '처음에 고른 축제' : picked.length ? '참고하려고 고름' : undefined}
+                        />
+                      ),
                       lift_pct: item.lift_pct,
                       range: [item.lift_low, item.lift_high],
                       status: item.status,
