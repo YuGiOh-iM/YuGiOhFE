@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router'
-import { festivalPath } from '../FestivalTable'
+import { festivalPath } from '../festivalPath'
 import { planStartPath } from '../plan/conditions'
 import { parentOf } from './parent'
 

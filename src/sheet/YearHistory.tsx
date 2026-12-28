@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { StatusBadge } from '../components'
-import { festivalPath } from '../FestivalTable'
+import { festivalPath } from '../festivalPath'
 import { budget } from '../format'
 
 /** 효과를 추정하지 않은 축제의 결산을 해마다 견준다. */
