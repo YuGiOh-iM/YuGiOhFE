@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { CompositionItem, FestivalItem } from '../api/client'
-import { amounts, beforeReason, effectLine, gap, grown, yearLine } from './story'
+import { amounts, beforeReason, change, effectLine, gap, grown, yearLine } from './story'
 
 test('축제 전 7일과 실제 매출을 축제가 없었을 때와 견줘 말한다', () => {
   const { before, real } = amounts({ naive_pct: 0.5, lift_pct: 0.2 })
@@ -34,4 +34,10 @@ test('비중이 1%p 넘게 커진 것만 종류마다 하나씩 고른다', () =
   const row = (kind: string, label: string, before: number, during: number) => ({ kind, label, before, during }) as CompositionItem
   const rows = [row('시간대', '낮', 0.5, 0.48), row('시간대', '저녁', 0.2, 0.23), row('업종', '음식', 0.4, 0.405)]
   expect(grown(rows).map(({ ask, label }) => [ask, label])).toEqual([['언제', '저녁']])
+})
+
+test('결론의 큰 글자는 부호 대신 많고 적음을 말로 쓴다', () => {
+  expect(change(0.374)).toBe('37.4% 많았습니다')
+  expect(change(-0.107)).toBe('10.7% 적었습니다')
+  expect(change(0.0004)).toBe('거의 같았습니다')
 })

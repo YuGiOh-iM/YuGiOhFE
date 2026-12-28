@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { Status } from '../api/client'
 import { amounts, gap } from './story'
 
@@ -15,30 +16,31 @@ type Props = {
 export function Amounts({ result, longest }: Props) {
   const { before, without, real } = amounts(result)
   const full = longest ?? Math.max(before ?? 0, without, real)
-  const width = (value: number) => ({ width: `${(value / full) * 100}%` })
+  /** 막대 전체 길이. 숫자는 막대가 끝나는 자리에 바로 붙는다. */
+  const row = (value: number) => ({ '--len': value / full }) as CSSProperties
   return (
     <dl className="amounts" data-clear={result.status === '공개' || undefined}>
       {before !== null && (
-        <div data-row="before">
+        <div data-row="before" style={row(before)}>
           <dt>축제 전 7일</dt>
           <dd className="amounts-bar" aria-hidden="true">
-            <i style={width(before)} />
+            <i />
           </dd>
           <dd>{gap(before)}</dd>
         </div>
       )}
-      <div data-row="without">
+      <div data-row="without" style={row(without)}>
         <dt>축제가 없었다면</dt>
         <dd className="amounts-bar" aria-hidden="true">
-          <i style={width(without)} />
+          <i />
         </dd>
         <dd>기준</dd>
       </div>
-      <div data-row="real">
+      <div data-row="real" style={row(Math.max(without, real))}>
         <dt>실제 매출</dt>
         <dd className="amounts-bar" aria-hidden="true">
-          <i style={width(Math.min(without, real))} />
-          <i data-gap={real < without ? 'less' : 'more'} style={width(Math.abs(real - without))} />
+          <i style={{ flexGrow: Math.min(without, real) }} />
+          <i data-gap={real < without ? 'less' : 'more'} style={{ flexGrow: Math.abs(real - without) }} />
         </dd>
         <dd>{gap(real)}</dd>
       </div>
