@@ -644,38 +644,24 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .stage .board .sheet.chalk .plot-panel:nth-child(2) { --tag: var(--up); border-color: rgb(155 232 191 / 0.58); }
   .plot-panel h3 { margin: 0 0 6px; color: var(--tag); font-size: 18px; line-height: 1.35; }
   .past-look > .note { grid-column: 1 / -1; margin: 0; }
-  .dot-figure { margin: 0; font-variant-numeric: tabular-nums; }
-  .dot-figure p { margin: 0; }
-  .dot-figure .dot-answer { font-size: clamp(27px, 3vw, 36px); font-weight: 700; line-height: 1.3; letter-spacing: -0.045em; color: var(--tag); }
-  .dot-plot { container-type: inline-size; margin-top: 12px; }
-  .dot-area { position: relative; border-bottom: 2px solid rgb(255 255 255 / 0.6); }
-  .dot-area > * { position: absolute; }
-  .dot-area > i { aspect-ratio: 1; padding: 1px; }
-  .dot-area > i::before, .dot-figure figcaption i { content: ''; display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff 0 12%, transparent 46%) var(--bulb); }
-  .dot-figure i { --bulb: #86a091; }
-  .dot-figure i[data-tone='usual'] { --bulb: #ffd24a; }
-  .dot-figure i[data-tone='mine'] { --bulb: #5cb3ff; }
-  .dot-figure i[data-tone='증가 추정'] { --bulb: #5fdc9c; }
-  .dot-figure i[data-tone='감소 추정'] { --bulb: #ff7565; }
-  .dot-area > i:not([data-tone='other'], [data-tone='효과 불분명'])::before { box-shadow: 0 0 9px 1px color-mix(in srgb, var(--bulb) 60%, transparent); }
-  .dot-area > i[data-marked] { z-index: 1; }
-  .dot-area > i[data-marked]::before { outline: 3px solid #fff; }
-  .dot-area > u { inset-block: 30px 0; border: 2px solid rgb(255 224 122 / 0.6); border-bottom: 0; border-radius: 10px 10px 0 0; background: linear-gradient(rgb(255 224 122 / 0.26), rgb(255 224 122 / 0.08)); }
-  .dot-area > s { inset-block: 0; border-left: 2px solid rgb(255 255 255 / 0.85); translate: -1px; }
-  .dot-side, .dot-median { top: 0; font-size: 15px; font-weight: 600; line-height: 20px; white-space: nowrap; }
-  .dot-side { color: var(--ink); }
-  .dot-median { z-index: 1; padding: 2px 10px; border-radius: 6px; background: #ffe07a; color: #17382b; translate: -50%; }
-  .dot-median::after { content: ''; position: absolute; left: 50%; top: 100%; height: 12px; border-left: 2px solid #ffe07a; translate: -1px; }
-  .dot-ticks { position: relative; height: 28px; color: var(--muted); font-size: 15px; }
-  .dot-ticks span { position: absolute; top: 5px; translate: -50%; white-space: nowrap; }
-  .dot-tip { z-index: 2; padding: 6px 12px; border-radius: 8px; background: #fffdf4; color: #17382b; font-size: 15px; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgb(0 20 10 / 0.5); }
-  .dot-tip span { margin-left: 4px; }
-  .dot-tip[data-edge='start'] { translate: -20px; }
-  .dot-tip[data-edge='middle'] { translate: -50%; }
-  .dot-tip[data-edge='end'] { translate: calc(-100% + 20px); }
-  .dot-figure figcaption { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; font-size: 16px; }
-  .dot-figure figcaption span { display: flex; align-items: center; gap: 8px; word-break: keep-all; }
-  .dot-figure figcaption i { flex: none; width: 13px; height: 13px; }
+  .step-answer { margin: 0; font-size: clamp(27px, 3vw, 36px); font-weight: 700; line-height: 1.3; letter-spacing: -0.045em; color: var(--tag); }
+  .step-about, .step-key { min-height: 26px; margin: 4px 0 0; color: var(--ink); font-size: 16px; line-height: 26px; }
+  .step-key { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .step-key span { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .step-key i { width: 14px; height: 14px; border-radius: 3px; }
+  .step-bars { display: grid; gap: 10px; margin: 18px 0 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .step-bars > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 28px; }
+  .step-bars dt { font-weight: 600; white-space: nowrap; }
+  .step-bars dd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0; }
+  .step-bars dd > span { display: flex; gap: 2px; width: calc((100% - 66px) * var(--share)); height: 26px; overflow: hidden; border-radius: 0 6px 6px 0; }
+  .step-bars dd i { flex: 1 1 0; }
+  .step-bars dd b { white-space: nowrap; }
+  .step-bars dd b[data-none] { color: var(--muted); font-weight: 400; }
+  .step-mine { margin: 14px 0 0; color: var(--accent-on-dark); font-size: 15px; }
+  .plot-panel i { background: rgb(255 255 255 / 0.42); }
+  .plot-panel i[data-tone='budget'] { background: #ffe07a; }
+  .plot-panel i[data-tone='증가 추정'] { background: #9be8bf; }
+  .plot-panel i[data-tone='감소 추정'] { background: #ff9d8f; }
   .reference-cards { margin-top: 20px; }
   .chalk .reference-cards li { --ink: #17382b; --muted: #55665d; }
   .reference-facts { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; font-variant-numeric: tabular-nums; }
@@ -703,7 +689,8 @@ ol.compare-years, .compare-years { margin-top: 20px; }
 @media screen and (max-width: 820px) { footer dl { grid-template-columns: minmax(0, 1fr); } }
 @media screen and (max-width: 820px) {
   .past-look { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .dot-figure figcaption { gap: 4px 14px; font-size: 15px; }
+  .step-bars > div { grid-template-columns: 100px minmax(0, 1fr); gap: 10px; }
+  .step-bars { font-size: 15px; }
   .stage .board .sheet.chalk .plot-panel { padding: 16px; }
   .stage .board .chalk .picked { padding: 10px 14px; gap: 10px; }
   .picked ul { display: none; }
@@ -937,8 +924,8 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .compare .badge { grid-area: 1 / 2; align-self: end; }
   .compare-years li { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
   .compare-budget, .compare-lift { grid-column: 1 / -1; grid-template-columns: 30px 78px minmax(0, 1fr); gap: 10px; }
-  .compare :is(.compare-budget, .compare-lift)::before { content: '결산'; color: var(--muted); font-size: 14px; }
-  .compare .compare-lift::before { content: '매출'; }
+  :is(.compare, .case-row) :is(.compare-budget, .compare-lift)::before { content: '결산'; color: var(--muted); font-size: 14px; }
+  :is(.compare, .case-row) .compare-lift::before { content: '매출'; }
   .compare-none { grid-column: 1 / -1; font-size: 14px; }
   .compare-lift > span { height: 24px; }
   .compare-lift i { top: 4px; height: 16px; }
@@ -1077,9 +1064,9 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .similar-heading h2 { margin: 0; }
   .similar-count { margin: 0; color: var(--muted); font-size: 15px; }
   .similar-count strong { color: #fffdf4; }
-  .case-panel { --ink: #1a3328; --muted: #4f6459; --case-line: #d7e1d8; --case-columns: minmax(0, 1.45fr) minmax(90px, 0.52fr) minmax(180px, 1fr) minmax(112px, 0.45fr); padding: 14px 18px; border: 1px solid #d8dfd5; border-radius: 14px; background: #fffdf4; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .case-panel { --ink: #1a3328; --muted: #4f6459; --case-line: #d7e1d8; --case-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.25fr) 112px; padding: 14px 18px; border: 1px solid #d8dfd5; border-radius: 14px; background: #fffdf4; color: var(--ink); font-variant-numeric: tabular-nums; }
   .case-note { margin: 0 0 12px; padding: 8px 10px; border-left: 3px solid #91b6dc; background: var(--accent-surface); color: #2e465d; font-size: 14px; }
-  .case-columns, .case-row { display: grid; grid-template-columns: var(--case-columns); align-items: center; gap: 8px 16px; padding-inline: 10px; }
+  .case-columns, .case-row { display: grid; grid-template-columns: var(--case-columns); align-items: center; gap: 8px 28px; padding-inline: 10px; }
   .case-columns { padding-block: 6px; color: var(--muted); font-size: 14px; font-weight: 700; }
   .case-list { margin: 0; padding: 0; list-style: none; }
   .case-row { padding-block: 12px; border-top: 1px solid var(--case-line); }
@@ -1089,9 +1076,9 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .case-title a { color: var(--pine); font-size: 17px; font-weight: 750; text-decoration: none; }
   .case-title .reference-name { text-decoration: underline; text-underline-offset: 3px; }
   .case-title small, .case-effect small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
-  .case-budget > span:not(.case-field) { color: var(--muted); }
+  .case-row strong[data-none] { color: var(--muted); font-weight: 600; }
   .case-budget strong, .case-effect strong { font-size: 17px; white-space: nowrap; }
-  .case-effect > div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .case-effect small { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
   .case-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .case-row :is(.reference-pick, .reference-from) { justify-self: stretch; margin: 0; padding-inline: 8px; font-size: 14px; }
   .similar-references { margin-top: 24px; }
@@ -1119,9 +1106,8 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .budget-findings ul { grid-template-columns: 1fr; }
   .case-panel { padding: 12px; }
   .case-columns { display: none; }
-  .case-row { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); padding: 10px 6px; gap: 8px 12px; }
-  .case-title, .case-row :is(.reference-pick, .reference-from) { grid-column: 1 / -1; }
+  .case-row { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 6px; gap: 8px 12px; }
+  .case-budget, .case-effect { grid-column: 1 / -1; }
   .case-title small, .case-effect small { font-size: 13px; }
-  .case-field { position: static; display: block; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; color: var(--muted); font-size: 13px; }
-  .case-row :is(.reference-pick, .reference-from) { justify-self: start; min-width: 104px; }
+  .case-row :is(.reference-pick, .reference-from) { grid-area: 1 / 2; min-width: 84px; }
 }

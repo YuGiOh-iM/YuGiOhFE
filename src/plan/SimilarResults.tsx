@@ -1,9 +1,9 @@
 import type { FestivalItem, SimilarResponse } from '../api/client'
 import { budget, interval, pct } from '../format'
 import { groupKey } from '../room/search'
-import { BudgetDots } from './BudgetDots'
-import { hasBudget, MIN_DISTRIBUTION_CASES } from './budgets'
-import { LiftDots } from './LiftDots'
+import { hasBudget, MAX_ROWS, MIN_DISTRIBUTION_CASES } from './budgets'
+import { BudgetSteps } from './BudgetSteps'
+import { LiftSteps } from './LiftSteps'
 import { ReferenceCards, ReferenceRows } from './ReferenceCards'
 import { isEstimated } from './scale'
 
@@ -30,7 +30,7 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
           <strong>{count}회차</strong> · 축제 {festivals}개 · <span className="text-accent-inverse">결산 확인 {spent.length}회차</span>
         </p>
       </div>
-      {count < MIN_DISTRIBUTION_CASES ? (
+      {count <= MAX_ROWS ? (
         <div className="case-panel">
           {(spent.length > 0 || estimated.length > 0) && (
             <p className="case-note">
@@ -48,7 +48,7 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
             <section className="plot-panel">
               <h3>공시 결산</h3>
               {showBudgetPlot ? (
-                <BudgetDots items={items} picks={picks} from={from} />
+                <BudgetSteps items={items} from={from} />
               ) : (
                 <SampleValues empty="공시 결산이 확인된 회차가 없습니다." rows={spent.map((item) => ({
                   id: item.event_id,
@@ -60,7 +60,7 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
             <section className="plot-panel">
               <h3>카드 매출 변화 추정</h3>
               {showLiftPlot ? (
-                <LiftDots items={items} picks={picks} />
+                <LiftSteps items={items} />
               ) : (
                 <SampleValues empty="카드 매출 효과를 추정한 회차가 없습니다." rows={estimated.map((item) => ({
                   id: item.event_id,
@@ -70,9 +70,6 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
                 }))} />
               )}
             </section>
-            {(showBudgetPlot || showLiftPlot) && (
-              <p className="note">점 하나는 축제 한 회차입니다. 점을 누르거나 가리키면 이름과 값이 표시됩니다.</p>
-            )}
           </div>
           <div className="similar-references">
             <h3>참고할 축제 고르기</h3>

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { FestivalItem } from '../api/client'
+import { BudgetCell, LiftCell, liftRange } from '../budget/cells'
 import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
-import { budget, interval, pct } from '../format'
+import { budget, interval } from '../format'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import { groupFestivals, groupKey, held } from '../room/search'
 import { IN_PLAN } from '../room/view'
@@ -62,8 +63,12 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
   )
 }
 
-/** 회차가 적을 때 이름, 근거, 선택을 한 줄에서 비교한다. */
+/** 회차가 적을 때 이름, 결산, 매출, 선택을 한 줄에서 비교한다. 매출이 많이 늘어난 회차부터 놓고, 추정하지 않은 회차는 뒤에 둔다. */
 export function ReferenceRows({ items, from, picks, onPick }: Props) {
+  const largest = Math.max(0, ...items.map((item) => item.budget_mwon ?? 0))
+  const range = liftRange(items)
+  const lift = (item: FestivalItem) => (isEstimated(item) ? item.lift_pct : -Infinity)
+  const rows = items.toSorted((a, b) => (lift(a) === lift(b) ? 0 : lift(b) - lift(a)))
   return (
     <>
       <div className="case-columns" aria-hidden="true">
@@ -73,7 +78,7 @@ export function ReferenceRows({ items, from, picks, onPick }: Props) {
         <span>기획 메모</span>
       </div>
       <ul className="case-list">
-        {items.map((item) => (
+        {rows.map((item) => (
           <li key={item.event_id} className="case-row" data-picked={picks.includes(item.event_id) || undefined}>
             <div className="case-title">
               <Link className="reference-title" to={festivalPath(item.event_id)} state={IN_PLAN}>
@@ -84,15 +89,17 @@ export function ReferenceRows({ items, from, picks, onPick }: Props) {
             </div>
             <div className="case-budget">
               <span className="case-field">공시 결산</span>
-              {item.budget_mwon === null ? <span>공시 없음</span> : <strong>{budget(item.budget_mwon)}</strong>}
+              <BudgetCell mwon={item.budget_mwon} largest={largest} />
             </div>
             <div className="case-effect">
               <span className="case-field">카드 매출 변화 추정</span>
-              <div>
-                {isEstimated(item) && <strong>{pct(item.lift_pct)}</strong>}
-                <StatusBadge status={item.status} lift={item.lift_pct} />
-              </div>
-              {isEstimated(item) && <small>90% 구간 <span className="text-accent">{interval(item.lift_low, item.lift_high)}</span></small>}
+              <LiftCell item={item} range={range} />
+              {isEstimated(item) && (
+                <small>
+                  <StatusBadge status={item.status} lift={item.lift_pct} /> 90% 구간{' '}
+                  <span className="text-accent">{interval(item.lift_low, item.lift_high)}</span>
+                </small>
+              )}
             </div>
             <ReferenceAction item={item} from={from} picks={picks} onPick={onPick} />
           </li>
