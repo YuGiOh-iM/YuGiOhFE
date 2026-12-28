@@ -83,20 +83,28 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
 
 const Answer = ({ item: { question, answer, evidence, prepare } }: { item: Question }) => (
   <li>
-    <h4>{question}</h4>
-    <div>
+    <h4 className="council-ask">
+      <i>질문</i>
+      <span>{question}</span>
+    </h4>
+    <div className="council-answer">
+      <i>답변</i>
       <p>{answer}</p>
       {evidence.length > 0 && (
-        <ul>
-          {evidence.map((text) => (
-            <li key={text}>{text}</li>
-          ))}
-        </ul>
+        <div className="council-more">
+          <b>근거</b>
+          <ul>
+            {evidence.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </div>
       )}
       {prepare && (
-        <p className="council-prepare">
-          <b>따로 준비할 자료</b> {prepare}
-        </p>
+        <div className="council-more" data-kind="prepare">
+          <b>따로 준비할 자료</b>
+          <p>{prepare}</p>
+        </div>
       )}
     </div>
   </li>

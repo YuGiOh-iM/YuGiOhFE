@@ -395,14 +395,20 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .next-step .open { margin: 0; padding: 14px 24px; }
 
 /* ---- 시의회 예상 질문과 답변 ---- */
+/* 질문은 붉은 칸, 답변은 흰 칸, 근거는 그 안의 옅은 칸. 색을 못 가려도 이름표로 구별된다. */
 .council, .council ul { margin: 0; padding: 0; list-style: none; }
-.council > li { display: grid; gap: 8px; padding: 20px 0; border-top: 1px solid var(--line); }
-.council > li:last-child { padding-bottom: 0; }
-.council h4 { margin: 0; font-size: 19px; line-height: 1.5; word-break: keep-all; }
-.council p { margin: 0; font-size: 18px; line-height: 1.6; word-break: keep-all; }
-.council ul { margin-top: 10px; color: var(--muted); font-size: 16px; line-height: 1.6; }
-.council .council-prepare { margin-top: 10px; font-size: 16px; }
-.council-prepare b { margin-right: 6px; color: var(--green); }
+.council { display: grid; gap: 18px; }
+.council > li { border: 1px solid #e2d3cd; border-radius: 14px; overflow: hidden; background: #fff; }
+.council-ask, .council-answer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; margin: 0; padding: 16px; word-break: keep-all; }
+.council-ask { background: #f9e4e1; font-size: 18px; font-weight: 700; line-height: 1.5; }
+.council i { margin-top: 1px; padding: 2px 9px; border-radius: 6px; background: var(--red); color: #fff; font-size: 14px; font-style: normal; font-weight: 700; line-height: 1.55; white-space: nowrap; }
+.council-answer i { background: var(--green); }
+.council p { margin: 0; font-size: 17px; line-height: 1.6; }
+.council-more { grid-column: 2; padding: 10px 14px; border-radius: 10px; background: #f3f3ef; color: #4f4748; font-size: 15px; line-height: 1.6; }
+.council-more b { color: var(--ink); }
+.council-more li + li { margin-top: 4px; }
+.council-more p { font-size: 15px; }
+.council-more[data-kind='prepare'] { border: 1.5px dashed #c9a24d; background: #fff8e4; }
 
 /* 검토서 오른쪽에서 열리는 창 */
 .drawer { position: fixed; z-index: 20; inset: 84px 24px 24px auto; width: min(520px, calc(100% - 48px)); height: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #fffdf8; color: var(--ink); box-shadow: 0 0 0 1px rgb(60 0 0 / 0.12), 0 26px 60px rgb(30 0 0 / 0.6); outline: 0; animation: drawer 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
