@@ -2,7 +2,7 @@ import type { ResultItem } from '../api/client'
 import { StatusBadge } from '../components'
 import { interval } from '../format'
 import { Amounts } from './Amounts'
-import { change } from './story'
+import { change, oneSidedNote } from './story'
 
 /** 전체 매출의 결론 아래에 한 업종만 따로 본 결과를 붙인다. 판정에 상관없이 결과가 있으면 같은 모양으로 보여 준다. */
 export function CategoryEffect({ result }: { result: ResultItem }) {
@@ -23,6 +23,7 @@ export function CategoryEffect({ result }: { result: ResultItem }) {
         <p>
           추정 범위 <b className="text-accent">{interval(result.lift_low, result.lift_high)}</b> (90% 구간)
         </p>
+        {oneSidedNote(result) && <p>{oneSidedNote(result)}</p>}
         <p className="note">참고로 함께 보는 결과입니다. 이 축제의 판정은 전체 매출로만 합니다.</p>
       </div>
       <Amounts result={result} />

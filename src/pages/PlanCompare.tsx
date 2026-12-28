@@ -106,7 +106,7 @@ function SideBySide({ details, from, memo }: { details: FestivalDetail[]; from: 
               <b>
                 {shared
                   .slice(0, KEYWORDS)
-                  .map(({ keyword }) => `‘${keyword}’`)
+                  .map(({ keyword }) => `‘${keyword.replaceAll(' ', '\u00a0')}’`)
                   .join(', ')}
               </b>
               입니다.

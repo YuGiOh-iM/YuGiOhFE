@@ -113,7 +113,7 @@ export function MemoPaper({ name, written, prep, conclusion, params, past, simil
                   {similar.lift_min !== null && similar.lift_max !== null && (
                     <>
                       {' '}
-                      효과를 추정한 {similar.analyzed_count}건은 매출이 <b>{interval(similar.lift_min, similar.lift_max)}</b>{' '}
+                      효과를 추정한 축제 {similar.analyzed_count}개는 매출이 <b>{interval(similar.lift_min, similar.lift_max)}</b>{' '}
                       달라진 것으로 추정됐습니다({tally(similar.items)}).
                     </>
                   )}
@@ -152,7 +152,7 @@ export function MemoPaper({ name, written, prep, conclusion, params, past, simil
             </>
           )}
           <p className="paper-note">
-            {picked.length === 0 && similar.count > ROWS && `최근 ${ROWS}건만 적었습니다. `}지난 축제의 추정 결과이며, 새 축제의 매출을 예측한
+            {picked.length === 0 && similar.count > ROWS && `최근 ${ROWS}개만 적었습니다. `}지난 축제의 추정 결과이며, 새 축제의 매출을 예측한
             값이 아닙니다.
           </p>
         </Part>

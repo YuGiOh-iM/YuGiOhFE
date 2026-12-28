@@ -1,7 +1,7 @@
 import type { ResultItem } from '../api/client'
 import { interval } from '../format'
 import { Amounts } from './Amounts'
-import { change, unclearLine } from './story'
+import { change, oneSidedNote, unclearLine } from './story'
 
 /** 검토서의 결론. 매출이 얼마나 달라졌는지 막대로 견준다. */
 export function Effect({ result }: { result: ResultItem }) {
@@ -18,6 +18,7 @@ export function Effect({ result }: { result: ResultItem }) {
         <span>
           추정 범위 <b className="text-accent">{interval(result.lift_low, result.lift_high)}</b> (90% 구간)
         </span>
+        {oneSidedNote(result) && <span>{oneSidedNote(result)}</span>}
       </p>
       <Amounts result={result} />
       <p className="note">

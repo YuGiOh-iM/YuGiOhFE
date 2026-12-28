@@ -22,9 +22,9 @@ export function Findings({ rows, sum, city, period, chance, category }: Props) {
   const sales = category ? `${category} 업종 매출` : '카드 매출'
   const up = rows.map((row) => row.item).filter(isEstimated).filter((item) => item.status === '공개' && item.lift_pct > 0)
   const others = [
-    sum.down > 0 && `감소 추정 ${sum.down}건`,
-    sum.unclear > 0 && `효과 불분명 ${sum.unclear}건`,
-    sum.unjudged > 0 && `판정 안 함 ${sum.unjudged}건`,
+    sum.down > 0 && `감소 추정 ${sum.down}개`,
+    sum.unclear > 0 && `효과 불분명 ${sum.unclear}개`,
+    sum.unjudged > 0 && `판정 안 함 ${sum.unjudged}개`,
   ].filter(Boolean)
 
   return (
@@ -33,7 +33,7 @@ export function Findings({ rows, sum, city, period, chance, category }: Props) {
         {city ? `${city}시` : '전체 시'} · {periodLabel(period)} · 축제 {sum.count}개{period === 'all' && ' (해마다 따로 셈)'}
       </p>
       <p className="findings-main">
-        {sales} 증가 추정 <strong>{sum.up}건</strong>
+        {sales} 증가 추정 <strong>{sum.up}개</strong>
       </p>
       {others.length > 0 && <p>{others.join(' · ')}</p>}
       <p>

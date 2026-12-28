@@ -51,7 +51,7 @@ test('불분명하면 효과가 없다고 하지 않고, 0%가 구간 밖일 때
     detail({ results: [result({ status: '효과 불분명', lift_low: low, lift_high: high })] }, { status: '효과 불분명' })
   expect(ask(unclear(-0.1, 0.2), '지역 카드 매출은 어떻게 달라졌습니까')!.answer).toContain('효과가 없었다는 뜻은 아닙니다')
   expect(ask(unclear(-0.1, 0.2), '지역 카드 매출은 어떻게 달라졌습니까')!.evidence).toEqual([])
-  expect(ask(unclear(-0.2, -0.01), '지역 카드 매출은 어떻게 달라졌습니까')!.evidence).toContainEqual(expect.stringContaining('치우쳤지만'))
+  expect(ask(unclear(-0.2, -0.01), '지역 카드 매출은 어떻게 달라졌습니까')!.evidence).toContainEqual(expect.stringContaining('모두 줄어든 쪽이지만'))
   expect(ask(unclear(-0.1, 0.2), '우연')).toBeUndefined()
 })
 

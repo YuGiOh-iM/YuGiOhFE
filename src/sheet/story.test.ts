@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { CompositionItem, DailyItem, FestivalItem } from '../api/client'
-import { amounts, beforeReason, change, effectLine, gap, grown, unclearLine, weekBefore, yearLine } from './story'
+import { amounts, beforeReason, change, effectLine, gap, grown, oneSidedNote, unclearLine, weekBefore, yearLine } from './story'
 
 test('축제 전 7일과 실제 매출을 축제가 없었을 때와 견줘 말한다', () => {
   const { before, real } = amounts({ naive_pct: 0.5, lift_pct: 0.2 })
@@ -58,4 +58,15 @@ test('결론의 큰 글자는 부호 대신 많고 적음을 말로 쓴다', () 
   expect(change(0.374)).toBe('37.4% 많았습니다')
   expect(change(-0.107)).toBe('10.7% 적었습니다')
   expect(change(0.0004)).toBe('거의 같았습니다')
+})
+
+test('늘 때와 줄 때를 똑같이 반올림한다', () => {
+  expect([gap(100 * 1.035), gap(106.5), gap(93.5)]).toEqual(['4% 많음', '7% 많음', '7% 적음'])
+})
+
+test('구간이 0%에 걸치지 않는데 불분명할 때만 까닭을 적는다', () => {
+  const note = (status: '공개' | '효과 불분명', lift_low: number, lift_high: number) => oneSidedNote({ status, lift_low, lift_high })
+  expect(note('효과 불분명', 0.027, 0.244)).toContain('모두 늘어난 쪽이지만')
+  expect(note('효과 불분명', -0.05, 0.1)).toBeNull()
+  expect(note('공개', 0.03, 0.25)).toBeNull()
 })
