@@ -20,7 +20,7 @@ export function YearEffects({ years, current }: { years: FestivalItem[]; current
       <ol className="compare compare-years">
         {years.map((item) => (
           <li key={item.event_id} aria-current={item.event_id === current || undefined}>
-            <b>{item.event_id === current ? item.year : <Link to={festivalPath(item.event_id)} state={state}>{item.year}</Link>}</b>
+            <b>{item.event_id === current ? `${item.year}년` : <Link to={festivalPath(item.event_id)} state={state}>{item.year}년</Link>}</b>
             <LiftCell item={item} range={range} />
             <BudgetCell mwon={item.budget_mwon} largest={largest} />
             <StatusBadge status={item.status} lift={item.lift_pct} />

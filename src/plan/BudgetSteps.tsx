@@ -1,4 +1,5 @@
 import type { FestivalItem } from '../api/client'
+import { YearLabel } from '../components'
 import { budget } from '../format'
 import { budgetSpread, hasBudget } from './budgets'
 import { BUDGET_STEPS, intoSteps } from './groups'
@@ -28,7 +29,7 @@ export function BudgetSteps({ items, from }: { items: FestivalItem[]; from?: Fes
       />
       {mine && (
         <p className="step-mine">
-          기준으로 고른 {mine.name} {mine.year}: <b>{budget(mine.budget_mwon)}</b>
+          기준으로 고른 {mine.name} <YearLabel year={mine.year} /> 결산&nbsp;<b>{budget(mine.budget_mwon)}</b>
         </p>
       )}
     </>

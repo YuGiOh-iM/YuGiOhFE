@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
-import { Choices, Loaded } from '../components'
+import { Choices, Loaded, YearLabel } from '../components'
 import { CONDITIONS, planStartPath, toFilter } from '../plan/conditions'
 import { MAX_PICKS, pickedFrom, picksOf, togglePick } from '../plan/picks'
 import { PlanSteps } from '../plan/PlanSteps'
@@ -45,7 +45,7 @@ export function Plan() {
           {from ? (
             <>
               <b>
-                {from.name} {from.year}
+                {from.name} <YearLabel year={from.year} />
               </b>
               의 조건에서 시작했습니다.
             </>
@@ -101,7 +101,7 @@ export function Plan() {
               {picked.map((item) => (
                 <li key={item.event_id}>
                   <button type="button" onClick={() => pick(item.event_id)}>
-                    {item.name} <span className="reference-year">{item.year}년</span> <span aria-hidden="true">×</span>
+                    {item.name} <YearLabel year={item.year} /> <span aria-hidden="true">×</span>
                     <span className="unseen">빼기</span>
                   </button>
                 </li>

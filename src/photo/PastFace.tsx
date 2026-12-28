@@ -1,4 +1,5 @@
 import type { FestivalItem } from '../api/client'
+import { YearLabel } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { budget } from '../format'
 import { PHOTOS, thumbSrc } from './photos'
@@ -14,7 +15,7 @@ export function PastFace({ festival, tag }: { festival: FestivalItem; tag?: stri
       <span>
         {tag && <em>{tag}</em>}
         <b>
-          {festival.name} {festival.year}
+          {festival.name} <YearLabel year={festival.year} />
         </b>
         <small>
           {festival.city}시, {festival.days}일

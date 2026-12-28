@@ -1,3 +1,4 @@
+import { YearLabel } from '../components'
 import { Link } from 'react-router'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
@@ -49,7 +50,7 @@ export function Findings({ rows, sum, city, period, chance, category }: Props) {
                 <span className="findings-photo">
                   {PHOTOS[item.name] ? <img src={thumbSrc(PHOTOS[item.name]!)} alt="" /> : <Ornament date={item.start} />}
                 </span>
-                <b className="findings-name">{item.name} {item.year}</b>
+                <b className="findings-name">{item.name} <YearLabel year={item.year} /></b>
                 <span className="findings-lift">{category || '카드'} 매출 {pct(item.lift_pct)}</span>
                 <small className="findings-range">
                   <span>90% 구간</span>

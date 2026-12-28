@@ -65,6 +65,7 @@ section { margin: 28px 0; }
 .sheet section { padding: 36px 40px 40px; background: #fff; border-radius: 24px; box-shadow: var(--panel-shadow); }
 @media screen {
   .text-accent { color: var(--accent-ink); font-weight: 700; }
+  .year-label { display: inline-block; padding: 0.07em 0.43em; border-radius: 0.29em; background: var(--accent-surface); color: var(--accent-ink); font-size: max(14px, 0.7em); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: normal; line-height: 1.4; text-shadow: none; vertical-align: 0.08em; white-space: nowrap; }
   .text-accent-inverse { color: var(--accent-on-dark); font-weight: 700; }
   .hero h1 { font-weight: 800; font-size: clamp(30px, 3.6vw, 50px); color: #fff3df; text-shadow: 0 2px 8px rgb(40 0 0 / 0.45); }
   .stage[data-view='plan'] .hero h1 { color: #fbfaf3; text-shadow: none; }
@@ -421,7 +422,7 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .spent > strong[data-none] { font-size: 28px; }
 .spent p { margin: 2px 0 0; color: var(--on-red); font-size: 16px; }
 .spent ul { display: grid; gap: 12px; margin: 26px 0 0; padding: 0; list-style: none; }
-.spent li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; color: var(--on-red); font-size: 15px; }
+.spent li { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 10px; align-items: center; color: var(--on-red); font-size: 15px; }
 .spent-bar i { display: block; height: 22px; min-width: 2px; border-radius: 0 5px 5px 0; background: rgb(255 255 255 / 0.42); }
 .spent li:last-child { color: #fff; font-weight: 700; }
 .spent li:last-child i { background: #fff; }
@@ -1075,7 +1076,6 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .case-row { padding-block: 12px; border-top: 1px solid var(--case-line); }
   .case-row[data-picked] { border-radius: 8px; background: #e7f0e6; }
   .reference-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; }
-  .reference-year { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--accent-surface); color: var(--accent-ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.5; white-space: nowrap; }
   .case-title a { color: var(--pine); font-size: 17px; font-weight: 750; text-decoration: none; }
   .case-title .reference-name { text-decoration: underline; text-underline-offset: 3px; }
   .case-title small, .case-effect small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }

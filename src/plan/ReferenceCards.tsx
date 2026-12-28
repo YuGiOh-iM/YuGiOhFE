@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { BudgetCell, LiftCell, liftRange } from '../budget/cells'
-import { StatusBadge } from '../components'
+import { StatusBadge, YearLabel } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { budget, interval } from '../format'
@@ -37,7 +37,7 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
                 </span>
                 <b className="reference-title">
                   <span>{latest.name}</span>
-                  <span className="reference-year">{latest.year}년</span>
+                  <YearLabel year={latest.year} />
                 </b>
                 <small>
                   {latest.city}시{years.length > 1 && ` · 조건이 맞는 해 ${held(years)}`}
@@ -83,7 +83,7 @@ export function ReferenceRows({ items, from, picks, onPick }: Props) {
             <div className="case-title">
               <Link className="reference-title" to={festivalPath(item.event_id)} state={IN_PLAN}>
                 <span className="reference-name">{item.name}</span>
-                <span className="reference-year">{item.year}년</span>
+                <YearLabel year={item.year} />
               </Link>
               <small>{item.city}시 · {caseConditions(item)}</small>
             </div>

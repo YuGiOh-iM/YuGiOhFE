@@ -35,7 +35,7 @@ export function Spent({ year, mwon, change }: Props) {
           [year, mwon] as const,
         ].map(([label, value]) => (
           <li key={label}>
-            <span>{label}</span>
+            <span>{label}년</span>
             <span className="spent-bar" aria-hidden="true">
               <i style={{ width: `${largest > 0 ? (value / largest) * 100 : 0}%` }} />
             </span>

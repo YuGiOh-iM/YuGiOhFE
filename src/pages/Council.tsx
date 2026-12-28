@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import type { FestivalDetail, FestivalItem } from '../api/client'
 import { useFestival, useFestivals, useSummary } from '../api/queries'
-import { Loaded } from '../components'
+import { Loaded, YearLabel } from '../components'
 import { Drawer } from '../Drawer'
 import { EvidenceChart } from '../council/EvidenceChart'
 import { GROUPS, questionsFor, type Basis, type Question } from '../council/questions'
@@ -56,7 +56,7 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
       <CouncilPaper festival={festival} groups={groups} />
       <div className="drawer-head">
         <p>
-          {festival.name} {festival.year}
+          {festival.name} <YearLabel year={festival.year} />
         </p>
         <h2>시의회 예상 질문 {questions.length}개</h2>
       </div>
