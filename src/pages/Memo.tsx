@@ -126,7 +126,7 @@ function MemoFor({ from }: { from: string | null }) {
         <p className="lead">
           {chosen.length > 0 ? chosen.join(', ') : '조건을 고르지 않아 모든 지난 축제와 견줍니다.'}
         </p>
-        <p className="note memo-save-note">초안은 이 브라우저에 자동 저장됩니다. 다른 사람에게 전달하려면 PDF로 저장하세요.</p>
+        <p className="note memo-save-note">초안은 <strong className="text-accent-inverse">이 브라우저에 자동 저장</strong>됩니다. 다른 사람에게 전달하려면 PDF로 저장하세요.</p>
       </div>
 
       <section className="memo-form">
@@ -148,7 +148,7 @@ function MemoFor({ from }: { from: string | null }) {
             {factList(key)}
             {key === 'change' && hasReviewEvidence && (
               <div className="memo-review-evidence" id="review-evidence" ref={reviewEvidence}>
-                <p>후기에서 본 운영 근거</p>
+                <p className="text-accent-inverse">후기에서 본 운영 근거</p>
                 {factList('change', reviewFacts)}
               </div>
             )}

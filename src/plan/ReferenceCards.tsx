@@ -45,7 +45,7 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
                   <strong>결산 {budget(latest.budget_mwon)}</strong>
                   <StatusBadge status={latest.status} lift={latest.lift_pct} />
                 </span>
-                {isEstimated(latest) && <small className="reference-interval">90% 추정 구간 {interval(latest.lift_low, latest.lift_high)}</small>}
+                {isEstimated(latest) && <small className="reference-interval">90% 추정 구간 <span className="text-accent">{interval(latest.lift_low, latest.lift_high)}</span></small>}
               </Link>
               <ReferenceAction item={latest} from={from} picks={picks} onPick={onPick} />
             </li>
@@ -88,7 +88,7 @@ export function ReferenceRows({ items, from, picks, onPick }: Props) {
                 {isEstimated(item) && <strong>{pct(item.lift_pct)}</strong>}
                 <StatusBadge status={item.status} lift={item.lift_pct} />
               </div>
-              {isEstimated(item) && <small>90% 구간 {interval(item.lift_low, item.lift_high)}</small>}
+              {isEstimated(item) && <small>90% 구간 <span className="text-accent">{interval(item.lift_low, item.lift_high)}</span></small>}
             </div>
             <ReferenceAction item={item} from={from} picks={picks} onPick={onPick} />
           </li>

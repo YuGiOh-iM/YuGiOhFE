@@ -27,7 +27,7 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
       <div className="similar-heading">
         <h2 id="similar-result-title">조건에 맞는 지난 축제</h2>
         <p className="similar-count" aria-live="polite">
-          <strong>{count}회차</strong> · 축제 {festivals}개 · 결산 확인 {spent.length}회차
+          <strong>{count}회차</strong> · 축제 {festivals}개 · <span className="text-accent-inverse">결산 확인 {spent.length}회차</span>
         </p>
       </div>
       {count < MIN_DISTRIBUTION_CASES ? (
@@ -35,7 +35,9 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
           {(spent.length > 0 || estimated.length > 0) && (
             <p className="case-note">
               {spent.length > 0 && '결산은 회차별 참고값입니다. '}
-              {estimated.length > 0 && '90% 구간이 0%에 걸치면 매출이 늘었는지 줄었는지 구분하기 어렵습니다.'}
+              {estimated.length > 0 && (
+                <><strong className="text-accent">90% 구간</strong>이 0%에 걸치면 매출이 늘었는지 줄었는지 구분하기 어렵습니다.</>
+              )}
             </p>
           )}
           <ReferenceRows {...referenceProps} />

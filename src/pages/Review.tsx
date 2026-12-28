@@ -64,7 +64,10 @@ export function Review() {
               <aside className="review-highlights" aria-label="내년 운영에 참고할 후기">
                 <ul>
                   {highlights.map(({ sentiment, keyword, count }) => (
-                    <li key={sentiment}><b>{sentiment === '좋았던 점' ? '유지할 점' : '보완할 점'}</b> {keyword} · {count}건 언급</li>
+                    <li key={sentiment}>
+                      <b>{sentiment === '좋았던 점' ? '유지할 점' : '보완할 점'}</b>{' '}
+                      <span className="text-accent">{keyword}</span> · {count}건 언급
+                    </li>
                   ))}
                 </ul>
                 <Link to={`/plan/memo${search}#review-evidence`}>후기 근거를 메모에 넣기</Link>

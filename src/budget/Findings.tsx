@@ -49,7 +49,7 @@ export function Findings({ rows, sum, city, period, chance }: Props) {
                 <b>{item.name} {item.year}</b>
                 <span>
                   카드 매출 {pct(item.lift_pct)}
-                  <small>90% 구간 {interval(item.lift_low, item.lift_high)}</small>
+                  <small>90% 구간 <span className="text-accent">{interval(item.lift_low, item.lift_high)}</span></small>
                 </span>
               </Link>
             </li>

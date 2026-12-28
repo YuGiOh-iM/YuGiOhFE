@@ -13,7 +13,7 @@ export function Effect({ result }: { result: ResultItem }) {
       <p className="effect-line">
         {result.status !== '공개' && effectLine(result)}
         <span>
-          추정 범위 <b>{interval(result.lift_low, result.lift_high)}</b> (90% 구간)
+          추정 범위 <b className="text-accent">{interval(result.lift_low, result.lift_high)}</b> (90% 구간)
         </span>
       </p>
       <Amounts result={result} />
