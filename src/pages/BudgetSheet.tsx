@@ -8,6 +8,7 @@ import { festivalPath } from '../FestivalTable'
 import { budget, budgetChange, interval, pct } from '../format'
 import { SheetPaper } from '../report/SheetPaper'
 import { sameFestival } from '../room/search'
+import { viewOf } from '../room/view'
 import { BUDGET_CHOICES, OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
 import { checksFor, dependsOnMethod } from '../sheet/checks'
@@ -36,7 +37,10 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const [opinion, setOpinion] = useOpinion(festival.event_id)
   // 예상 질문 창이 열려 있으면 그 문서를 인쇄한다
   const asking = useMatch('/festivals/:eventId/questions') !== null
-  const { state } = useLocation()
+  const location = useLocation()
+  const { state } = location
+  // 기획하다가 참고로 연 검토서에서 새 기획을 또 시작하게 하지 않는다.
+  const planning = viewOf(location) === 'plan'
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
@@ -45,7 +49,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
       <div className="hero">
         <p className="hero-top">
           <Link to={`/budget?city=${encodeURIComponent(festival.city)}`}>{festival.city}시 축제와 비교하기</Link>
-          <Link to={`${festivalPath(festival.event_id)}/review`}>이 축제로 내년 기획하기</Link>
+          {!planning && <Link to={`${festivalPath(festival.event_id)}/review`}>이 축제로 내년 기획하기</Link>}
           <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>홈에서 보기</Link>
         </p>
         <p className="hero-name">
@@ -171,15 +175,17 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         </ul>
       </section>
       <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} />
-      <section className="next-step">
-        <div>
-          <h2>내년에도 이 축제를 준비하나요?</h2>
-          <p>언제, 어디에서 더 썼는지 돌아보고, 비슷한 축제를 찾아 기획 메모까지 씁니다.</p>
-        </div>
-        <Link className="open" to={`${festivalPath(festival.event_id)}/review`}>
-          이 축제로 내년 기획하기
-        </Link>
-      </section>
+      {!planning && (
+        <section className="next-step">
+          <div>
+            <h2>내년에도 이 축제를 준비하나요?</h2>
+            <p>언제, 어디에서 더 썼는지 돌아보고, 비슷한 축제를 찾아 기획 메모까지 씁니다.</p>
+          </div>
+          <Link className="open" to={`${festivalPath(festival.event_id)}/review`}>
+            이 축제로 내년 기획하기
+          </Link>
+        </section>
+      )}
     </article>
   )
 }

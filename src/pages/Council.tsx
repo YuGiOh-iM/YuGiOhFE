@@ -3,6 +3,7 @@ import type { FestivalDetail, FestivalItem } from '../api/client'
 import { useFestival, useFestivals, useSummary } from '../api/queries'
 import { Loaded } from '../components'
 import { Drawer } from '../Drawer'
+import { EvidenceChart, HOW_TO_READ } from '../council/EvidenceChart'
 import { GROUPS, questionsFor, type Question } from '../council/questions'
 import { CouncilPaper } from '../report/CouncilPaper'
 import { sameFestival } from '../room/search'
@@ -61,6 +62,7 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
         <p>
           시의회가 이 축제의 예산을 심의할 때 나올 만한 질문입니다. 실제 회의록이 아니라 분석 결과를 보고 만들었습니다.
         </p>
+        <p>{HOW_TO_READ}</p>
         <button type="button" onClick={() => window.print()}>
           질문과 답변 PDF로 저장
         </button>
@@ -81,7 +83,7 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
   )
 }
 
-const Answer = ({ item: { question, answer, evidence, prepare } }: { item: Question }) => (
+const Answer = ({ item: { question, answer, chart, evidence, prepare } }: { item: Question }) => (
   <li>
     <h4 className="council-ask">
       <i>질문</i>
@@ -90,14 +92,17 @@ const Answer = ({ item: { question, answer, evidence, prepare } }: { item: Quest
     <div className="council-answer">
       <i>답변</i>
       <p>{answer}</p>
-      {evidence.length > 0 && (
+      {(chart || evidence.length > 0) && (
         <div className="council-more">
           <b>근거</b>
-          <ul>
-            {evidence.map((text) => (
-              <li key={text}>{text}</li>
-            ))}
-          </ul>
+          {chart && <EvidenceChart chart={chart} />}
+          {evidence.length > 0 && (
+            <ul>
+              {evidence.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       {prepare && (

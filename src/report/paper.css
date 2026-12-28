@@ -76,6 +76,26 @@
   .paper-part:has(.paper-council) { break-inside: auto; }
   .paper-council li { padding: 2mm 0; border-top: 0.2mm solid #cfc9ca; break-inside: avoid; }
   .paper-council h3 { margin: 0; font-size: 10.5pt; line-height: 1.5; }
+  .paper-council .lift-rows { margin: 1mm 0; }
+  .paper-council .lift-axis, .paper-council .lift-rows li { grid-template-columns: 46mm 1fr 40mm; gap: 0 5mm; padding: 0; }
+  .paper-council .lift-axis { margin: 0; font-size: 8pt; }
+  .paper-council .lift-axis > span { grid-column: 2; height: 4.5mm; }
+  .paper-council .lift-rows li { min-height: 8mm; font-size: 9pt; }
+  .paper-council .lift-rows .lift-plot { grid-area: auto; min-height: 7mm; }
+  .paper-council .lift-rows .lift-plot i { top: calc(50% - 0.6mm); height: 1.2mm; }
+  .paper-council .lift-rows .lift-plot b { top: calc(50% - 1.6mm); width: 3.2mm; height: 3.2mm; margin-left: -1.6mm; }
+  .paper-council .lift-rows small { font-size: 8pt; }
+  .paper-council .lift-value { text-align: right; }
+  .paper-council .lift-value strong { display: inline; margin-right: 1.5mm; font-size: 9.5pt; }
+  .paper-council .lift-value small { display: inline; }
+  .paper-council .chance { gap: 4mm; margin: 1.5mm 0; }
+  .paper-council .chance > span { grid-template-columns: repeat(50, 1.7mm); gap: 0.6mm; }
+  .paper-council .chance i { width: 1.7mm; height: 1.7mm; background: #d3d0c8; }
+  .paper-council .chance i[data-hit] { background: var(--red); }
+  .paper-council .chance strong { display: inline; font-size: 9.5pt; }
+  .paper-council .ratio-rows li { grid-template-columns: 34mm 1fr 14mm; min-height: 5mm; padding: 0; border: 0; font-size: 9pt; }
+  .paper-council .ratio-bar i { display: block; height: 2.6mm; background: var(--grey); }
+  .paper-council .ratio-rows li:last-child i { background: var(--green); }
   .paper-council small { display: block; font-size: 8.5pt; color: var(--muted); }
   .paper-council b { color: var(--ink); }
 
