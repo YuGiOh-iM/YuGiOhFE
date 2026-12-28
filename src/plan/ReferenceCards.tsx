@@ -4,7 +4,7 @@ import type { FestivalItem } from '../api/client'
 import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
-import { budget, interval } from '../format'
+import { budget, interval, pct } from '../format'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import { groupFestivals, groupKey, held } from '../room/search'
 import { IN_PLAN } from '../room/view'
@@ -21,7 +21,6 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
   const [all, setAll] = useState(false)
   const clear = ({ latest }: { latest: FestivalItem }) => Number(latest.status === '공개')
   const groups = groupFestivals(items).sort((a, b) => clear(b) - clear(a) || b.latest.start.localeCompare(a.latest.start))
-  const full = picks.length >= MAX_PICKS
   return (
     <>
       <ul className="chooser-cards reference-cards">
@@ -48,20 +47,7 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
                 </span>
                 {isEstimated(latest) && <small className="reference-interval">90% 추정 구간 {interval(latest.lift_low, latest.lift_high)}</small>}
               </Link>
-              {latest.event_id === from ? (
-                <p className="reference-from">처음에 고른 축제</p>
-              ) : (
-                <button
-                  type="button"
-                  className="reference-pick"
-                  aria-pressed={picked}
-                  aria-label={`${latest.name} ${latest.year} 참고하기`}
-                  disabled={full && !picked}
-                  onClick={() => onPick(latest.event_id)}
-                >
-                  {picked ? '✓ 참고함' : '참고하기'}
-                </button>
-              )}
+              <ReferenceAction item={latest} from={from} picks={picks} onPick={onPick} />
             </li>
           )
         })}
@@ -72,5 +58,59 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
         </button>
       )}
     </>
+  )
+}
+
+/** 회차가 적을 때 이름, 근거, 선택을 한 줄에서 비교한다. */
+export function ReferenceRows({ items, from, picks, onPick }: Props) {
+  return (
+    <>
+      <div className="case-columns" aria-hidden="true">
+        <span>축제 회차</span>
+        <span>공시 결산</span>
+        <span>카드 매출 변화 추정</span>
+        <span>기획 메모</span>
+      </div>
+      <ul className="case-list">
+        {items.map((item) => (
+          <li key={item.event_id} className="case-row" data-picked={picks.includes(item.event_id) || undefined}>
+            <div className="case-title">
+              <Link to={festivalPath(item.event_id)} state={IN_PLAN}>{item.name} {item.year}</Link>
+              <small>{item.city}시 · {caseConditions(item)}</small>
+            </div>
+            <div className="case-budget">
+              <span className="case-field">공시 결산</span>
+              {item.budget_mwon === null ? <span>공시 없음</span> : <strong>{budget(item.budget_mwon)}</strong>}
+            </div>
+            <div className="case-effect">
+              <span className="case-field">카드 매출 변화 추정</span>
+              <div>
+                {isEstimated(item) && <strong>{pct(item.lift_pct)}</strong>}
+                <StatusBadge status={item.status} lift={item.lift_pct} />
+              </div>
+              {isEstimated(item) && <small>90% 구간 {interval(item.lift_low, item.lift_high)}</small>}
+            </div>
+            <ReferenceAction item={item} from={from} picks={picks} onPick={onPick} />
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function ReferenceAction({ item, from, picks, onPick }: Omit<Props, 'items'> & { item: FestivalItem }) {
+  if (item.event_id === from) return <p className="reference-from">기준으로 고른 회차</p>
+  const picked = picks.includes(item.event_id)
+  return (
+    <button
+      type="button"
+      className="reference-pick"
+      aria-pressed={picked}
+      aria-label={`${item.name} ${item.year} 참고하기`}
+      disabled={picks.length >= MAX_PICKS && !picked}
+      onClick={() => onPick(item.event_id)}
+    >
+      {picked ? '✓ 참고함' : '참고하기'}
+    </button>
   )
 }

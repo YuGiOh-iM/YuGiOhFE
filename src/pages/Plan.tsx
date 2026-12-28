@@ -1,17 +1,11 @@
 import { Link, useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Choices, Loaded } from '../components'
-import { BudgetDots } from '../plan/BudgetDots'
-import { hasBudget } from '../plan/budgets'
 import { CONDITIONS, planStartPath, toFilter } from '../plan/conditions'
-import { LiftDots } from '../plan/LiftDots'
 import { MAX_PICKS, pickedFrom, picksOf, togglePick } from '../plan/picks'
 import { PlanSteps } from '../plan/PlanSteps'
-import { ReferenceCards } from '../plan/ReferenceCards'
-import { Tag } from '../plan/Tag'
-import { groupKey } from '../room/search'
+import { SimilarResults } from '../plan/SimilarResults'
 
-const FEW = 5
 const ALL = {}
 
 export function Plan() {
@@ -42,7 +36,7 @@ export function Plan() {
   })
 
   return (
-    <article className="sheet chalk">
+    <article className="sheet chalk similar-plan">
       <div className="hero">
         <PlanSteps current={1} from={params.get('from')} search={params.toString()} />
         <h1>어떤 조건의 축제인가요?</h1>
@@ -93,33 +87,7 @@ export function Plan() {
               </button>
             </div>
           ) : (
-            <>
-              <p className="similar-count" aria-live="polite">
-                조건에 맞는 {data.count}회차 · 축제 {new Set(data.items.map(groupKey)).size}개 · 결산 확인 {data.items.filter(hasBudget).length}회차
-              </p>
-              <div className="past-look">
-                <section>
-                  <h2>
-                    <Tag icon="budget">비슷한 축제는 보통 얼마를 썼을까요?</Tag>
-                  </h2>
-                  <BudgetDots items={data.items} picks={picks} from={from} />
-                </section>
-                <section>
-                  <h2>
-                    <Tag icon="sales">매출은 얼마나 달라졌을까요?</Tag>
-                  </h2>
-                  <LiftDots items={data.items} picks={picks} />
-                </section>
-                <p className="note">점 하나가 축제 하나입니다. 점을 가리키면 이름이 나오고, 흰 테두리는 참고하려고 고른 축제입니다.</p>
-              </div>
-              <section>
-                <h2>참고할 축제를 골라 보세요</h2>
-                <p className="note" aria-live="polite">
-                  {data.count < FEW && '사례가 적으니 참고용으로 보세요. '}판정이 분명한 축제부터 놓았고, 같은 축제는 조건에 맞는 최신 회차를 보여 줍니다. 카드를 누르면 검토서가 열립니다.
-                </p>
-                <ReferenceCards items={data.items} from={from?.event_id} picks={picks} onPick={pick} />
-              </section>
-            </>
+            <SimilarResults data={data} from={from} picks={picks} onPick={pick} />
           )
         }
       </Loaded>

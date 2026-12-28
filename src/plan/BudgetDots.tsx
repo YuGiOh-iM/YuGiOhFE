@@ -45,7 +45,7 @@ export function BudgetDots({ items, picks, from }: { items: FestivalItem[]; pick
       <figcaption>
         <span>
           <i data-tone="usual" />
-          {middle ? `${spent.length}건 가운데 절반이 쓴 범위` : `결산이 있는 축제가 ${spent.length}건뿐이라 참고만 하세요`}
+          {middle ? `결산을 확인한 ${spent.length}회차의 가운데 절반` : `결산이 있는 축제가 ${spent.length}건뿐이라 참고만 하세요`}
         </span>
         {mine && (
           <span>

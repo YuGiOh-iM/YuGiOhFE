@@ -20,7 +20,7 @@ export function LiftDots({ items, picks }: { items: FestivalItem[]; picks: strin
   return (
     <figure className="dot-figure">
       <p className="dot-answer">
-        {estimated.length}건 중 {count('증가 추정')}건 증가
+        {estimated.length}회차 중 {count('증가 추정')}건 증가 추정
       </p>
       <p className="unseen">
         매출 효과 추정 {interval(dots[0]!.item.lift_pct, dots.at(-1)!.item.lift_pct)}. {tally(items)}
