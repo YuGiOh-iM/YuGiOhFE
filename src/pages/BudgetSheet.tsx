@@ -144,7 +144,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
       {detail.nearby && (
         <section>
           <h2>옆 동네 손님이 옮겨 온 걸까요?</h2>
-          <Nearby nearby={detail.nearby} />
+          <Nearby nearby={detail.nearby} host={total} />
         </section>
       )}
 
