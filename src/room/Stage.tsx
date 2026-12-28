@@ -4,15 +4,11 @@ import type { FestivalItem } from '../api/client'
 import { useFestivals } from '../api/queries'
 import { Back } from './Back'
 import { FestivalRoom } from './FestivalRoom'
-import type { View } from './room'
 import { Welcome } from './Welcome'
 import { type FestivalGroup, groupFestivals, groupKey, matches } from './search'
+import { viewOf } from './view'
 
 const ALL = {}
-
-/** 돌아보기는 축제 주소 아래에 있지만 기획의 첫 단계다. */
-export const viewOf = (pathname: string): View =>
-  pathname === '/' ? 'tree' : /^\/plan|\/review$/.test(pathname) ? 'plan' : 'budget'
 
 export type Finder = {
   festivals: ReturnType<typeof useFestivals>
@@ -35,7 +31,7 @@ export const useFinder = () => useOutletContext<Finder>()
  * 첫 화면은 트리 앞이고, 예산 검토와 축제 기획은 벽에 걸린 보드 앞이다.
  */
 export function Stage({ footer }: { footer: ReactNode }) {
-  const view = viewOf(useLocation().pathname)
+  const view = viewOf(useLocation())
   const navigate = useNavigate()
   const festivals = useFestivals(ALL)
   const items = festivals.data?.items

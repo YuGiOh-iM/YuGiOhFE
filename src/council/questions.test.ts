@@ -31,7 +31,7 @@ test('증가로 판정한 축제는 추정과 구간으로 답한다', () => {
   const found = ask(detail(), '예산을 쓴 효과')!
   expect(found.basis).toBe('known')
   expect(found.answer).toContain('26.0% 늘어난')
-  expect(found.evidence[0]).toContain('+12.0% ~ +45.0%')
+  expect(found.chart).toMatchObject({ kind: 'lift', rows: [{ lift_pct: 0.26, range: [0.12, 0.45], status: '공개' }] })
 })
 
 test('감소로 판정한 축제는 줄었다고 답한다', () => {

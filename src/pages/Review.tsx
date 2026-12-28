@@ -7,6 +7,7 @@ import { pctPoint } from '../format'
 import { planPath } from '../plan/conditions'
 import { PlanSteps } from '../plan/PlanSteps'
 import { headline } from '../review/headline'
+import { IN_PLAN } from '../room/view'
 
 const QUESTIONS = [
   ['시간대', '평소보다 언제 더 썼을까요?'],
@@ -26,7 +27,10 @@ export function Review() {
           <div className="hero">
             <PlanSteps current={0} from={eventId} search={planPath(festival).split('?')[1]!} />
             <p className="hero-top">
-              <Link to={festivalPath(eventId)}>예산 검토서 보기</Link>
+              <Link to="/plan">다른 축제 고르기</Link>
+              <Link to={festivalPath(eventId)} state={IN_PLAN}>
+                예산 검토서 보기
+              </Link>
             </p>
             <p className="hero-name">
               <b>

@@ -1,4 +1,5 @@
 import type { FestivalItem } from '../api/client'
+import { EvidenceChart, HOW_TO_READ } from '../council/EvidenceChart'
 import type { Question } from '../council/questions'
 import { budget } from '../format'
 import { statusLabel } from '../options'
@@ -18,13 +19,15 @@ export const CouncilPaper = ({ festival, groups }: Props) => (
       ['매출 효과', statusLabel(festival.status, festival.lift_pct)],
     ]}
   >
+    <p className="paper-note">{HOW_TO_READ}</p>
     {groups.map(({ title, items }) => (
       <Part key={title} title={title}>
         <ul className="paper-council">
-          {items.map(({ question, answer, evidence, prepare }) => (
+          {items.map(({ question, answer, chart, evidence, prepare }) => (
             <li key={question}>
               <h3>{question}</h3>
               <p>{answer}</p>
+              {chart && <EvidenceChart chart={chart} />}
               {evidence.map((text) => (
                 <small key={text}>{text}</small>
               ))}

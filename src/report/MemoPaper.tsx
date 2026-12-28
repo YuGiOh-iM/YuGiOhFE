@@ -14,16 +14,21 @@ type Props = {
   name: string
   /** 기획자가 적은 칸만 */
   written: readonly (readonly [label: string, text: string])[]
+  /** 기획자가 내린 결론. 회의에서 먼저 보도록 맨 위에 싣는다. */
+  conclusion: string
   params: URLSearchParams
   past: FestivalItem | undefined
   similar: SimilarResponse | undefined
+  /** 참고하려고 고른 축제. 없으면 최근에 열린 비슷한 축제를 싣는다. */
+  picked: FestivalItem[]
   opinion: Opinion
 }
 
 /** 기획자가 적은 내용에 지난 축제의 근거를 붙인 기획 메모 */
-export function MemoPaper({ name, written, params, past, similar, opinion }: Props) {
+export function MemoPaper({ name, written, conclusion, params, past, similar, picked, opinion }: Props) {
   const recent = similar?.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS) ?? []
-  const position = liftScale(recent.filter(isEstimated))
+  const rows = picked.length ? picked : recent
+  const position = liftScale(rows.filter(isEstimated))
   return (
     <Paper
       kind="축제 기획 메모"
@@ -33,6 +38,11 @@ export function MemoPaper({ name, written, params, past, similar, opinion }: Pro
         options.find(([value]) => value === params.get(key))?.[1] ?? '정하지 않음',
       ])}
     >
+      {conclusion && (
+        <Part title="결론">
+          <p className="paper-conclusion">{conclusion}</p>
+        </Part>
+      )}
       {written.length > 0 && (
         <Part title="기획 내용">
           <dl className="paper-written">
@@ -63,20 +73,27 @@ export function MemoPaper({ name, written, params, past, similar, opinion }: Pro
       )}
       {similar && (
         <Part title="조건이 비슷한 지난 축제">
-          {similar.count === 0 ? (
+          {similar.count === 0 && picked.length === 0 ? (
             <p>조건이 모두 맞는 지난 축제가 없습니다.</p>
           ) : (
             <>
-              <p>
-                {similar.count}건의 결산 가운데 값은 <b>{budget(similar.budget_median_mwon)}</b>입니다.
-                {similar.lift_min !== null && similar.lift_max !== null && (
-                  <>
-                    {' '}
-                    효과를 추정한 {similar.analyzed_count}건은 매출이 <b>{interval(similar.lift_min, similar.lift_max)}</b>{' '}
-                    달라진 것으로 추정됐습니다({tally(similar.items)}).
-                  </>
-                )}
-              </p>
+              {similar.count > 0 && (
+                <p>
+                  {similar.count}건의 결산 가운데 값은 <b>{budget(similar.budget_median_mwon)}</b>입니다.
+                  {similar.lift_min !== null && similar.lift_max !== null && (
+                    <>
+                      {' '}
+                      효과를 추정한 {similar.analyzed_count}건은 매출이 <b>{interval(similar.lift_min, similar.lift_max)}</b>{' '}
+                      달라진 것으로 추정됐습니다({tally(similar.items)}).
+                    </>
+                  )}
+                </p>
+              )}
+              {picked.length > 0 && (
+                <p>
+                  <b>참고하려고 고른 축제</b>
+                </p>
+              )}
               <table>
                 <thead>
                   <tr>
@@ -86,7 +103,7 @@ export function MemoPaper({ name, written, params, past, similar, opinion }: Pro
                   </tr>
                 </thead>
                 <tbody>
-                  {recent.map((item) => (
+                  {rows.map((item) => (
                     <tr key={item.event_id}>
                       <td>
                         <b>
@@ -105,7 +122,7 @@ export function MemoPaper({ name, written, params, past, similar, opinion }: Pro
             </>
           )}
           <p className="paper-note">
-            {similar.count > ROWS && `최근 ${ROWS}건만 적었습니다. `}지난 축제의 추정 결과이며, 새 축제의 매출을 예측한
+            {picked.length === 0 && similar.count > ROWS && `최근 ${ROWS}건만 적었습니다. `}지난 축제의 추정 결과이며, 새 축제의 매출을 예측한
             값이 아닙니다.
           </p>
         </Part>

@@ -3,6 +3,7 @@ import type { FestivalDetail, FestivalItem } from '../api/client'
 import { useFestival, useFestivals, useSummary } from '../api/queries'
 import { Loaded } from '../components'
 import { Drawer } from '../Drawer'
+import { EvidenceChart, HOW_TO_READ } from '../council/EvidenceChart'
 import { GROUPS, questionsFor, type Question } from '../council/questions'
 import { CouncilPaper } from '../report/CouncilPaper'
 import { sameFestival } from '../room/search'
@@ -61,8 +62,9 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
         <p>
           시의회가 이 축제의 예산을 심의할 때 나올 만한 질문입니다. 실제 회의록이 아니라 분석 결과를 보고 만들었습니다.
         </p>
+        <p>{HOW_TO_READ}</p>
         <button type="button" onClick={() => window.print()}>
-          인쇄하거나 PDF로 저장
+          질문과 답변 PDF로 저장
         </button>
       </div>
       {groups.map(({ basis, title, items }) => (
@@ -81,22 +83,33 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
   )
 }
 
-const Answer = ({ item: { question, answer, evidence, prepare } }: { item: Question }) => (
+const Answer = ({ item: { question, answer, chart, evidence, prepare } }: { item: Question }) => (
   <li>
-    <h4>{question}</h4>
-    <div>
+    <h4 className="council-ask">
+      <i>질문</i>
+      <span>{question}</span>
+    </h4>
+    <div className="council-answer">
+      <i>답변</i>
       <p>{answer}</p>
-      {evidence.length > 0 && (
-        <ul>
-          {evidence.map((text) => (
-            <li key={text}>{text}</li>
-          ))}
-        </ul>
+      {(chart || evidence.length > 0) && (
+        <div className="council-more">
+          <b>근거</b>
+          {chart && <EvidenceChart chart={chart} />}
+          {evidence.length > 0 && (
+            <ul>
+              {evidence.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
       {prepare && (
-        <p className="council-prepare">
-          <b>따로 준비할 자료</b> {prepare}
-        </p>
+        <div className="council-more" data-kind="prepare">
+          <b>따로 준비할 자료</b>
+          <p>{prepare}</p>
+        </div>
       )}
     </div>
   </li>

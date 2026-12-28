@@ -55,7 +55,7 @@ export function OpinionForm({ title, opinion, onChange, choices }: Props) {
       <div className="opinion-end">
         <p className="note">적은 내용은 이 브라우저에만 저장되고 PDF에 함께 담깁니다. 서버로 보내지 않습니다.</p>
         <button type="button" className="open" onClick={() => window.print()}>
-          인쇄하거나 PDF로 저장
+          의견까지 담아 PDF로 저장
         </button>
       </div>
     </section>

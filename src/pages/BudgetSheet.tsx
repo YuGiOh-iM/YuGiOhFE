@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Link, Outlet, useMatch, useParams } from 'react-router'
+import { Link, Outlet, useLocation, useMatch, useParams } from 'react-router'
 import type { FestivalDetail } from '../api/client'
 import { changeFrom } from '../budget/compare'
 import { useFestival, useFestivals } from '../api/queries'
@@ -8,12 +8,13 @@ import { festivalPath } from '../FestivalTable'
 import { budget, budgetChange, interval, pct } from '../format'
 import { SheetPaper } from '../report/SheetPaper'
 import { sameFestival } from '../room/search'
+import { viewOf } from '../room/view'
 import { BUDGET_CHOICES, OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
 import { checksFor, dependsOnMethod } from '../sheet/checks'
+import { Effect } from '../sheet/Effect'
 import { Nearby } from '../sheet/Nearby'
 import { YearHistory } from '../sheet/YearHistory'
-import { Split } from '../Split'
 
 // 그래프 도구가 커서 검토서를 열 때만 받는다.
 const DailyChart = lazy(() => import('../sheet/DailyChart'))
@@ -36,6 +37,10 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const [opinion, setOpinion] = useOpinion(festival.event_id)
   // 예상 질문 창이 열려 있으면 그 문서를 인쇄한다
   const asking = useMatch('/festivals/:eventId/questions') !== null
+  const location = useLocation()
+  const { state } = location
+  // 기획하다가 참고로 연 검토서에서 새 기획을 또 시작하게 하지 않는다.
+  const planning = viewOf(location) === 'plan'
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
@@ -44,7 +49,8 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
       <div className="hero">
         <p className="hero-top">
           <Link to={`/budget?city=${encodeURIComponent(festival.city)}`}>{festival.city}시 축제와 비교하기</Link>
-          <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>트리에서 보기</Link>
+          {!planning && <Link to={`${festivalPath(festival.event_id)}/review`}>이 축제로 내년 기획하기</Link>}
+          <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>홈에서 보기</Link>
         </p>
         <p className="hero-name">
           <b>
@@ -65,15 +71,8 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         )}
 
         {total && (
-          <div className="answer">
-            <div>
-              <Split result={total} />
-              {total.lift_pct > 0 && total.naive_pct > total.lift_pct && (
-                <p className="note">
-                  막대 전체가 축제 전보다 늘어난 매출이고, 오른쪽 부분이 그중 축제 덕분으로 추정되는 몫입니다.
-                </p>
-              )}
-            </div>
+          <div className="result">
+            <Effect result={total} />
             <dl className="amounts">
               <div>
                 <dt>이 해의 결산</dt>
@@ -89,12 +88,21 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           </div>
         )}
         <p className="hero-actions">
-          <Link to={`${festivalPath(festival.event_id)}/questions`}>시의회 예상 질문 보기</Link>
           <button type="button" onClick={() => window.print()}>
-            인쇄하거나 PDF로 저장
+            검토서 PDF로 저장
           </button>
         </p>
       </div>
+
+      <section className="next-step">
+        <div>
+          <h2>시의회 예산 심의에서 무엇을 물을까요?</h2>
+          <p>이 축제의 예산을 두고 나올 만한 질문과, 근거를 붙인 답을 미리 준비하세요.</p>
+        </div>
+        <Link className="open" to={`${festivalPath(festival.event_id)}/questions`} state={state}>
+          예상 질문과 답변 보기
+        </Link>
+      </section>
 
       {daily.length > 0 && (
         <section>
@@ -140,7 +148,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
       {detail.nearby && (
         <section>
           <h2>옆 동네 손님이 옮겨 온 걸까요?</h2>
-          <Nearby nearby={detail.nearby} />
+          <Nearby nearby={detail.nearby} host={total} />
         </section>
       )}
 
@@ -167,24 +175,17 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         </ul>
       </section>
       <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} />
-      <section className="next-step">
-        <div>
-          <h2>시의회 예산 심의에서 무엇을 물을까요?</h2>
-          <p>이 축제의 예산을 두고 나올 만한 질문과, 근거를 붙인 답을 미리 준비하세요.</p>
-        </div>
-        <Link className="open" to={`${festivalPath(festival.event_id)}/questions`}>
-          예상 질문과 답변 보기
-        </Link>
-      </section>
-      <section className="next-step">
-        <div>
-          <h2>언제, 어디에서 더 썼을까요?</h2>
-          <p>시간대, 업종, 연령, 성별로 축제 때의 소비 모습을 살펴보세요.</p>
-        </div>
-        <Link className="open" to={`${festivalPath(festival.event_id)}/review`}>
-          이 축제 돌아보기
-        </Link>
-      </section>
+      {!planning && (
+        <section className="next-step">
+          <div>
+            <h2>내년에도 이 축제를 준비하나요?</h2>
+            <p>언제, 어디에서 더 썼는지 돌아보고, 비슷한 축제를 찾아 기획 메모까지 씁니다.</p>
+          </div>
+          <Link className="open" to={`${festivalPath(festival.event_id)}/review`}>
+            이 축제로 내년 기획하기
+          </Link>
+        </section>
+      )}
     </article>
   )
 }

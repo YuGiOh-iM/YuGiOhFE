@@ -1,18 +1,28 @@
 import type { FestivalDetail, FestivalItem } from '../api/client'
-import { budget, interval, pct, period } from '../format'
+import { budget, period } from '../format'
 import { statusLabel, verdict } from '../options'
+import type { LiftRow } from '../plan/LiftRows'
 import { isEstimated, type Estimated } from '../plan/scale'
 import { dependsOnMethod } from '../sheet/checks'
-import { MEANING } from '../sheet/Nearby'
+import { MEANING, nearbyRows } from '../sheet/nearby-rows'
 
 /** 이 자료로 어디까지 답할 수 있는지 */
 export type Basis = 'known' | 'partly' | 'unknown'
+
+/** 근거를 그릴 값. 그림에 숫자도 적으므로 같은 숫자를 `evidence`에 되풀이하지 않는다. */
+export type Chart =
+  | { kind: 'lift'; rows: LiftRow[] }
+  /** 우연히 그만큼 달라진 비율 */
+  | { kind: 'chance'; ratio: number }
+  /** 매출에서 차지한 비중 */
+  | { kind: 'share'; rows: { name: string; ratio: number }[] }
 
 export type Question = {
   basis: Basis
   question: string
   /** 회의에서 그대로 읽을 수 있는 답 */
   answer: string
+  chart?: Chart
   evidence: string[]
   /** 이 자료로 답할 수 없는 부분을 채우려면 따로 준비할 것 */
   prepare?: string
@@ -28,7 +38,13 @@ type Source = {
 
 const size = (ratio: number) => `${Math.abs(ratio * 100).toFixed(1)}%`
 const share = (ratio: number) => `${(ratio * 100).toFixed(1)}%`
-const lift = (item: Estimated) => `${pct(item.lift_pct)} (90% 구간 ${interval(item.lift_low, item.lift_high)})`
+const liftRow = (name: string, item: Pick<Estimated, 'status' | 'lift_pct' | 'lift_low' | 'lift_high'>, note?: string): LiftRow => ({
+  name,
+  note,
+  lift_pct: item.lift_pct,
+  range: [item.lift_low, item.lift_high],
+  status: item.status,
+})
 const totalOf = ({ results }: FestivalDetail) => results.find(({ category }) => category === '전체')
 
 /**
@@ -68,15 +84,14 @@ function effect({ detail }: Source): Question {
       prepare: '방문객 조사나 상인 설문처럼 카드 매출이 아닌 성과 자료',
     }
   }
-  const evidence = [
-    `축제가 없었을 때와 견준 매출 ${pct(total.lift_pct)}, 90% 구간 ${interval(total.lift_low, total.lift_high)}`,
-    ...overlaps.filter(({ kind }) => kind === '데이터 기간').map(({ note }) => note),
-  ]
+  const chart: Chart = { kind: 'lift', rows: [liftRow('축제가 없었을 때와 비교', total)] }
+  const evidence = overlaps.filter(({ kind }) => kind === '데이터 기간').map(({ note }) => note)
   if (festival.status === '효과 불분명') {
     return {
       basis: 'partly',
       question,
       answer: '매출이 늘었다고도 줄었다고도 말하기 어렵습니다. 효과가 없었다는 뜻은 아닙니다.',
+      chart,
       evidence: [
         ...evidence,
         total.lift_low <= 0 && total.lift_high >= 0
@@ -92,6 +107,7 @@ function effect({ detail }: Source): Question {
     answer:
       `축제가 없었을 때보다 매출이 ${size(total.lift_pct)} ${total.lift_pct < 0 ? '줄어든' : '늘어난'} 것으로 추정됩니다.` +
       (unsure ? ' 다만 다른 계산 방법으로는 같은 판정이 나오지 않아 단정할 수는 없습니다.' : ''),
+    chart,
     evidence,
   }
 }
@@ -104,10 +120,11 @@ function beforeAfter({ detail }: Source): Question | null {
     basis: 'known',
     question: `축제 직전 7일보다 매출이 ${change}는 숫자를 그대로 써도 됩니까?`,
     answer: '그대로 쓰면 안 됩니다. 요일과 연휴처럼 축제가 아닌 이유로 달라진 매출이 섞일 수 있습니다.',
-    evidence: [
-      `직전 7일 평균과 비교 ${pct(total.naive_pct)}`,
-      `축제가 없었을 때와 비교 ${pct(total.lift_pct)} (90% 구간 ${interval(total.lift_low, total.lift_high)})`,
-    ],
+    chart: {
+      kind: 'lift',
+      rows: [{ name: '직전 7일 평균과 비교', lift_pct: total.naive_pct }, liftRow('축제가 없었을 때와 비교', total)],
+    },
+    evidence: [],
   }
 }
 
@@ -118,6 +135,7 @@ function byChance({ detail, chance }: Source): Question | null {
     basis: 'known',
     question: `매출이 ${total.lift_pct < 0 ? '줄어든' : '늘어난'} 것은 우연 아닙니까?`,
     answer: '축제가 없던 동에서는 이만한 차이가 드물었습니다. 그래도 우연일 가능성이 아예 없지는 않습니다.',
+    chart: { kind: 'chance', ratio: total.p_value },
     evidence: [
       `축제가 없던 다른 동을 같은 방법으로 계산했을 때 이만큼 ${total.lift_pct < 0 ? '줄어든' : '늘어난'} 경우는 ${share(total.p_value)}입니다.`,
       ...(chance
@@ -207,7 +225,8 @@ function alreadyChanging({ detail }: Source): Question | null {
 
 function neighbours({ detail }: Source): Question | null {
   const { nearby } = detail
-  if (!totalOf(detail)) return null
+  const total = totalOf(detail)
+  if (!total) return null
   const question = '옆 동네 손님을 데려온 것뿐 아닙니까?'
   if (!nearby) {
     return {
@@ -222,10 +241,8 @@ function neighbours({ detail }: Source): Question | null {
     basis: nearby.verdict === '늘었다' ? 'known' : 'partly',
     question,
     answer: MEANING[nearby.verdict],
-    evidence: [
-      `옆 동네 합계 ${pct(nearby.change_pct)} (90% 구간 ${interval(nearby.change_low, nearby.change_high)})`,
-      `축제가 열린 동과 합치면 ${pct(nearby.combined_pct)} (90% 구간 ${interval(nearby.combined_low, nearby.combined_high)})`,
-    ],
+    chart: { kind: 'lift', rows: nearbyRows(nearby, total) },
+    evidence: [],
   }
 }
 
@@ -247,11 +264,10 @@ function otherYears({ years }: Source): Question | null {
       confirmed.length === 0
         ? `판정한 ${judged.length}개 해 모두 늘었는지 줄었는지 뚜렷하지 않았습니다.`
         : `판정한 ${judged.length}개 해 가운데 ${parts.join(', ')} 추정됩니다.${unclear > 0 ? ` 나머지 ${unclear}개 해는 뚜렷하지 않았습니다.` : ''}`,
-    evidence: [
-      ...judged.map((item) => `${item.year}년 ${statusLabel(item.status, item.lift_pct)}, ${lift(item)}`),
-      // 목록에는 방법에 따라 판정이 달라지는지가 없어, 해마다의 검토서를 보게 한다.
-      ...(confirmed.length > 0 ? ['계산 방법에 따라 판정이 달라지는 해가 있을 수 있으니 해마다의 검토서도 확인하세요.'] : []),
-    ],
+    chart: { kind: 'lift', rows: judged.map((item) => liftRow(`${item.year}년`, item, statusLabel(item.status, item.lift_pct))) },
+    // 목록에는 방법에 따라 판정이 달라지는지가 없어, 해마다의 검토서를 보게 한다.
+    evidence:
+      confirmed.length > 0 ? ['계산 방법에 따라 판정이 달라지는 해가 있을 수 있으니 해마다의 검토서도 확인하세요.'] : [],
   }
 }
 
@@ -270,7 +286,8 @@ function moreBudget({ detail: { festival }, years }: Source): Question | null {
     answer: overlapping
       ? '효과가 달라졌다고 말하기 어렵습니다. 두 해의 90% 구간이 서로 겹칩니다.'
       : '두 해의 추정은 서로 다르지만, 예산 때문에 달라졌다고 할 수는 없습니다.',
-    evidence: [last, festival].map((item) => `${item.year}년 결산 ${budget(item.budget_mwon)}, 매출 효과 ${lift(item)}`),
+    chart: { kind: 'lift', rows: [last, festival].map((item) => liftRow(`${item.year}년`, item, `결산 ${budget(item.budget_mwon)}`)) },
+    evidence: [],
     prepare: '두 해의 예산 항목별 차이',
   }
 }
@@ -287,10 +304,8 @@ function categories({ detail }: Source): Question {
         up.length > 0
           ? `계산한 업종 가운데 늘어난 것으로 추정되는 업종은 ${up.map(({ category }) => category).join(', ')}입니다.`
           : '계산한 업종 가운데 늘었다고 말할 수 있는 업종은 없습니다.',
-      evidence: judged.map(
-        (item) =>
-          `${item.category} ${statusLabel(item.status, item.lift_pct)}, ${pct(item.lift_pct)} (90% 구간 ${interval(item.lift_low, item.lift_high)})`,
-      ),
+      chart: { kind: 'lift', rows: judged.map((item) => liftRow(item.category, item, statusLabel(item.status, item.lift_pct))) },
+      evidence: [],
     }
   }
   const rows = detail.composition.filter(({ kind }) => kind === '업종')
@@ -307,7 +322,14 @@ function categories({ detail }: Source): Question {
       (top.during - top.before < 0.01
         ? '축제 기간의 업종별 비중은 평소와 비슷했습니다.'
         : `다만 축제 기간에는 ‘${top.label}’ 매출의 비중이 가장 크게 늘었습니다.`),
-    evidence: [`${top.label} 비중: 축제 전 같은 요일 ${share(top.before)}, 축제 기간 ${share(top.during)}. 효과를 추정한 값이 아닙니다.`],
+    chart: {
+      kind: 'share',
+      rows: [
+        { name: '축제 전 같은 요일', ratio: top.before },
+        { name: '축제 기간', ratio: top.during },
+      ],
+    },
+    evidence: [`전체 매출에서 ‘${top.label}’ 매출이 차지한 비중입니다. 효과를 추정한 값이 아닙니다.`],
     prepare,
   }
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { PHOTOS, thumbSrc } from '../photo/photos'
-import { type FestivalGroup, groupKey } from './search'
+import { type FestivalGroup, groupKey, held } from './search'
 
 type Props = {
   cities: string[]
@@ -93,12 +93,4 @@ export function FestivalPicker({ cities, groups, city, query, picked, onCity, on
       </div>
     </div>
   )
-}
-
-/** 해마다 열렸으면 '2022~2025년', 거른 해가 있으면 '2022~2025년 중 3번' */
-function held(years: number[]) {
-  const [first = 0] = years
-  const last = years.at(-1)!
-  if (first === last) return `${first}년`
-  return last - first + 1 === years.length ? `${first}~${last}년` : `${first}~${last}년 중 ${years.length}번`
 }
