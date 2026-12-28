@@ -5,7 +5,7 @@ import { changeFrom } from '../budget/compare'
 import { useFestival, useFestivals } from '../api/queries'
 import { Held, Loaded, StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
-import { budget, budgetChange, interval, pct } from '../format'
+import { budget, interval, pct } from '../format'
 import { SheetPaper } from '../report/SheetPaper'
 import { sameFestival } from '../room/search'
 import { viewOf } from '../room/view'
@@ -13,6 +13,7 @@ import { BUDGET_CHOICES, OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
 import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
 import { Effect } from '../sheet/Effect'
+import { Spent } from '../sheet/Spent'
 import { Nearby } from '../sheet/Nearby'
 import { YearHistory } from '../sheet/YearHistory'
 
@@ -72,18 +73,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         {total && (
           <div className="result">
             <Effect result={total} />
-            <dl className="amounts">
-              <div>
-                <dt>이 해의 결산</dt>
-                <dd>{budget(festival.budget_mwon)}</dd>
-              </div>
-              {change && (
-                <div>
-                  <dt>{change.year}년 결산과 비교하면</dt>
-                  <dd>{budgetChange(change.mwon)}</dd>
-                </div>
-              )}
-            </dl>
+            <Spent year={festival.year} mwon={festival.budget_mwon} change={change} />
           </div>
         )}
         <p className="hero-actions">

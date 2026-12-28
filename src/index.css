@@ -379,36 +379,39 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 
 /* ---- 시의회 예상 질문과 답변 ---- */
 /* ---- 검토서의 결론: 효과와 결산을 보드에 바로 적는다 ---- */
-.result { display: grid; grid-template-columns: minmax(0, 1fr) 230px; margin-top: 30px; border-block: 2px solid rgb(255 255 255 / 0.5); color: #fff; font-variant-numeric: tabular-nums; }
-.effect { padding: 20px 32px 22px 0; }
-.effect dl, .amounts, .effect dd, .amounts dd { margin: 0; }
-.effect dl > div, .effect-axis { display: grid; grid-template-columns: 200px minmax(0, 1fr) 200px; gap: 0 24px; align-items: center; }
-.effect-axis { margin: 0; font-size: 15px; font-weight: 600; }
-.effect-axis > span { grid-column: 2; position: relative; height: 26px; color: var(--on-red); }
-.effect-axis > span > * { position: absolute; white-space: nowrap; }
-.effect-axis b { translate: -50%; color: #fff; }
-.effect dt { font-size: 17px; font-weight: 600; word-break: keep-all; }
-.effect-plot { position: relative; align-self: stretch; min-height: 78px; }
-.effect-plot > * { position: absolute; }
-.effect-plot s { top: 0; bottom: 0; border-left: 2px solid rgb(255 255 255 / 0.85); translate: -1px; }
-.effect-plot i { top: calc(50% - 15px); height: 30px; border-radius: 4px; background: rgb(255 255 255 / 0.5); }
-.effect [data-main] i { border: 2px dashed #ffe07a; background: rgb(255 224 122 / 0.22); }
-.effect [data-main] i[data-clear] { border: 0; background: #ffe07a; }
-.effect [data-main] i { top: calc(50% - 22px); height: 26px; }
-.effect-plot u { top: calc(50% + 14px); height: 4px; border-radius: 2px; background: #fff; }
-.effect-plot u::before, .effect-plot u::after { content: ''; position: absolute; top: -6px; width: 4px; height: 16px; border-radius: 2px; background: #fff; }
-.effect-plot u::before { left: 0; }
-.effect-plot u::after { right: 0; }
-.effect-value strong { display: block; font-size: 30px; line-height: 1.25; letter-spacing: -0.04em; }
-.effect [data-main] strong { font-size: 40px; color: #ffe07a; }
-.effect-value small { color: var(--on-red); font-size: 14px; }
+.result { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 40px; margin-top: 30px; padding: 26px 0 24px; border-block: 2px solid rgb(255 255 255 / 0.5); color: #fff; font-variant-numeric: tabular-nums; }
+.effect dl { display: flex; flex-wrap: wrap; gap: 14px 56px; margin: 0; }
+.effect dt { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 600; }
+.effect dt::before { content: ''; width: 13px; height: 13px; border: 3px solid #d9d3cc; border-radius: 50%; background: #d9d3cc; }
+.effect [data-main] dt::before { border-color: #ffe07a; background: none; }
+.effect[data-clear] [data-main] dt::before { background: #ffe07a; }
+.effect dd { margin: 0; }
+.effect dd strong { display: block; font-size: 34px; line-height: 1.3; letter-spacing: -0.04em; }
+.effect [data-main] dd strong { font-size: 54px; line-height: 1.15; color: #ffe07a; }
+.effect dl > div:not([data-main]) { align-self: end; }
+.effect small { color: var(--on-red); font-size: 15px; }
+.effect-plot { position: relative; height: 128px; margin-top: 18px; font-size: 15px; font-weight: 600; }
+.effect-plot > * { position: absolute; white-space: nowrap; }
+.effect-plot span { top: 0; color: var(--on-red); }
+.effect-plot b { top: 0; translate: -50%; }
+.effect-plot s { top: 27px; bottom: 0; border-left: 2px solid rgb(255 255 255 / 0.85); translate: -1px; }
+.effect-plot u { top: 44px; height: 32px; border-radius: 16px; background: rgb(255 224 122 / 0.34); box-shadow: inset 0 0 0 2px rgb(255 224 122 / 0.75); }
+.effect-plot i { top: 97px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #d9d3cc; }
+.effect-plot i[data-main] { top: 47px; width: 26px; height: 26px; margin-left: -13px; border: 5px solid #ffe07a; background: #3b1512; }
+.stage[data-view='plan'] .effect-plot i[data-main] { background: #17382b; }
+.effect[data-clear] .effect-plot i[data-main], .stage[data-view='plan'] .effect[data-clear] .effect-plot i[data-main] { background: #ffe07a; box-shadow: 0 0 16px 3px rgb(255 224 122 / 0.55); }
 .effect .note { margin: 12px 0 0; color: var(--on-red); word-break: keep-all; }
-.amounts { display: grid; border-left: 2px dashed rgb(255 255 255 / 0.32); }
-.amounts > div { display: grid; align-content: center; padding: 16px 0 16px 28px; }
-.amounts > div + div { border-top: 2px dashed rgb(255 255 255 / 0.32); }
-.amounts dt { color: var(--on-red); font-size: 16px; }
-.amounts dd { font-size: 30px; font-weight: 700; line-height: 1.35; letter-spacing: -0.035em; white-space: nowrap; }
-@media screen and (max-width: 1150px) { .effect dl > div, .effect-axis { grid-template-columns: 130px minmax(0, 1fr) 180px; gap: 0 18px; } }
+.spent { padding-left: 40px; border-left: 2px solid rgb(255 255 255 / 0.28); word-break: keep-all; }
+.spent h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: normal; line-height: 1.5; }
+.spent > strong { display: block; font-size: 42px; line-height: 1.25; letter-spacing: -0.045em; white-space: nowrap; }
+.spent > strong[data-none] { font-size: 28px; }
+.spent p { margin: 2px 0 0; color: var(--on-red); font-size: 16px; }
+.spent ul { display: grid; gap: 12px; margin: 26px 0 0; padding: 0; list-style: none; }
+.spent li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; color: var(--on-red); font-size: 15px; }
+.spent-bar i { display: block; height: 22px; min-width: 2px; border-radius: 0 5px 5px 0; background: rgb(255 255 255 / 0.42); }
+.spent li:last-child { color: #fff; font-weight: 700; }
+.spent li:last-child i { background: #fff; }
+@media screen and (max-width: 1150px) { .result { grid-template-columns: minmax(0, 1fr) 260px; gap: 0 28px; } .spent { padding-left: 28px; } }
 
 /* ---- 매출 변화를 줄마다 견주는 그래프: 옆 동네, 예상 질문의 근거 ---- */
 .lift-rows { margin: 24px 0 18px; }
@@ -869,19 +872,12 @@ button.open { border: 0; cursor: pointer; }
   .daily-plot { height: 260px; }
   .drawer { inset: 0; width: 100%; height: 100%; border-radius: 0; }
   .drawer-body { padding: 22px 18px 32px; }
-  .result { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
-  .effect { padding: 16px 0 18px; }
-  .effect dl > div { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding-top: 14px; }
-  .effect-axis { grid-template-columns: minmax(0, 1fr); font-size: 14px; }
-  .effect-axis > span { grid-column: 1; }
-  .effect-plot { grid-area: 2 / 1 / 3 / 3; min-height: 54px; }
-  .effect-value { text-align: right; }
-  .effect-value strong { font-size: 26px; }
-  .effect [data-main] strong { font-size: 32px; }
-  .amounts { grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; border-left: 0; border-top: 2px dashed rgb(255 255 255 / 0.32); }
-  .amounts > div { padding: 14px 0; }
-  .amounts > div + div { padding-left: 16px; border-top: 0; border-left: 2px dashed rgb(255 255 255 / 0.32); }
-  .amounts dd { font-size: 24px; }
+  .result { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 24px; padding: 20px 0; }
+  .effect dl { gap: 12px 28px; }
+  .effect [data-main] dd strong { font-size: 44px; }
+  .effect dd strong { font-size: 28px; }
+  .spent { padding: 20px 0 0; border-left: 0; border-top: 2px solid rgb(255 255 255 / 0.28); }
+  .spent ul { margin-top: 16px; }
   .lift-rows li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 14px 0; }
   .lift-axis { grid-template-columns: minmax(0, 1fr); font-size: 14px; }
   .lift-axis > span { grid-column: 1; }
