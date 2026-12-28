@@ -7,6 +7,7 @@ import { LiftDots } from '../plan/LiftDots'
 import { MAX_PICKS, pickedFrom, picksOf, togglePick } from '../plan/picks'
 import { PlanSteps } from '../plan/PlanSteps'
 import { ReferenceCards } from '../plan/ReferenceCards'
+import { Tag } from '../plan/Tag'
 
 const FEW = 5
 const ALL = {}
@@ -77,11 +78,15 @@ export function Plan() {
             <>
               <div className="past-look">
                 <section>
-                  <h2>비슷한 축제는 보통 얼마를 썼을까요?</h2>
+                  <h2>
+                    <Tag icon="budget">비슷한 축제는 보통 얼마를 썼을까요?</Tag>
+                  </h2>
                   <BudgetDots items={data.items} picks={picks} from={from} />
                 </section>
                 <section>
-                  <h2>매출은 얼마나 달라졌을까요?</h2>
+                  <h2>
+                    <Tag icon="sales">매출은 얼마나 달라졌을까요?</Tag>
+                  </h2>
                   <LiftDots items={data.items} picks={picks} />
                 </section>
                 <p className="note">점 하나가 축제 하나입니다. 점을 가리키면 이름이 나오고, 흰 테두리는 참고하려고 고른 축제입니다.</p>

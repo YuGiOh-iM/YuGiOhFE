@@ -6,7 +6,7 @@ import { COLUMNS, evenTicks, stackDots } from './dots'
 import { isEstimated, tally } from './scale'
 
 /** 0%에서 끝까지 이만큼은 있어야 방향을 적을 자리가 난다. */
-const ROOM = 8
+const ROOM = 7
 const STEPS = [0.05, 0.1, 0.2, 0.25, 0.5, 1]
 const KINDS = ['증가 추정', '효과 불분명', '감소 추정'] as const
 

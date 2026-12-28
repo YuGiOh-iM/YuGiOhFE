@@ -31,7 +31,7 @@ export function DotPlot({ dots, rows, ticks, children }: Props) {
   const edge = (column: number) => (column < COLUMNS / 5 ? 'start' : column > (COLUMNS * 4) / 5 ? 'end' : 'middle')
   return (
     <div className="dot-plot" aria-hidden="true" onPointerLeave={() => setShown(null)}>
-      <div className="dot-area" style={{ height: `max(124px, ${((rows + 1) / COLUMNS) * 100}cqw)` }}>
+      <div className="dot-area" style={{ height: `max(136px, calc(${(rows / COLUMNS) * 100}cqw + 40px))` }}>
         {children}
         {dots.map(({ id, column, row, tone, picked }) => (
           <i

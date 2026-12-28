@@ -58,7 +58,8 @@ export function FestivalLetter({ festival, years, onPick, onStep, onClose }: Pro
         </p>
         <FestivalPhoto festival={festival} />
         <p className="verdict">
-          <StatusBadge status={festival.status} lift={festival.lift_pct} /> {verdict(festival.status, festival.lift_pct)}
+          <StatusBadge status={festival.status} lift={festival.lift_pct} />
+          <span>{verdict(festival.status, festival.lift_pct)}</span>
         </p>
         {festival.status !== null && (
           <Loaded query={detail}>

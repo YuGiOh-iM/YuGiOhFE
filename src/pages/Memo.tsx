@@ -11,6 +11,7 @@ import { pickedFrom, picksOf } from '../plan/picks'
 import { LiftRows } from '../plan/LiftRows'
 import { PlanSteps } from '../plan/PlanSteps'
 import { isEstimated, tally } from '../plan/scale'
+import { Tag } from '../plan/Tag'
 import { MemoPaper } from '../report/MemoPaper'
 
 const FIELDS = [
@@ -19,13 +20,6 @@ const FIELDS = [
   ['change', '지난 축제와 무엇을 다르게 하나요?', '예: 야간 행사를 하루 늘린다'],
   ['conclusion', '결론: 그래서 어떻게 하기로 했나요?', '예: 예산은 지난해 수준으로 두고, 저녁 행사를 늘려 연다'],
 ] as const
-/** 질문마다 붙이는 그림. 24칸 안에 선으로 그린다. */
-const ICONS: Record<(typeof FIELDS)[number][0], string> = {
-  goal: 'M6 21V4M6 5h12l-3 4 3 4H6',
-  budget: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M7.5 9l2 6L12 9.5l2.5 5.5 2-6M7 12h10',
-  change: 'M4 8h14l-4-4M20 16H6l4 4',
-  conclusion: 'M4 13l5 5L20 6',
-}
 type Key = 'name' | (typeof FIELDS)[number][0]
 type Draft = Partial<Record<Key, string>>
 const SAVED = 'plan-memo'
@@ -122,12 +116,7 @@ export function Memo() {
         {FIELDS.map(([key, label, example]) => (
           <div key={key} className="memo-field" data-field={key}>
             <label>
-              <span className="memo-tag">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={ICONS[key]} />
-                </svg>
-                {label}
-              </span>
+              <Tag icon={key}>{label}</Tag>
               <textarea
                 rows={1}
                 placeholder={example}

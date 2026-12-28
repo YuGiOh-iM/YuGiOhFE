@@ -18,15 +18,36 @@ const MENU = [
   { view: 'plan', to: '/plan', name: '축제 기획' },
 ] as const
 
+/** 2022-01-01을 2022년 1월로 쓴다. */
+const yearMonth = (date: string) => `${date.slice(0, 4)}년 ${Number(date.slice(5, 7))}월`
+
 export function App() {
   const { data: summary } = useSummary()
   const location = useLocation()
   const view = viewOf(location)
   const footer = (
     <footer>
-      카드 매출만 다루며 현금과 주민 만족은 들어 있지 않습니다. 모든 수치는 추정입니다. 첫 화면 벽에 걸린 지도의 경계는 통계청
-      자료입니다.
-      {summary && ` 데이터 기간 ${summary.data_start} ~ ${summary.data_end}, 모델 ${summary.model_version}`}
+      <dl>
+        <div>
+          <dt>무엇을 셌나요?</dt>
+          <dd>카드 매출만 셌습니다.</dd>
+          <dd>현금 매출과 주민 만족은 들어 있지 않습니다.</dd>
+        </div>
+        <div>
+          <dt>정확한 값인가요?</dt>
+          <dd>매출이 달라진 비율은 추정한 값입니다.</dd>
+          <dd>실제로 잰 값이 아닙니다.</dd>
+        </div>
+        <div>
+          <dt>언제 자료인가요?</dt>
+          {summary && (
+            <dd>
+              {yearMonth(summary.data_start)}부터 {yearMonth(summary.data_end)}까지입니다.
+            </dd>
+          )}
+          <dd>첫 화면의 지도 경계는 통계청 자료입니다.</dd>
+        </div>
+      </dl>
     </footer>
   )
   return (
