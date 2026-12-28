@@ -60,10 +60,13 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           {!total && `, 결산 ${budget(festival.budget_mwon)}`}
         </p>
         <h1>{verdict(festival.status, festival.lift_pct)}</h1>
-        <p className="hero-status">
-          <StatusBadge status={festival.status} lift={festival.lift_pct} />
-          {festival.status_reason && ` 사유: ${festival.status_reason}`}
-        </p>
+        {/* 늘거나 줄었다고 판정한 축제는 제목이 이미 같은 말을 한다. */}
+        {festival.status !== '공개' && (
+          <p className="hero-status">
+            <StatusBadge status={festival.status} lift={festival.lift_pct} />
+            {festival.status_reason && ` 사유: ${festival.status_reason}`}
+          </p>
+        )}
         {dependsOnMethod(detail) && (
           <p className="hero-caution">
             다른 계산 방법으로는 같은 판정이 나오지 않았습니다. 이 결과만으로 예산을 정하지 마세요.

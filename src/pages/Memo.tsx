@@ -4,7 +4,6 @@ import { useFestival, useFestivals, useSimilar } from '../api/queries'
 import { Loaded } from '../components'
 import { budget, interval } from '../format'
 import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
-import { verdict } from '../options'
 import { chosenLabels, toFilter } from '../plan/conditions'
 import { memoFacts } from '../plan/facts'
 import { pickedFrom, picksOf } from '../plan/picks'
@@ -129,7 +128,6 @@ export function Memo() {
           </div>
         ))}
         <div className="memo-end">
-          <p className="note">적은 내용은 이 브라우저에만 자동으로 저장되고 서버로 보내지 않습니다.</p>
           {erased && isEmpty(draft) ? (
             <button
               type="button"
@@ -158,14 +156,6 @@ export function Memo() {
 
       <section className="memo-past">
         <h2>근거로 본 지난 축제</h2>
-        {past && (
-          <p>
-            <b>
-              {past.name} {past.year}
-            </b>
-            : {verdict(past.status, past.lift_pct)}
-          </p>
-        )}
         <Loaded query={similar}>
           {(data) => {
             if (data.count === 0 && picked.length === 0) return <p>조건이 모두 맞는 지난 축제가 없습니다.</p>
@@ -176,7 +166,7 @@ export function Memo() {
             const unknown = shown.filter((item) => !isEstimated(item))
             return (
               <>
-                {data.count > 0 && (
+                {data.count > 0 && picked.length === 0 && (
                   <p>
                     조건이 비슷한 {data.count}건의 결산 가운데 값은 <b>{budget(data.budget_median_mwon)}</b>입니다.{' '}
                     {data.lift_min !== null && data.lift_max !== null && (
@@ -187,7 +177,8 @@ export function Memo() {
                     )}
                   </p>
                 )}
-                <h3>{picked.length ? '참고하려고 고른 축제' : '최근에 열린 비슷한 축제'}</h3>
+                {/* 고른 축제에는 저마다 이름표가 붙는다. */}
+                {picked.length === 0 && <h3>최근에 열린 비슷한 축제</h3>}
                 {unknown.length < shown.length && (
                   <LiftRows
                     rows={shown.filter(isEstimated).map((item) => ({
@@ -217,7 +208,7 @@ export function Memo() {
             )
           }}
         </Loaded>
-        <p className="note">점은 매출 효과 추정값, 가로선은 90% 구간입니다. 지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다. 카드 매출만 다룹니다.</p>
+        <p className="note">점은 매출 효과 추정값, 가로선은 90% 구간입니다. 지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다.</p>
       </section>
       <OpinionForm title="협의 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="기획 메모 PDF로 저장" />
     </article>

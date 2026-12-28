@@ -6,12 +6,20 @@ import { PHOTOS, thumbSrc } from '../photo/photos'
 import { isEstimated } from '../plan/scale'
 import type { FestivalRow, summarize } from './compare'
 
+type Props = {
+  rows: FestivalRow[]
+  sum: ReturnType<typeof summarize>
+  city: string
+  /** 분석한 전체에서 효과가 없어도 우연히 증가나 감소로 나올 수 있는 건수 */
+  chance: number | undefined
+}
+
 /** 목록을 보기 전에 읽는 결론. 매출이 늘어난 것으로 추정된 축제만 사진으로 보인다. */
-export function Findings({ rows, sum, city }: { rows: FestivalRow[]; sum: ReturnType<typeof summarize>; city: string }) {
+export function Findings({ rows, sum, city, chance }: Props) {
   const up = rows.map((row) => row.latest).filter(isEstimated).filter((item) => item.status === '공개' && item.lift_pct > 0)
   const others = [
     sum.down > 0 && `${sum.down}개는 매출이 줄어든 것으로 추정됩니다.`,
-    sum.unclear > 0 && `${sum.unclear}개는 효과가 분명하지 않습니다.`,
+    sum.unclear > 0 && `${sum.unclear}개는 효과가 분명하지 않습니다. 효과가 없다는 뜻은 아닙니다.`,
     sum.unjudged > 0 && `${sum.unjudged}개는 판정하지 않았습니다.`,
   ].filter(Boolean)
   return (
@@ -48,7 +56,11 @@ export function Findings({ rows, sum, city }: { rows: FestivalRow[]; sum: Return
               </li>
             ))}
           </ul>
-          <p>축제마다 가장 최근 해의 추정값입니다. 우연히 늘어난 것으로 나온 축제가 섞여 있을 수 있습니다.</p>
+          <p>
+            축제마다 가장 최근 해의 추정값입니다.
+            {chance !== undefined &&
+              ` 분석한 전체에서 ${chance < 1 ? '1건 미만' : `최대 약 ${Math.round(chance)}건`}은 효과가 없어도 우연히 증가나 감소로 나올 수 있습니다.`}
+          </p>
         </>
       )}
     </div>

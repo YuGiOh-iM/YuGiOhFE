@@ -71,7 +71,7 @@ export function Budget() {
           return (
             <>
               <ComparePaper city={city} category={category} rows={rows} sum={sum} chance={chance} opinion={opinion} />
-              <Findings rows={rows} sum={sum} city={city} />
+              <Findings rows={rows} sum={sum} city={city} chance={chance} />
               <section>
                 <h2>축제마다 결산과 효과를 견줘 보세요</h2>
                 <p>최근 결산이 큰 순서입니다. 축제 이름을 누르면 예산 검토서가 열립니다.</p>
@@ -80,13 +80,6 @@ export function Budget() {
                   <CutNote items={rows.map((row) => row.latest).filter(isEstimated)} />
                 </p>
                 <CompareList rows={rows} />
-                {chance !== undefined && (
-                  <p className="note">
-                    판정을 볼 때 주의하세요. 효과가 없어도 우연히 증가나 감소로 나올 수 있는 축제가 분석한 전체에서{' '}
-                    {chance < 1 ? '1건 미만' : `최대 약 ${Math.round(chance)}건`}입니다. 효과 불분명은 효과가 없다는 뜻이
-                    아닙니다.
-                  </p>
-                )}
               </section>
               <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="비교표 PDF로 저장" />
               <section>

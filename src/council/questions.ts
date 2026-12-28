@@ -95,9 +95,8 @@ function effect({ detail }: Source): Question {
       chart,
       evidence: [
         ...evidence,
-        total.lift_low <= 0 && total.lift_high >= 0
-          ? '구간에 0%가 들어 있어 늘었는지 줄었는지 가려지지 않습니다.'
-          : '구간이 한쪽으로 치우쳤지만 판정 기준을 모두 넘지는 못했습니다.',
+        // 0%에 걸치는 것은 그래프에서 보인다. 걸치지 않는데도 불분명한 까닭만 적는다.
+        ...(total.lift_low <= 0 && total.lift_high >= 0 ? [] : ['구간이 한쪽으로 치우쳤지만 판정 기준을 모두 넘지는 못했습니다.']),
       ],
     }
   }
