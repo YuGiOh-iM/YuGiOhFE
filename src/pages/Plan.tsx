@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Choices, Loaded } from '../components'
-import { BudgetRange } from '../plan/BudgetRange'
+import { BudgetDots } from '../plan/BudgetDots'
 import { CONDITIONS, toFilter } from '../plan/conditions'
 import { LiftDots } from '../plan/LiftDots'
 import { MAX_PICKS, pickedFrom, picksOf, togglePick } from '../plan/picks'
@@ -78,12 +78,13 @@ export function Plan() {
               <div className="past-look">
                 <section>
                   <h2>비슷한 축제는 보통 얼마를 썼을까요?</h2>
-                  <BudgetRange items={data.items} picks={picks} from={from} />
+                  <BudgetDots items={data.items} picks={picks} from={from} />
                 </section>
                 <section>
                   <h2>매출은 얼마나 달라졌을까요?</h2>
                   <LiftDots items={data.items} picks={picks} />
                 </section>
+                <p className="note">점 하나가 축제 하나입니다. 점을 가리키면 이름이 나오고, 흰 테두리는 참고하려고 고른 축제입니다.</p>
               </div>
               <section>
                 <h2>참고할 축제를 골라 보세요</h2>
