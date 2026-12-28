@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import type { CompositionItem, FestivalItem } from '../api/client'
-import { amounts, beforeReason, change, effectLine, gap, grown, yearLine } from './story'
+import type { CompositionItem, DailyItem, FestivalItem } from '../api/client'
+import { amounts, beforeReason, change, effectLine, gap, grown, unclearLine, weekBefore, yearLine } from './story'
 
 test('축제 전 7일과 실제 매출을 축제가 없었을 때와 견줘 말한다', () => {
   const { before, real } = amounts({ naive_pct: 0.5, lift_pct: 0.2 })
@@ -14,9 +14,27 @@ test('판정이 분명하지 않으면 늘었다고 말하지 않는다', () => 
 })
 
 test('축제 전 7일과 견준 숫자가 왜 다른지 방향에 맞춰 쓴다', () => {
-  expect(beforeReason({ naive_pct: 1, lift_pct: 0.25, status: '공개' })).toContain('60% 더 팔렸을 때')
-  expect(beforeReason({ naive_pct: -0.3, lift_pct: 0.4, status: '공개' })).toContain('50% 덜 팔렸을 때')
-  expect(beforeReason({ naive_pct: 0.21, lift_pct: 0.24, status: '공개' })).toContain('크게 다르지 않습니다')
+  expect(beforeReason({ naive_pct: 1, lift_pct: 0.25, status: '공개' }, null)).toContain('60% 더 팔렸을 때')
+  expect(beforeReason({ naive_pct: -0.3, lift_pct: 0.4, status: '공개' }, null)).toContain('50% 덜 팔렸을 때')
+  expect(beforeReason({ naive_pct: 0.21, lift_pct: 0.24, status: '공개' }, null)).toContain('크게 다르지 않습니다')
+})
+
+test('분명하지 않은 추정치는 많고 적음보다 우연일 수 있음을 함께 말한다', () => {
+  expect(unclearLine(0.071)).toBe('추정치는 7.1% 많지만, 이 정도 차이는 축제가 없어도 생길 수 있습니다.')
+  expect(unclearLine(-0.061)).toContain('6.1% 적지만')
+  expect(unclearLine(0.0004)).toContain('거의 같습니다')
+})
+
+test('축제 전 7일이 예측과 많이 달랐으면 요일과 날씨만으로 설명하지 않는다', () => {
+  const day = (date: string, actual: number, predicted: number) => ({ date, actual, predicted, low: 0, high: 2 }) as DailyItem
+  const festival = { start: '2025-10-09', end: '2025-10-10' }
+  const daily = [day('2025-10-07', 1.4, 1), day('2025-10-08', 1.4, 1), day('2025-10-09', 0.9, 0.6), day('2025-10-10', 0.9, 0.6), day('2025-10-11', 1, 1)]
+  const week = weekBefore(daily, festival)!
+  expect([week.shift, week.surprise].map((value) => value.toFixed(2))).toEqual(['-0.40', '0.40'])
+  const result = { naive_pct: 0.9 / 1.4 - 1, lift_pct: 0.5, status: '공개' as const }
+  expect(beforeReason(result, week)).toContain('예측보다 40% 많았던 영향')
+  expect(beforeReason(result, { shift: -0.55, surprise: 0.02 })).not.toContain('영향도')
+  expect(weekBefore([], festival)).toBeNull()
 })
 
 const year = (value: number, lift: number, half: number) =>

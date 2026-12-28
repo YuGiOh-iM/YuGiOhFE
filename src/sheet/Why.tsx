@@ -1,5 +1,5 @@
 import type { FestivalDetail, ResultItem } from '../api/client'
-import { beforeReason, grown, mixedKinds } from './story'
+import { beforeReason, grown, mixedKinds, weekBefore } from './story'
 
 const share = (ratio: number) => `${(ratio * 100).toFixed(1)}%`
 
@@ -10,7 +10,7 @@ export function Why({ detail, total }: { detail: FestivalDetail; total: ResultIt
   const largest = Math.max(...rows.flatMap((row) => [row.before, row.during]))
   return (
     <>
-      <p>{beforeReason(total)}</p>
+      <p>{beforeReason(total, weekBefore(detail.daily, detail.festival))}</p>
       <ul className="why">
         {rows.map((row) => (
           <li key={row.kind}>

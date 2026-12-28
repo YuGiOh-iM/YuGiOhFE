@@ -1047,6 +1047,8 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .budget-sheet .result { --on-red: var(--muted); margin-top: 16px; padding: 18px 24px; border: 0; border-radius: 14px; background: #fffdf8; color: var(--ink); }
   .budget-sheet :is(.effect-size strong, .effect .note, .spent p, .spent li) { color: var(--muted); }
   .budget-sheet :is(.effect-size strong, .spent li:last-child) { color: var(--green); }
+  .budget-sheet .effect-size strong[data-unclear] { color: var(--ink); font-size: 34px; }
+  .budget-sheet .effect .amounts:not([data-clear]) { --gap: #6f6566; --gap-soft: #e4dfdf; --main: #b9b0b1; }
   .budget-sheet .amounts { --dim: #e6e1e1; --base: #c9c2c3; --main: #a5c4b6; --gap: var(--green); --gap-soft: #e0ece6; }
   .budget-sheet .spent { border-color: var(--line); }
   .budget-sheet .spent-bar i { background: var(--bar); }
@@ -1058,6 +1060,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .review-highlights a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; background: var(--accent-surface); color: var(--accent-ink); font-weight: 700; }
   .review-highlights a:hover { background: #d7ebff; }
   .review-highlights + .share-key { margin-top: 24px; }
+  .memo-past .note a { color: #ffe07a; }
   .similar-plan .hero { padding-bottom: 24px; }
   .stage .board .sheet.chalk .similar-results { margin: 0; padding: 0; }
   .similar-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
@@ -1104,6 +1107,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .budget-sheet .amounts { --label: 100px; --value: 63px; }
   .budget-sheet .effect .amounts [data-row='real'] dd:last-child { font-size: 17px; }
   .budget-findings ul { grid-template-columns: 1fr; }
+  .budget-sheet .effect-size strong[data-unclear] { font-size: 22px; line-height: 1.5; }
   .case-panel { padding: 12px; }
   .case-columns { display: none; }
   .case-row { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 6px; gap: 8px 12px; }

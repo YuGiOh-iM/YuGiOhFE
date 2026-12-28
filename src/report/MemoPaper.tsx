@@ -4,6 +4,7 @@ import { budget, interval, pct } from '../format'
 import type { Opinion } from '../opinion/store'
 import { verdict } from '../options'
 import { CONDITIONS } from '../plan/conditions'
+import { MedianBudget } from '../plan/MedianBudget'
 import { isEstimated, liftScale, tally } from '../plan/scale'
 import { LiftCells, LiftHeads } from './LiftCells'
 import { OpinionPart, Paper, Part } from './Paper'
@@ -79,7 +80,7 @@ export function MemoPaper({ name, written, conclusion, params, past, similar, pi
             <>
               {similar.count > 0 && (
                 <p>
-                  {similar.count}건의 결산 가운데 값은 <b>{budget(similar.budget_median_mwon)}</b>입니다.
+                  <MedianBudget similar={similar} />
                   {similar.lift_min !== null && similar.lift_max !== null && (
                     <>
                       {' '}
