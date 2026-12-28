@@ -86,6 +86,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/model-comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A-05 모델 비교
+         * @description 축제가 없던 동네의 매출을 여러 모델로 예측하고, 실제 매출과 얼마나 달랐는지 비교한 값입니다.
+         *
+         *     모델 비교 결과를 넣지 않았으면 503입니다.
+         */
+        get: operations["compare_models_api_model_comparison_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -307,6 +329,126 @@ export interface components {
          * @enum {string}
          */
         Length: "short" | "week";
+        /** ModelAverage */
+        ModelAverage: {
+            /**
+             * Key
+             * @example team
+             */
+            key: string;
+            /**
+             * Name
+             * @example 우리 팀 모델
+             */
+            name: string;
+            /**
+             * Description
+             * @description 어떤 모델이고 무엇을 배웠는지 한두 문장
+             */
+            description: string;
+            /**
+             * Is Official
+             * @description 사이트의 매출 효과를 계산한 모델이면 true
+             */
+            is_official: boolean;
+            /**
+             * Low
+             * @description 회차별 90% 범위 아래쪽의 평균
+             */
+            low: number;
+            /**
+             * High
+             * @description 회차별 90% 범위 위쪽의 평균
+             */
+            high: number;
+            /**
+             * Width
+             * @description 회차별 오차 폭의 평균
+             */
+            width: number;
+            /**
+             * Daily Error
+             * @description 회차별 하루 오차의 평균
+             */
+            daily_error: number;
+            /**
+             * Best Count
+             * @description 비교한 모델 가운데 오차 폭이 가장 좁은 회차 수
+             */
+            best_count: number;
+        };
+        /** ModelComparisonResponse */
+        ModelComparisonResponse: {
+            /**
+             * Test Count
+             * @description 시험한 동네의 수. 회차마다 센 것을 더한 값
+             */
+            test_count: number;
+            /** Models */
+            models: components["schemas"]["ModelAverage"][];
+            /**
+             * Events
+             * @description 최근 축제부터
+             */
+            events: components["schemas"]["ModelEvent"][];
+        };
+        /** ModelEvent */
+        ModelEvent: {
+            /** Event Id */
+            event_id: string;
+            /**
+             * Test Count
+             * @description 같은 날짜에 축제가 없던 동네의 수
+             */
+            test_count: number;
+            /**
+             * Scores
+             * @description models와 같은 순서
+             */
+            scores: components["schemas"]["ModelScore"][];
+            /** Name */
+            name: string;
+            /** City */
+            city: string;
+            /** Year */
+            year: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+        };
+        /**
+         * ModelScore
+         * @description 축제가 없던 동네의 매출을 예측했을 때 실제와 달랐던 정도. 실제 축제의 효과가 아니다.
+         */
+        ModelScore: {
+            /**
+             * Model
+             * @description ModelInfo의 key
+             */
+            model: string;
+            /**
+             * Low
+             * @description 실제 매출이 예측보다 많거나 적었던 90% 범위의 아래쪽. -0.1 = 10% 적음
+             */
+            low: number;
+            /**
+             * High
+             * @description 90% 범위의 위쪽
+             */
+            high: number;
+            /**
+             * Width
+             * @description 로그로 잰 90% 오차 폭. 좁을수록 정확하다
+             */
+            width: number;
+            /**
+             * Daily Error
+             * @description 하루 매출이 빗나간 비율(WAPE). 0.06 = 6%
+             */
+            daily_error: number;
+        };
         /**
          * Nearby
          * @description 같은 시 인접 동을 모두 합친 매출의 변화. 축제가 없었을 때의 예측과 비교한 값이다.
@@ -798,6 +940,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description 분석 결과가 아직 적재되지 않음 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    compare_models_api_model_comparison_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelComparisonResponse"];
                 };
             };
             /** @description 분석 결과가 아직 적재되지 않음 */

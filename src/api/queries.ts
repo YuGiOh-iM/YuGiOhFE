@@ -43,3 +43,6 @@ export const useSimilar = (query: SimilarFilter) =>
     queryKey: ['similar', query],
     queryFn: () => unwrap(api.GET('/api/similar-festivals', { params: { query } })),
   })
+
+export const useModelComparison = () =>
+  useQuery({ queryKey: ['model-comparison'], queryFn: () => unwrap(api.GET('/api/model-comparison')) })
