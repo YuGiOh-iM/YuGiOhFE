@@ -63,7 +63,7 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
   )
 }
 
-/** 회차가 적을 때 이름, 결산, 매출, 선택을 한 줄에서 비교한다. 매출이 많이 늘어난 회차부터 놓고, 추정하지 않은 회차는 뒤에 둔다. */
+/** 축제가 적을 때 이름, 결산, 매출, 선택을 한 줄에서 비교한다. 매출이 많이 늘어난 축제부터 놓고, 추정하지 않은 축제는 뒤에 둔다. */
 export function ReferenceRows({ items, from, picks, onPick }: Props) {
   const largest = Math.max(0, ...items.map((item) => item.budget_mwon ?? 0))
   const range = liftRange(items)
@@ -72,7 +72,7 @@ export function ReferenceRows({ items, from, picks, onPick }: Props) {
   return (
     <>
       <div className="case-columns" aria-hidden="true">
-        <span>축제 회차</span>
+        <span>축제</span>
         <span>공시 결산</span>
         <span>카드 매출 변화 추정</span>
         <span>기획 메모</span>
@@ -110,7 +110,7 @@ export function ReferenceRows({ items, from, picks, onPick }: Props) {
 }
 
 function ReferenceAction({ item, from, picks, onPick }: Omit<Props, 'items'> & { item: FestivalItem }) {
-  if (item.event_id === from) return <p className="reference-from">기준으로 고른 회차</p>
+  if (item.event_id === from) return <p className="reference-from">기준으로 고른 축제</p>
   const picked = picks.includes(item.event_id)
   return (
     <button

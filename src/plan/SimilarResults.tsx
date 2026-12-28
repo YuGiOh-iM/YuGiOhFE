@@ -28,14 +28,17 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
       <div className="similar-heading">
         <h2 id="similar-result-title">조건에 맞는 지난 축제</h2>
         <p className="similar-count" aria-live="polite">
-          <strong>{count}회차</strong> · 축제 {festivals}개 · <span className="text-accent-inverse">결산 확인 {spent.length}회차</span>
+          <strong>축제 {count}개</strong> · <span className="text-accent-inverse">그중 결산이 공개된 축제 {spent.length}개</span>
         </p>
+        {festivals < count && (
+          <p className="similar-years">같은 축제도 열린 해마다 따로 셌습니다. 이름이 같은 축제를 하나로 세면 {festivals}개입니다.</p>
+        )}
       </div>
       {count <= MAX_ROWS ? (
         <div className="case-panel">
           {(spent.length > 0 || estimated.length > 0) && (
             <p className="case-note">
-              {spent.length > 0 && '결산은 회차별 참고값입니다. '}
+              {spent.length > 0 && '결산은 참고로만 보세요. '}
               {estimated.length > 0 && (
                 <><strong className="text-accent">90% 구간</strong>이 0%에 걸치면 매출이 늘었는지 줄었는지 구분하기 어렵습니다.</>
               )}
@@ -51,7 +54,7 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
               {showBudgetPlot ? (
                 <BudgetSteps items={items} from={from} />
               ) : (
-                <SampleValues empty="공시 결산이 확인된 회차가 없습니다." rows={spent.map((item) => ({
+                <SampleValues empty="결산이 공개된 축제가 없습니다." rows={spent.map((item) => ({
                   id: item.event_id,
                   name: item.name,
                   year: item.year,
@@ -64,7 +67,7 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
               {showLiftPlot ? (
                 <LiftSteps items={items} />
               ) : (
-                <SampleValues empty="카드 매출 효과를 추정한 회차가 없습니다." rows={estimated.map((item) => ({
+                <SampleValues empty="카드 매출 효과를 추정한 축제가 없습니다." rows={estimated.map((item) => ({
                   id: item.event_id,
                   name: item.name,
                   year: item.year,
@@ -76,7 +79,7 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
           </div>
           <div className="similar-references">
             <h3>참고할 축제 고르기</h3>
-            <p className="note">같은 축제는 조건에 맞는 최신 회차를 보여 줍니다. 축제 이름을 누르면 검토서가 열립니다.</p>
+            <p className="note">여러 해 열린 축제는 조건에 맞는 가장 최근 해만 보여 줍니다. 축제 이름을 누르면 검토서가 열립니다.</p>
             <ReferenceCards {...referenceProps} />
           </div>
         </>
@@ -91,7 +94,7 @@ function SampleValues({ rows, empty }: { rows: Sample[]; empty: string }) {
   if (rows.length === 0) return <p className="sample-note">{empty}</p>
   return (
     <>
-      <p className="sample-note">확인된 {rows.length}회차의 값입니다.</p>
+      <p className="sample-note">값이 있는 축제 {rows.length}개입니다.</p>
       <dl className="sample-values">
         {rows.map(({ id, name, year, value, range }) => (
           <div key={id}>
