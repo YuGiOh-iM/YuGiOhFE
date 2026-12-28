@@ -797,7 +797,6 @@ button.open { border: 0; cursor: pointer; }
 
 @media print {
   .drawer { display: none; }
-  @page { size: A4; margin: 10mm; }
   * { print-color-adjust: exact; }
   :root { font-size: 12px; line-height: 1.4; --on-red: var(--muted); --on-red-line: var(--line); }
   .welcome { display: none; }

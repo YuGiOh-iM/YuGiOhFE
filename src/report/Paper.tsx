@@ -84,21 +84,27 @@ type OpinionProps = { title: string; opinion: Opinion; choices?: readonly string
 /** 화면에서 적은 의견. 적지 않았으면 뽑은 뒤 손으로 적게 줄을 비워 둔다. */
 export const OpinionPart = ({ title, opinion, choices = [], lines }: OpinionProps) => (
   <Part title={title}>
-    <div className="paper-opinion">
-      <p>
-        {choices.map((choice) => (
-          <span key={choice} data-checked={choice === opinion.choice || undefined}>
-            {choice}
-          </span>
-        ))}
-        <b>작성자 {opinion.author.trim()}</b>
-        <b>확인</b>
-      </p>
-      {opinion.text.trim() ? (
-        <p className="paper-said">{opinion.text.trim()}</p>
-      ) : (
-        Array.from({ length: lines }, (_, i) => <i key={i} />)
+    <dl className="paper-opinion">
+      {choices.length > 0 && (
+        <>
+          <dt>판단</dt>
+          <dd className="paper-choices">
+            {choices.map((choice) => (
+              <span key={choice} data-checked={choice === opinion.choice || undefined}>
+                {choice}
+              </span>
+            ))}
+          </dd>
+        </>
       )}
-    </div>
+      <dt>내용</dt>
+      <dd className="paper-said">
+        {opinion.text.trim() || Array.from({ length: lines }, (_, i) => <i key={i} />)}
+      </dd>
+      <dt>작성자</dt>
+      <dd>{opinion.author.trim()}</dd>
+      <dt>확인</dt>
+      <dd className="paper-sign">(서명)</dd>
+    </dl>
   </Part>
 )
