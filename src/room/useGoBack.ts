@@ -10,7 +10,7 @@ export function useGoBack() {
   const parent = parentOf(pathname)
   if (parent === null) return null
   if (key !== 'default') return () => void navigate(-1)
-  if (pathname === '/plan/memo') return () => void navigate(`/plan/similar${search}`)
+  if (parent === '/plan/similar') return () => void navigate(`${parent}${search}`)
   if (pathname === '/plan/similar') {
     const from = new URLSearchParams(search).get('from')
     const fallback = from ? `${festivalPath(from)}/review${search}` : planStartPath(search.slice(1))
