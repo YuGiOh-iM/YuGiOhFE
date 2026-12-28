@@ -7,8 +7,10 @@ import type { Opinion } from '../opinion/store'
 import { verdict } from '../options'
 import { isEstimated, liftScale } from '../plan/scale'
 import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
+import { Amounts } from '../sheet/Amounts'
+import { beforeReason, effectLine, yearLine } from '../sheet/story'
 import { MEANING } from '../sheet/nearby-rows'
-import { DailyPlot, TwoWays } from './charts'
+import { DailyPlot } from './charts'
 import { LiftCells, LiftHeads } from './LiftCells'
 import { OpinionPart, Paper, Part } from './Paper'
 
@@ -38,12 +40,13 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
             {festival.status_reason && <p>사유: {festival.status_reason}</p>}
             {total && (
               <p>
-                같은 기간에 축제가 없었다면 나왔을 매출과 견주면 <b>{pct(total.lift_pct)}</b>이고, 실제 값은{' '}
-                {interval(total.lift_low, total.lift_high)} 사이에 있을 것으로 봅니다.
+                매출 차이는 <b>{pct(total.lift_pct)}</b>이고, 실제 값은{' '}
+                {interval(total.lift_low, total.lift_high)} 사이에 있을 것으로 봅니다(90% 구간). {effectLine(total)}
               </p>
             )}
           </div>
-          {total && <TwoWays result={total} />}
+          {total && <Amounts result={total} />}
+          {total && <p className="paper-why">{beforeReason(total)}</p>}
           {dependsOnMethod(detail) && (
             <p className="paper-caution">
               다른 계산 방법으로는 같은 판정이 나오지 않았습니다. 이 결과만으로 예산을 정하지 마세요.
@@ -95,6 +98,7 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
 
       {years.length > 1 && (
         <Part title="해마다의 결산과 효과">
+          {yearLine(years, festival) && <p>{yearLine(years, festival)}</p>}
           <table>
             <thead>
               <tr>

@@ -7,8 +7,7 @@ import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { chosenLabels, toFilter } from '../plan/conditions'
 import { memoFacts } from '../plan/facts'
 import { pickedFrom, picksOf } from '../plan/picks'
-import { LiftRows } from '../plan/LiftRows'
-import { PastFace } from '../photo/PastFace'
+import { PastEffects } from '../plan/PastEffects'
 import { PlanSteps } from '../plan/PlanSteps'
 import { isEstimated, tally } from '../plan/scale'
 import { Tag } from '../plan/Tag'
@@ -189,19 +188,11 @@ function MemoFor({ from }: { from: string | null }) {
                 {/* 고른 축제에는 저마다 이름표가 붙는다. */}
                 {picked.length === 0 && <h3>최근에 열린 비슷한 축제</h3>}
                 {unknown.length < shown.length && (
-                  <LiftRows
-                    rows={shown.filter(isEstimated).map((item) => ({
-                      name: `${item.name} ${item.year}`,
-                      face: (
-                        <PastFace
-                          festival={item}
-                          tag={item.event_id === from ? '처음에 고른 축제' : picked.length ? '참고하려고 고름' : undefined}
-                        />
-                      ),
-                      lift_pct: item.lift_pct,
-                      range: [item.lift_low, item.lift_high],
-                      status: item.status,
-                    }))}
+                  <PastEffects
+                    items={shown.filter(isEstimated)}
+                    tag={(item) =>
+                      item.event_id === from ? '처음에 고른 축제' : picked.length ? '참고하려고 고름' : undefined
+                    }
                   />
                 )}
                 {unknown.length > 0 && (
@@ -217,7 +208,7 @@ function MemoFor({ from }: { from: string | null }) {
             )
           }}
         </Loaded>
-        <p className="note">점은 매출 효과 추정값, 가로선은 90% 구간입니다. 지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다.</p>
+        <p className="note">막대는 축제가 없었을 때의 매출을 기준으로 견준 비율입니다. 지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다.</p>
       </section>
       <OpinionForm title="협의 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="기획 메모 PDF로 저장" />
     </article>

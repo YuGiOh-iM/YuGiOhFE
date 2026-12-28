@@ -26,6 +26,10 @@
   .paper-result { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; align-items: center; padding: 2.5mm 5mm; border: 0.3mm solid #cfc9ca; }
   .paper-result > :is(:only-child, .paper-caution) { grid-column: 1 / -1; }
   .paper .paper-verdict { margin: 1.5mm 0; font-size: 13pt; font-weight: 700; line-height: 1.4; }
+  .paper .amounts { --dim: #e6e1e1; --base: #c9c2c3; --main: #9dbfb0; --gap: var(--green); --gap-soft: #d8e6dd; --label: 27mm; --value: 20mm; --text: 9pt; --bar-height: 5.5mm; --row: 1.8mm; }
+  .paper .amounts > div { gap: 3mm; }
+  .paper .amounts :is(dt, dd) { padding: 0; }
+  .paper .paper-why { grid-column: 1 / -1; margin-top: 2mm; padding-top: 2mm; border-top: 0.2mm solid #cfc9ca; }
   .paper .paper-caution { margin-top: 2mm; padding-left: 2.5mm; border-left: 0.8mm solid var(--amber); font-weight: 600; }
 
   .paper-chart { display: block; width: 100%; }
