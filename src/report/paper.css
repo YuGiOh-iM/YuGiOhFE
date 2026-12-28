@@ -72,6 +72,7 @@
 
   .paper :is(.paper-checks, .paper-dots) li { position: relative; padding: 0.5mm 0 0.5mm 6mm; }
   .paper-checks li::before { content: ''; position: absolute; left: 0; top: 1.3mm; width: 3.2mm; height: 3.2mm; border: 0.3mm solid var(--ink); }
+  .paper-checks [data-checked]::before { background: var(--ink); box-shadow: inset 0 0 0 0.6mm #fff; }
   .paper-dots li::before { content: ''; position: absolute; left: 1.5mm; top: 2.7mm; width: 1.2mm; height: 1.2mm; border-radius: 50%; background: var(--red); }
 
   .paper-part:has(.paper-council) { break-inside: auto; }

@@ -1,12 +1,13 @@
 import { Link, useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Choices, Loaded } from '../components'
-import { BudgetRange } from '../plan/BudgetRange'
+import { BudgetDots } from '../plan/BudgetDots'
 import { CONDITIONS, toFilter } from '../plan/conditions'
 import { LiftDots } from '../plan/LiftDots'
 import { MAX_PICKS, pickedFrom, picksOf, togglePick } from '../plan/picks'
 import { PlanSteps } from '../plan/PlanSteps'
 import { ReferenceCards } from '../plan/ReferenceCards'
+import { Tag } from '../plan/Tag'
 
 const FEW = 5
 const ALL = {}
@@ -31,6 +32,11 @@ export function Plan() {
       },
       { replace: true },
     )
+
+  const chosen = CONDITIONS.flatMap(({ key, label, options }) => {
+    const text = options.find(([option]) => option === params.get(key))?.[1]
+    return text ? [{ key, label, text }] : []
+  })
 
   return (
     <article className="sheet chalk">
@@ -68,7 +74,17 @@ export function Plan() {
         {(data) =>
           data.count === 0 ? (
             <div role="status" className="no-match">
-              <p>조건이 모두 맞는 지난 축제가 없습니다. 조건을 하나씩 ‘상관없음’으로 바꿔 보세요.</p>
+              <p>
+                {chosen.length > 1
+                  ? '조건이 모두 맞는 지난 축제가 없습니다. 하나씩 빼고 찾아보세요.'
+                  : '이 조건에 맞는 지난 축제가 없습니다.'}
+              </p>
+              {chosen.length > 1 &&
+                chosen.map(({ key, label, text }) => (
+                  <button key={key} type="button" onClick={() => choose(key, '')}>
+                    {label} ‘{text}’ 빼기
+                  </button>
+                ))}
               <button type="button" onClick={() => setParams(cleared, { replace: true })}>
                 조건 모두 지우기
               </button>
@@ -77,13 +93,18 @@ export function Plan() {
             <>
               <div className="past-look">
                 <section>
-                  <h2>비슷한 축제는 보통 얼마를 썼을까요?</h2>
-                  <BudgetRange items={data.items} picks={picks} from={from} />
+                  <h2>
+                    <Tag icon="budget">비슷한 축제는 보통 얼마를 썼을까요?</Tag>
+                  </h2>
+                  <BudgetDots items={data.items} picks={picks} from={from} />
                 </section>
                 <section>
-                  <h2>매출은 얼마나 달라졌을까요?</h2>
+                  <h2>
+                    <Tag icon="sales">매출은 얼마나 달라졌을까요?</Tag>
+                  </h2>
                   <LiftDots items={data.items} picks={picks} />
                 </section>
+                <p className="note">점 하나가 축제 하나입니다. 점을 가리키면 이름이 나오고, 흰 테두리는 참고하려고 고른 축제입니다.</p>
               </div>
               <section>
                 <h2>참고할 축제를 골라 보세요</h2>

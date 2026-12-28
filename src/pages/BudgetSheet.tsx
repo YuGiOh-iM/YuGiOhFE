@@ -5,14 +5,16 @@ import { changeFrom } from '../budget/compare'
 import { useFestival, useFestivals } from '../api/queries'
 import { Held, Loaded, StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
-import { budget, budgetChange, interval, pct } from '../format'
+import { budget, interval, pct } from '../format'
 import { SheetPaper } from '../report/SheetPaper'
 import { sameFestival } from '../room/search'
 import { viewOf } from '../room/view'
 import { BUDGET_CHOICES, OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
-import { checksFor, dependsOnMethod } from '../sheet/checks'
+import { isEstimated } from '../plan/scale'
+import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
 import { Effect } from '../sheet/Effect'
+import { Spent } from '../sheet/Spent'
 import { Nearby } from '../sheet/Nearby'
 import { YearHistory } from '../sheet/YearHistory'
 
@@ -41,6 +43,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const { state } = location
   // 기획하다가 참고로 연 검토서에서 새 기획을 또 시작하게 하지 않는다.
   const planning = viewOf(location) === 'plan'
+  const estimated = years.some(isEstimated)
   const total = results.find((result) => result.category === '전체')
   return (
     <article className="sheet">
@@ -49,7 +52,6 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
       <div className="hero">
         <p className="hero-top">
           <Link to={`/budget?city=${encodeURIComponent(festival.city)}`}>{festival.city}시 축제와 비교하기</Link>
-          {!planning && <Link to={`${festivalPath(festival.event_id)}/review`}>이 축제로 내년 기획하기</Link>}
           <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>홈에서 보기</Link>
         </p>
         <p className="hero-name">
@@ -60,10 +62,13 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           {!total && `, 결산 ${budget(festival.budget_mwon)}`}
         </p>
         <h1>{verdict(festival.status, festival.lift_pct)}</h1>
-        <p className="hero-status">
-          <StatusBadge status={festival.status} lift={festival.lift_pct} />
-          {festival.status_reason && ` 사유: ${festival.status_reason}`}
-        </p>
+        {/* 나머지 판정은 제목이 이미 같은 말을 한다. */}
+        {(festival.status === '효과 불분명' || festival.status_reason) && (
+          <p className="hero-status">
+            <StatusBadge status={festival.status} lift={festival.lift_pct} />
+            {festival.status_reason && ` 사유: ${festival.status_reason}`}
+          </p>
+        )}
         {dependsOnMethod(detail) && (
           <p className="hero-caution">
             다른 계산 방법으로는 같은 판정이 나오지 않았습니다. 이 결과만으로 예산을 정하지 마세요.
@@ -73,18 +78,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         {total && (
           <div className="result">
             <Effect result={total} />
-            <dl className="amounts">
-              <div>
-                <dt>이 해의 결산</dt>
-                <dd>{budget(festival.budget_mwon)}</dd>
-              </div>
-              {change && (
-                <div>
-                  <dt>{change.year}년 결산과 비교하면</dt>
-                  <dd>{budgetChange(change.mwon)}</dd>
-                </div>
-              )}
-            </dl>
+            <Spent year={festival.year} mwon={festival.budget_mwon} change={change} />
           </div>
         )}
         <p className="hero-actions">
@@ -154,19 +148,32 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
 
       {years.length > 1 && (
         <section>
-          <h2>예산을 더 쓴 해에 효과도 컸을까요?</h2>
+          <h2>{estimated ? '예산을 더 쓴 해에 효과도 컸을까요?' : '해마다 얼마를 썼을까요?'}</h2>
           <YearHistory years={years} current={festival.event_id} />
-          <p className="note">막대는 결산, 아래 숫자는 축제가 없었을 때보다 매출이 달라진 비율의 추정과 90% 구간입니다.</p>
+          <p className="note">
+            {estimated ? '막대는 결산, 아래 숫자는 축제가 없었을 때보다 매출이 달라진 비율의 추정과 90% 구간입니다.' : '막대는 결산입니다.'}
+          </p>
         </section>
       )}
 
       <section className="before-change">
         <h2>예산을 바꾸기 전에 확인하세요</h2>
+        {mixedNote(detail) && <p>{mixedNote(detail)}</p>}
         <ul className="checks">
           {checksFor(detail).map((check) => (
             <li key={check.text}>
               <label>
-                <input type="checkbox" />
+                <input
+                  type="checkbox"
+                  checked={opinion.checked.includes(check.text)}
+                  onChange={({ target }) =>
+                    setOpinion({
+                      checked: target.checked
+                        ? [...opinion.checked, check.text]
+                        : opinion.checked.filter((text) => text !== check.text),
+                    })
+                  }
+                />
                 <span>{check.text}</span>
               </label>
               {check.source && <a href={check.source}>출처</a>}
@@ -174,7 +181,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           ))}
         </ul>
       </section>
-      <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} />
+      <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} save="검토서 PDF로 저장" />
       {!planning && (
         <section className="next-step">
           <div>

@@ -1,9 +1,10 @@
 import type { FestivalDetail, FestivalItem } from '../api/client'
-import { budget, period } from '../format'
+import { budget } from '../format'
 import { statusLabel, verdict } from '../options'
 import type { LiftRow } from '../plan/LiftRows'
 import { isEstimated, type Estimated } from '../plan/scale'
 import { dependsOnMethod } from '../sheet/checks'
+import { overlapText } from '../sheet/overlap'
 import { MEANING, nearbyRows } from '../sheet/nearby-rows'
 
 /** 이 자료로 어디까지 답할 수 있는지 */
@@ -94,9 +95,8 @@ function effect({ detail }: Source): Question {
       chart,
       evidence: [
         ...evidence,
-        total.lift_low <= 0 && total.lift_high >= 0
-          ? '구간에 0%가 들어 있어 늘었는지 줄었는지 가려지지 않습니다.'
-          : '구간이 한쪽으로 치우쳤지만 판정 기준을 모두 넘지는 못했습니다.',
+        // 0%에 걸치는 것은 그래프에서 보인다. 걸치지 않는데도 불분명한 까닭만 적는다.
+        ...(total.lift_low <= 0 && total.lift_high >= 0 ? [] : ['구간이 한쪽으로 치우쳤지만 판정 기준을 모두 넘지는 못했습니다.']),
       ],
     }
   }
@@ -157,9 +157,7 @@ function holiday({ detail }: Source): Question | null {
   }
 }
 
-type Overlap = FestivalDetail['overlaps'][number]
 const overlapsOf = ({ overlaps }: FestivalDetail, ...kinds: string[]) => overlaps.filter(({ kind }) => kinds.includes(kind))
-const described = ({ kind, start, end, note }: Overlap) => `${kind}${start && end ? ` (${period(start, end)})` : ''}: ${note}`
 
 function weather({ detail }: Source): Question | null {
   const found = overlapsOf(detail, '강한 비', '기상특보')
@@ -169,7 +167,7 @@ function weather({ detail }: Source): Question | null {
     question: '날씨의 영향이 섞인 것 아닙니까?',
     answer:
       '예측할 때 기온과 비를 함께 넣어, 날씨에 따라 보통 달라지는 만큼은 빼고 견줬습니다. 다만 날씨 때문에 축제 손님이 얼마나 줄었는지는 따로 재지 않았습니다.',
-    evidence: found.map(described),
+    evidence: found.map(overlapText),
   }
 }
 
@@ -188,7 +186,7 @@ function otherEvents({ detail }: Source): Question | null {
     ]
       .filter(Boolean)
       .join(' '),
-    evidence: [...festivals.map((name) => `오래 열린 축제: ${name}`), ...events.map(described)],
+    evidence: [...festivals.map((name) => `오래 열린 축제: ${name}`), ...events.map(overlapText)],
     prepare: '겹친 행사의 관객 수와 행사장 위치',
   }
 }
@@ -206,7 +204,7 @@ function benefits({ detail }: Source): Question | null {
     ]
       .filter(Boolean)
       .join(' '),
-    evidence: [...coupon, ...localPay].map(described),
+    evidence: [...coupon, ...localPay].map(overlapText),
     prepare: localPay.length > 0 ? '축제 기간의 지역화폐 혜택률과 사용액' : undefined,
   }
 }
@@ -218,7 +216,7 @@ function alreadyChanging({ detail }: Source): Question | null {
     basis: 'partly',
     question: '축제와 상관없이 그 동네 매출이 바뀌고 있던 것 아닙니까?',
     answer: '그럴 수 있습니다. 이 동네는 축제와 무관하게 매출이 크게 바뀐 기간이 있어, 그 영향이 섞였을 수 있습니다.',
-    evidence: found.map(described),
+    evidence: found.map(overlapText),
     prepare: '그 무렵 새로 열거나 닫은 큰 매장, 입주, 공사 기록',
   }
 }
@@ -364,7 +362,7 @@ const residents: Question = {
 }
 
 export const GROUPS = [
-  { basis: 'known', title: '근거를 들어 답할 수 있는 질문' },
-  { basis: 'partly', title: '아는 데까지만 답할 질문' },
-  { basis: 'unknown', title: '이 자료로는 답할 수 없는 질문' },
-] as const satisfies readonly { basis: Basis; title: string }[]
+  { basis: 'known', short: '바로 답하기', title: '바로 답할 수 있는 질문', guide: '분석 결과가 분명합니다. 아래 답변을 그대로 읽어도 됩니다.' },
+  { basis: 'partly', short: '일부만 답하기', title: '일부만 답할 수 있는 질문', guide: '분석 결과가 있지만 분명하지 않습니다. 아는 만큼만 답하세요.' },
+  { basis: 'unknown', short: '자료 준비하기', title: '자료를 더 준비해야 하는 질문', guide: '우리 분석에는 답이 없습니다. 적어 둔 자료를 회의 전에 챙기세요.' },
+] as const satisfies readonly { basis: Basis; short: string; title: string; guide: string }[]

@@ -8,7 +8,7 @@ import { festivalPath } from '../FestivalTable'
 import { budget } from '../format'
 import { verdict } from '../options'
 import { FestivalPhoto } from '../photo/FestivalPhoto'
-import { Split } from '../Split'
+import { LetterEffect } from './LetterEffect'
 
 type Props = {
   festival: FestivalItem
@@ -58,13 +58,14 @@ export function FestivalLetter({ festival, years, onPick, onStep, onClose }: Pro
         </p>
         <FestivalPhoto festival={festival} />
         <p className="verdict">
-          <StatusBadge status={festival.status} lift={festival.lift_pct} /> {verdict(festival.status, festival.lift_pct)}
+          <StatusBadge status={festival.status} lift={festival.lift_pct} />
+          <span>{verdict(festival.status, festival.lift_pct)}</span>
         </p>
         {festival.status !== null && (
           <Loaded query={detail}>
             {({ results }) => {
               const total = results.find((result) => result.category === '전체')
-              return total ? <Split result={total} /> : null
+              return total ? <LetterEffect result={total} /> : null
             }}
           </Loaded>
         )}

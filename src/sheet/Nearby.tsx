@@ -7,9 +7,6 @@ export const Nearby = ({ nearby, host }: { nearby: NearbyTotal; host?: ResultIte
   <>
     <p>{MEANING[nearby.verdict]}</p>
     <LiftRows rows={nearbyRows(nearby, host)} />
-    <p className="note">
-      점은 축제가 없었을 때보다 매출이 달라진 비율의 추정값, 가로선은 90% 구간입니다. 가로선이 0%에 걸치면 늘었는지 줄었는지
-      구분되지 않습니다.
-    </p>
+    <p className="note">점은 추정값, 가로선은 90% 구간입니다.</p>
   </>
 )

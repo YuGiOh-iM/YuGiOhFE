@@ -1,6 +1,7 @@
 import type { FestivalItem } from '../api/client'
 import { StatusBadge } from '../components'
 import { interval, pct } from '../format'
+import { whyNotJudged } from '../options'
 import { LiftPlot } from '../plan/LiftPlot'
 import { isEstimated } from '../plan/scale'
 
@@ -19,7 +20,7 @@ export const LiftCells = ({ item, position }: { item: FestivalItem; position: (v
       </>
     ) : (
       <td colSpan={2} className="none">
-        {item.status_reason ?? '효과를 추정하지 않았습니다.'}
+        {whyNotJudged(item.status)}
       </td>
     )}
     <td>

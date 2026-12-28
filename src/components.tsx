@@ -1,5 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import type { Status } from './api/client'
 import { ApiError } from './api/queries'
 import { statusLabel } from './options'
@@ -10,9 +11,13 @@ export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; child
   if (!query.isError) return <p role="status">불러오는 중입니다.</p>
   const status = query.error instanceof ApiError ? query.error.status : null
   return (
-    <div role="alert">
+    <div role="alert" className="failed">
       <p>{errorMessage(status)}</p>
-      {status !== 404 && (
+      {status === 404 ? (
+        <Link className="open" to="/budget">
+          축제 목록 보기
+        </Link>
+      ) : (
         <button type="button" onClick={() => query.refetch()}>
           다시 불러오기
         </button>
@@ -22,7 +27,7 @@ export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; child
 }
 
 function errorMessage(status: number | null) {
-  if (status === 404) return '없는 축제입니다. 축제 목록에서 다시 골라 주세요.'
+  if (status === 404) return '없는 축제입니다. 목록에서 다시 골라 주세요.'
   if (status === 503) return '분석 결과가 아직 준비되지 않았습니다.'
   return '결과를 불러오지 못했습니다. 잠시 뒤에 다시 불러와 주세요.'
 }

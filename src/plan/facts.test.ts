@@ -13,7 +13,7 @@ test('지난 축제에서 본 것을 칸마다 나눠 적는다', () => {
     similar: [100, 200, 300, 400, 500].map((budget_mwon) => item({ budget_mwon })),
     picked: [item({ name: '봄축제', status: '공개', lift_pct: 0.189 }), item({ name: '여름축제', budget_mwon: null })],
   })
-  expect(facts.name).toEqual(['2026 가을축제'])
+  expect(facts.name).toEqual(['가을축제'])
   expect(facts.budget).toEqual([
     '가을축제 2025 결산: 10.0억 원',
     '비슷한 지난 축제 5건 가운데 절반: 2.0억 원 ~ 4.0억 원',

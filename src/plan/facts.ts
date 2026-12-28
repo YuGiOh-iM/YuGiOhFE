@@ -40,7 +40,7 @@ export function memoFacts({ past, composition, similar, picked }: Source) {
   const middle = budgetSpread(spent.map((item) => item.budget_mwon))?.middle
   const known = picked.filter(hasBudget)
   return {
-    name: past ? [`${past.year + 1} ${past.name}`] : [],
+    name: past ? [past.name] : [],
     goal: [],
     budget: [
       ...(past && hasBudget(past) ? [`${titled(past)} 결산: ${budget(past.budget_mwon)}`] : []),
