@@ -1,8 +1,9 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Choices, Loaded, YearLabel } from '../components'
 import { CONDITIONS, planStartPath, toFilter } from '../plan/conditions'
-import { MAX_PICKS, pickedFrom, picksOf, togglePick } from '../plan/picks'
+import { comparedIds, MAX_PICKS, pickedFrom, picksOf, togglePick } from '../plan/picks'
 import { PlanSteps } from '../plan/PlanSteps'
 import { SimilarResults } from '../plan/SimilarResults'
 
@@ -16,6 +17,7 @@ export function Plan() {
   const from = festivals.find((item) => item.event_id === params.get('from'))
   const picks = picksOf(params)
   const picked = pickedFrom(festivals, picks)
+  const [showPicked, setShowPicked] = useState(false)
   const pick = (id: string) => setParams((previous) => togglePick(previous, id), { replace: true })
   // 조건만 지우고 고른 축제는 남긴다.
   const cleared = new URLSearchParams(params)
@@ -93,11 +95,29 @@ export function Plan() {
       </Loaded>
       <section className="picked" data-any={picks.length > 0 || undefined}>
         <div aria-live="polite">
-          <h2>
-            참고할 축제 {picks.length}/{MAX_PICKS}
-          </h2>
+          <div className="picked-head">
+            <h2>
+              참고할 축제 {picks.length}/{MAX_PICKS}
+            </h2>
+            {comparedIds(params).length > 1 && (
+              <Link className="picked-compare" to={`/plan/compare?${params}`}>
+                나란히 비교하기
+              </Link>
+            )}
+            {picked.length > 0 && (
+              <button
+                type="button"
+                className="picked-toggle"
+                aria-controls="picked-festivals"
+                aria-expanded={showPicked}
+                onClick={() => setShowPicked((open) => !open)}
+              >
+                {showPicked ? '선택 목록 접기' : '선택 목록 보기'}
+              </button>
+            )}
+          </div>
           {picked.length > 0 ? (
-            <ul>
+            <ul id="picked-festivals" data-expanded={showPicked || undefined}>
               {picked.map((item) => (
                 <li key={item.event_id}>
                   <button type="button" onClick={() => pick(item.event_id)}>

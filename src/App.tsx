@@ -7,6 +7,7 @@ import { Home } from './pages/Home'
 import { Memo } from './pages/Memo'
 import { Models } from './pages/Models'
 import { Plan } from './pages/Plan'
+import { PlanCompare } from './pages/PlanCompare'
 import { PlanStart } from './pages/PlanStart'
 import { Review } from './pages/Review'
 import { Stage } from './room/Stage'
@@ -83,6 +84,7 @@ export function App() {
             <Route path="/festivals/:eventId/review" element={<Review />} />
             <Route path="/plan" element={<PlanStart />} />
             <Route path="/plan/similar" element={<Plan />} />
+            <Route path="/plan/compare" element={<PlanCompare />} />
             <Route path="/plan/memo" element={<Memo />} />
             <Route path="/models" element={<Models />} />
             <Route path="*" element={<p className="lost">없는 화면입니다. 위 메뉴에서 다시 골라 주세요.</p>} />

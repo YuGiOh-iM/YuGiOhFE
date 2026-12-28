@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router'
 import { useFestivals, useSummary } from '../api/queries'
 import { CompareList } from '../budget/CompareList'
-import { budgetPeriod, festivalRows, summarize } from '../budget/compare'
+import { budgetOpinionKey, budgetPeriod, festivalRows, summarize } from '../budget/compare'
 import { Findings } from '../budget/Findings'
 import { Choices, Loaded, Select } from '../components'
 import { FestivalTable } from '../FestivalTable'
@@ -24,19 +24,20 @@ export function Budget() {
       },
       { replace: true },
     )
-  const [opinion, setOpinion] = useOpinion(`비교표-${city || '전체'}${period === 'latest' ? '' : `-${period}`}`)
+  const [opinion, setOpinion] = useOpinion(budgetOpinionKey(city, period, category))
+  const budgetSearch = params.toString()
   const summary = useSummary()
   const chance = summary.data?.expected_false_positive
   const query = useFestivals(category ? { category } : {})
-  const years = [...new Set(query.data?.items.map((item) => item.year))]
-    .sort((a, b) => b - a)
+  const years = new Set(query.data?.items.map((item) => item.year))
+  if (typeof period === 'number') years.add(period)
   const periodOptions = [
-    ['all', '전체 회차'],
-    ...years.map((year) => [String(year), `${year}년`] as const),
+    ['all', '모든 해'],
+    ...[...years].sort((a, b) => b - a).map((year) => [String(year), `${year}년`] as const),
   ] as const
   const items = (query.data?.items ?? []).filter((item) => !city || item.city === city)
   const rows = festivalRows(items, period)
-  const printPending = query.isPending || query.isPlaceholderData || summary.isPending
+  const printPending = query.isPending || summary.isPending
 
   return (
     <article className="sheet budget">
@@ -52,8 +53,8 @@ export function Budget() {
             onChange={(value) => set('city', value)}
           />
           <Select
-            label="비교 회차"
-            placeholder="축제별 최신 회차"
+            label="비교할 해"
+            placeholder="축제마다 가장 최근 해"
             value={period === 'latest' ? '' : String(period)}
             onChange={(value) => set('year', value)}
             options={periodOptions}
@@ -77,23 +78,23 @@ export function Budget() {
       <Loaded query={query}>
         {() => {
           if (rows.length === 0)
-            return <p className="no-match">고른 시와 회차에 해당하는 축제가 없습니다. 다른 시나 회차를 골라 보세요.</p>
+            return <p className="no-match">고른 시와 해에 열린 축제가 없습니다. 다른 시나 해를 골라 보세요.</p>
           const sum = summarize(rows)
           return (
             <>
               <ComparePaper city={city} category={category} period={period} rows={rows} sum={sum} chance={chance} opinion={opinion} />
-              <Findings rows={rows} sum={sum} city={city} period={period} chance={chance} category={category} />
+              <Findings rows={rows} sum={sum} city={city} period={period} chance={chance} category={category} budgetSearch={budgetSearch} />
               <section>
                 <h2>축제별 결산과 카드 매출 변화</h2>
-                <p>공시 결산이 큰 순서입니다. 축제 이름을 누르면 그 회차의 검토서가 열립니다.{category && ` 검토서의 결론은 ${category} 업종이 아니라 전체 매출로 냅니다.`}</p>
-                <CompareList rows={rows} category={category} />
+                <p>공시 결산이 큰 순서입니다. 축제 이름을 누르면 그해의 검토서가 열립니다.{category && ` 검토서의 결론은 ${category} 업종이 아니라 전체 매출로 냅니다.`}</p>
+                <CompareList rows={rows} category={category} budgetSearch={budgetSearch} />
               </section>
               <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="비교표 PDF로 저장" printPending={printPending} />
               {period === 'latest' && (
                 <section>
                   <details className="all-years">
-                    <summary>모든 해를 표로 보기 ({items.length}회차)</summary>
-                    <FestivalTable items={items} />
+                    <summary>모든 해를 표로 보기 (축제 {items.length}개)</summary>
+                    <FestivalTable items={items} budgetSearch={budgetSearch} />
                   </details>
                 </section>
               )}

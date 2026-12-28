@@ -32,6 +32,7 @@ npm run dev        # http://localhost:5173
 | S-04 | `/plan` | 축제 기획 1단계: 축제 고르기 | `src/pages/PlanStart.tsx` |
 | S-04 | `/festivals/:eventId/review` | 축제 기획 1단계: 고른 축제 돌아보기 | `src/pages/Review.tsx` |
 | S-05 | `/plan/similar` | 축제 기획 2단계: 비슷한 축제 찾기, 참고할 축제 고르기 | `src/pages/Plan.tsx` |
+| S-05 | `/plan/compare` | 축제 기획 2단계: 고른 축제 나란히 비교하기 | `src/pages/PlanCompare.tsx` |
 | S-06 | `/plan/memo` | 축제 기획 3단계: 기획 메모 한 장 | `src/pages/Memo.tsx` |
 
 메뉴는 하는 일에 따라 둘입니다. **예산 검토**는 S-02에서 S-03으로, **축제 기획**은 S-04, S-05, S-06 순서로 이어집니다. 기획하다가 연 검토서는 메뉴가 축제 기획에 머뭅니다(`src/room/view.ts`). 옛 주소 `/festivals`는 `/budget`으로, 조건이 담긴 옛 `/plan?…`은 `/plan/similar`로 보냅니다.

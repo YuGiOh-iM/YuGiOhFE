@@ -6,6 +6,7 @@ import { verdict } from '../options'
 import { CONDITIONS } from '../plan/conditions'
 import { MedianBudget } from '../plan/MedianBudget'
 import { isEstimated, liftScale, tally } from '../plan/scale'
+import type { PrepRow } from '../review/prep'
 import { LiftCells, LiftHeads } from './LiftCells'
 import { OpinionPart, Paper, Part } from './Paper'
 
@@ -15,6 +16,8 @@ type Props = {
   name: string
   /** 기획자가 적은 칸만 */
   written: readonly (readonly [label: string, text: string])[]
+  /** 지난 축제 후기에서 골라 적은 준비할 일 */
+  prep: PrepRow[]
   /** 기획자가 내린 결론. 회의에서 먼저 보도록 맨 위에 싣는다. */
   conclusion: string
   params: URLSearchParams
@@ -26,10 +29,10 @@ type Props = {
 }
 
 /** 기획자가 적은 내용에 지난 축제의 근거를 붙인 기획 메모 */
-export function MemoPaper({ name, written, conclusion, params, past, similar, picked, opinion }: Props) {
+export function MemoPaper({ name, written, prep, conclusion, params, past, similar, picked, opinion }: Props) {
   const recent = similar?.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS) ?? []
   const rows = picked.length ? picked : recent
-  const position = liftScale(rows.filter(isEstimated))
+  const position = liftScale(rows.filter(isEstimated).filter((item) => item.status === '공개'))
   return (
     <Paper
       kind="축제 기획 메모"
@@ -56,6 +59,32 @@ export function MemoPaper({ name, written, conclusion, params, past, similar, pi
           </dl>
         </Part>
       )}
+      {prep.length > 0 && (
+        <Part title="준비할 일">
+          <table className="paper-prep">
+            <thead>
+              <tr>
+                <th>준비할 일</th>
+                <th>지난 축제 후기의 아쉬운 점</th>
+                <th>담당</th>
+                <th>언제까지</th>
+              </tr>
+            </thead>
+            <tbody>
+              {prep.map(({ keyword, count, text }) => (
+                <tr key={keyword}>
+                  <td>{text.trim()}</td>
+                  <td>
+                    {keyword} <small>{count}건 언급</small>
+                  </td>
+                  <td />
+                  <td />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Part>
+      )}
       {past && (
         <Part title="지난 축제의 결과">
           <p>
@@ -68,7 +97,9 @@ export function MemoPaper({ name, written, conclusion, params, past, similar, pi
           <p>
             {verdict(past.status, past.lift_pct)}
             {isEstimated(past) &&
-              ` 매출 효과 추정은 ${pct(past.lift_pct)}입니다(90% 구간 ${interval(past.lift_low, past.lift_high)}).`}
+              (past.status === '공개'
+                ? ` 매출 효과 추정은 ${pct(past.lift_pct)}입니다(90% 구간 ${interval(past.lift_low, past.lift_high)}).`
+                : ` 90% 구간은 ${interval(past.lift_low, past.lift_high)}입니다.`)}
           </p>
         </Part>
       )}
@@ -84,7 +115,7 @@ export function MemoPaper({ name, written, conclusion, params, past, similar, pi
                   {similar.lift_min !== null && similar.lift_max !== null && (
                     <>
                       {' '}
-                      효과를 추정한 {similar.analyzed_count}건은 매출이 <b>{interval(similar.lift_min, similar.lift_max)}</b>{' '}
+                      효과를 추정한 축제 {similar.analyzed_count}개는 매출이 <b>{interval(similar.lift_min, similar.lift_max)}</b>{' '}
                       달라진 것으로 추정됐습니다({tally(similar.items)}).
                     </>
                   )}
@@ -115,7 +146,7 @@ export function MemoPaper({ name, written, conclusion, params, past, similar, pi
                         </small>
                       </td>
                       <td className="number">{budget(item.budget_mwon)}</td>
-                      <LiftCells item={item} position={position} />
+                      <LiftCells item={item} position={position} rangeOnlyWhenUnclear />
                     </tr>
                   ))}
                 </tbody>
@@ -123,7 +154,7 @@ export function MemoPaper({ name, written, conclusion, params, past, similar, pi
             </>
           )}
           <p className="paper-note">
-            {picked.length === 0 && similar.count > ROWS && `최근 ${ROWS}건만 적었습니다. `}지난 축제의 추정 결과이며, 새 축제의 매출을 예측한
+            {picked.length === 0 && similar.count > ROWS && `최근 ${ROWS}개만 적었습니다. `}지난 축제의 추정 결과이며, 새 축제의 매출을 예측한
             값이 아닙니다.
           </p>
         </Part>

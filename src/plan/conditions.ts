@@ -40,7 +40,7 @@ export function caseConditions(item: FestivalItem) {
   const district = item.main_dong_name?.match(/동$/) ? '동 지역'
     : item.main_dong_name?.match(/[읍면]$/) ? '읍·면 지역' : '행정구역 미상'
   return [`${item.days}일`, season, district, item.holiday_overlap.length > 0 ? '공휴일 겹침' : '공휴일 안 겹침']
-    .filter(Boolean).join(' · ')
+    .flatMap((text) => (text ? [text.replaceAll(' ', '\u00a0')] : [])).join(' · ')
 }
 
 /** 지난 축제에서 시작해 같은 조건으로 비슷한 축제를 찾는 주소 */

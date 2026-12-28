@@ -8,7 +8,7 @@ import { verdict } from '../options'
 import { isEstimated, liftScale } from '../plan/scale'
 import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
 import { Amounts } from '../sheet/Amounts'
-import { beforeReason, effectLine, weekBefore, yearLine } from '../sheet/story'
+import { beforeReason, effectLine, oneSidedNote, weekBefore, yearLine } from '../sheet/story'
 import { MEANING } from '../sheet/nearby-rows'
 import { DailyPlot } from './charts'
 import { LiftCells, LiftHeads } from './LiftCells'
@@ -20,6 +20,8 @@ type Props = { detail: FestivalDetail; years: FestivalItem[]; change: ReturnType
 export function SheetPaper({ detail, years, change, opinion }: Props) {
   const { festival, results, daily, nearby } = detail
   const total = results.find((result) => result.category === '전체')
+  const categories = results.filter((result) => result !== total)
+  const singleCategory = total && categories.length === 1 ? categories[0] : undefined
   const position = liftScale(years.filter(isEstimated))
   return (
     <Paper
@@ -42,12 +44,27 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
             {total && (
               <p>
                 매출 차이는 <b>{pct(total.lift_pct)}</b>이고, 실제 값은{' '}
-                {interval(total.lift_low, total.lift_high)} 사이에 있을 것으로 봅니다(90% 구간). {effectLine(total)}
+                {interval(total.lift_low, total.lift_high)} 사이에 있을 것으로 봅니다(90% 구간). {effectLine(total)} {oneSidedNote(total)}
               </p>
             )}
           </div>
           {total && <Amounts result={total} />}
           {total && <p className="paper-why">{beforeReason(total, weekBefore(daily, festival))}</p>}
+          {singleCategory && (
+            <p className="paper-category">
+              <b>{singleCategory.category} 업종만 보면</b>{' '}
+              <StatusBadge status={singleCategory.status} lift={singleCategory.lift_pct} />{' '}
+              {singleCategory.status === '공개' ? (
+                <>
+                  축제가 없었을 때보다 <b>{pct(singleCategory.lift_pct)}</b>
+                </>
+              ) : (
+                '늘었는지 줄었는지 알 수 없습니다.'
+              )}{' '}
+              (90% 구간 {interval(singleCategory.lift_low, singleCategory.lift_high)}). {oneSidedNote(singleCategory)} 이 축제의 판정은
+              전체 매출로만 합니다.
+            </p>
+          )}
           {dependsOnMethod(detail) && (
             <p className="paper-caution">
               다른 계산 방법으로는 같은 판정이 나오지 않았습니다. 이 결과만으로 예산을 정하지 마세요.
@@ -68,8 +85,8 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
         </Part>
       )}
 
-      {results.length > 1 && (
-        <Part title="업종별 매출">
+      {results.length > 1 && !singleCategory && (
+        <Part title="업종별 매출 (축제의 판정은 전체 매출로만 합니다)">
           <table>
             <thead>
               <tr>

@@ -44,7 +44,7 @@ export function memoFacts({ past, composition, similar, picked }: Source) {
     goal: [],
     budget: [
       ...(past && hasBudget(past) ? [`${titled(past)} 결산: ${budget(past.budget_mwon)}`] : []),
-      ...(middle ? [`비슷한 지난 축제 ${spent.length}건 가운데 절반: ${range(budget(middle.from), budget(middle.to))}`] : []),
+      ...(middle ? [`비슷한 지난 축제 ${spent.length}개 중 절반쯤이 쓴 돈: ${range(budget(middle.from), budget(middle.to))}`] : []),
       ...(known.length ? [`참고한 축제: ${known.map((item) => `${titled(item)} ${budget(item.budget_mwon)}`).join(', ')}`] : []),
     ],
     change: [...changes(composition, '시간대'), ...changes(composition, '업종')],
