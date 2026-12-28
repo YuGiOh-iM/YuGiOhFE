@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useParams } from 'react-router'
 import type { FestivalDetail, FestivalItem } from '../api/client'
 import { useFestival, useFestivals, useSummary } from '../api/queries'
@@ -45,7 +46,7 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
   const groups = GROUPS.map((group) => ({ ...group, items: questions.filter(({ basis }) => basis === group.basis) })).filter(
     ({ items }) => items.length > 0,
   )
-  const known = questions.filter(({ basis }) => basis === 'known').length
+  const sections = useRef<Partial<Record<string, HTMLElement | null>>>({})
   return (
     <>
       <CouncilPaper festival={festival} groups={groups} />
@@ -56,22 +57,35 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
           </b>{' '}
           시의회 예산 심의 준비
         </p>
-        <h2>
-          예상 질문 {questions.length}개 가운데 {known > 0 ? `${known}개는 근거를 들어 답할 수 있습니다.` : '바로 답할 수 있는 것은 없습니다.'}
-        </h2>
-        <p>
-          시의회가 이 축제의 예산을 심의할 때 나올 만한 질문입니다. 실제 회의록이 아니라 분석 결과를 보고 만들었습니다.
-        </p>
+        <h2>시의회에서 이런 질문 {questions.length}개가 나올 수 있습니다.</h2>
+        <p>실제 회의록이 아니라 분석 결과를 보고 만든 질문입니다. 얼마나 답할 수 있는지에 따라 나눴습니다.</p>
+        <ul className="council-tally">
+          {groups.map(({ basis, short, items }) => (
+            <li key={basis}>
+              <button type="button" data-basis={basis} onClick={() => sections.current[basis]?.scrollIntoView({ behavior: 'smooth' })}>
+                <strong>{items.length}개</strong>
+                {short}
+              </button>
+            </li>
+          ))}
+        </ul>
         <p>{HOW_TO_READ}</p>
-        <button type="button" onClick={() => window.print()}>
+        <button type="button" className="council-print" onClick={() => window.print()}>
           질문과 답변 PDF로 저장
         </button>
       </div>
-      {groups.map(({ basis, title, items }) => (
-        <section key={basis}>
+      {groups.map(({ basis, title, guide, items }) => (
+        <section
+          key={basis}
+          data-basis={basis}
+          ref={(element) => {
+            sections.current[basis] = element
+          }}
+        >
           <h3>
             {title} {items.length}개
           </h3>
+          <p className="council-guide">{guide}</p>
           <ul className="council">
             {items.map((item) => (
               <Answer key={item.question} item={item} />

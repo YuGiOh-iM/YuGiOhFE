@@ -476,9 +476,19 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .drawer-head p { margin: 0 0 6px; color: var(--muted); font-size: 16px; line-height: 1.6; word-break: keep-all; }
 .drawer-head p b { color: var(--ink); }
 .drawer-head h2 { margin: 0 0 12px; word-break: keep-all; }
-.drawer-head button { min-height: 44px; margin-top: 10px; padding: 0 18px; border: 0; background: var(--red); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
+.drawer-head .council-print { min-height: 44px; margin-top: 10px; padding: 0 18px; border: 0; background: var(--red); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
 .drawer section { margin: 30px 0 0; }
-.drawer section > h3 { margin: 0 0 12px; font-size: 20px; color: var(--red); }
+.drawer section { scroll-margin-top: 16px; }
+.drawer section > h3 { display: table; margin: 0; padding: 7px 16px; border-radius: 10px; background: var(--basis); color: var(--on-basis, #fff); font-size: 19px; }
+.council-guide { margin: 8px 0 14px; font-size: 16px; }
+/* 바로 답할 수 있으면 초록, 일부만이면 노랑, 자료가 더 있어야 하면 빨강 */
+.drawer [data-basis='known'] { --basis: var(--green); }
+.drawer [data-basis='partly'] { --basis: #ffd873; --on-basis: #3a2a06; }
+.drawer [data-basis='unknown'] { --basis: var(--red); }
+.council-tally { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 16px 0; padding: 0; list-style: none; }
+.council-tally button { width: 100%; min-height: 84px; padding: 10px 8px; border: 0; border-radius: 12px; background: var(--basis); color: var(--on-basis, #fff); font-size: 15px; font-weight: 600; line-height: 1.4; cursor: pointer; }
+.council-tally strong { display: block; font-size: 28px; line-height: 1.25; letter-spacing: -0.04em; }
+.council-tally button:hover { filter: brightness(1.08); }
 .drawer-close { position: absolute; z-index: 1; right: 16px; top: 16px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #f4ece0; cursor: pointer; }
 .drawer-close:hover { background: #fae6e8; }
 .drawer-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
