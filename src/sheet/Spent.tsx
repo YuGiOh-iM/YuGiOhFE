@@ -1,3 +1,4 @@
+import { YearLabel } from '../components'
 import { budget } from '../format'
 
 type Props = {
@@ -12,7 +13,7 @@ export function Spent({ year, mwon, change }: Props) {
   if (mwon === null || !change)
     return (
       <div className="spent">
-        <h2>{year}년 결산</h2>
+        <h2><YearLabel year={year} /> 결산</h2>
         <strong data-none={mwon === null || undefined}>{budget(mwon)}</strong>
         {mwon !== null && <p>앞서 공시한 해가 없어 견주지 못합니다.</p>}
       </div>
@@ -22,7 +23,7 @@ export function Spent({ year, mwon, change }: Props) {
   const difference = budget(Math.abs(change.mwon))
   return (
     <div className="spent">
-      <h2>{year}년 결산</h2>
+      <h2><YearLabel year={year} /> 결산</h2>
       <strong>{budget(mwon)}</strong>
       <p>
         {difference === budget(0)
@@ -35,7 +36,7 @@ export function Spent({ year, mwon, change }: Props) {
           [year, mwon] as const,
         ].map(([label, value]) => (
           <li key={label}>
-            <span>{label}</span>
+            <YearLabel year={label} />
             <span className="spent-bar" aria-hidden="true">
               <i style={{ width: `${largest > 0 ? (value / largest) * 100 : 0}%` }} />
             </span>

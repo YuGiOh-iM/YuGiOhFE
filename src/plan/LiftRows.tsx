@@ -1,10 +1,13 @@
 import type { Status } from '../api/client'
+import { YearLabel } from '../components'
 import { interval, pct } from '../format'
 import { LiftPlot } from './LiftPlot'
 import { liftScale } from './scale'
 
 export type LiftRow = {
   name: string
+  /** 해마다 견주는 줄이면 이름 대신 연도 라벨을 쓴다. */
+  year?: number
   /** 이름 아래에 작게 적는 말 */
   note?: string
   lift_pct: number
@@ -30,13 +33,13 @@ export function LiftRows({ rows }: { rows: readonly LiftRow[] }) {
         </span>
       </p>
       <ul>
-        {rows.map(({ name, note, range, status }, i) => {
+        {rows.map(({ name, year, note, range, status }, i) => {
           const value = values[i]!
           const crosses = value.lift_low <= 0 && value.lift_high >= 0
           return (
             <li key={name}>
               <span>
-                {name}
+                {year ? <YearLabel year={year} /> : name}
                 {note && <small>{note}</small>}
               </span>
               <LiftPlot value={value} position={position} status={range ? (status ?? (crosses ? '효과 불분명' : '공개')) : null} />

@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import type { Status } from './api/client'
 import { ApiError } from './api/queries'
 import { statusLabel } from './options'
+import { held } from './room/search'
 
 /** 불러오는 중과 오류를 한곳에서 처리하고, 값이 있을 때만 내용을 그린다. */
 export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; children: (data: T) => ReactNode }) {
@@ -38,6 +39,22 @@ export function Held({ festival: { start, end, days } }: { festival: { start: st
     <span className="date">
       {start} ~ {end} ({days}일)
     </span>
+  )
+}
+
+/** 축제가 열린 해. 어느 화면에서나 같은 파란 라벨로 보여 준다. */
+export function YearLabel({ year }: { year: number }) {
+  return <span className="year-label">{year}년</span>
+}
+
+/** 같은 축제가 열린 해들 */
+export function HeldYears({ years }: { years: number[] }) {
+  const { span, count } = held(years)
+  return (
+    <>
+      <span className="year-label">{span}</span>
+      {count}
+    </>
   )
 }
 

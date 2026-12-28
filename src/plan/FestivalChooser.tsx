@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { FestivalItem } from '../api/client'
-import { Choices } from '../components'
+import { Choices, HeldYears } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { PHOTOS, thumbSrc } from '../photo/photos'
-import { groupFestivals, groupKey, held, matches, sameFestival } from '../room/search'
+import { groupFestivals, groupKey, matches, sameFestival } from '../room/search'
 
 /** 기획을 시작할 지난 축제를 사진으로 고른다. 여러 해 열린 축제는 누르면 카드 안에서 해를 고른다. */
 export function FestivalChooser({ items }: { items: FestivalItem[] }) {
@@ -72,7 +72,7 @@ export function FestivalChooser({ items }: { items: FestivalItem[] }) {
               </span>
               <b>{group.name}</b>
               <small>
-                {group.city}시, {held(group.years)}
+                {group.city}시 <HeldYears years={group.years} />
               </small>
             </>
           )

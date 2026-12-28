@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { BudgetCell, LiftCell, liftRange } from '../budget/cells'
-import { StatusBadge } from '../components'
+import { StatusBadge, YearLabel } from '../components'
 import { festivalPath } from '../FestivalTable'
 
 /** 같은 축제의 매출 효과와 결산을 해마다 한 줄씩 놓는다. 예산 검토 목록과 같은 막대를 쓴다. */
@@ -20,7 +20,7 @@ export function YearEffects({ years, current }: { years: FestivalItem[]; current
       <ol className="compare compare-years">
         {years.map((item) => (
           <li key={item.event_id} aria-current={item.event_id === current || undefined}>
-            <b>{item.event_id === current ? item.year : <Link to={festivalPath(item.event_id)} state={state}>{item.year}</Link>}</b>
+            <b>{item.event_id === current ? <YearLabel year={item.year} /> : <Link to={festivalPath(item.event_id)} state={state}><YearLabel year={item.year} /></Link>}</b>
             <LiftCell item={item} range={range} />
             <BudgetCell mwon={item.budget_mwon} largest={largest} />
             <StatusBadge status={item.status} lift={item.lift_pct} />

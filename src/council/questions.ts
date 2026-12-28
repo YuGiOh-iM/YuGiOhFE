@@ -46,6 +46,7 @@ const liftRow = (name: string, item: Pick<Estimated, 'status' | 'lift_pct' | 'li
   range: [item.lift_low, item.lift_high],
   status: item.status,
 })
+const yearRow = (item: FestivalItem & Estimated, note: string): LiftRow => ({ ...liftRow(`${item.year}년`, item, note), year: item.year })
 const totalOf = ({ results }: FestivalDetail) => results.find(({ category }) => category === '전체')
 
 /**
@@ -260,7 +261,7 @@ function otherYears({ years }: Source): Question | null {
       confirmed.length === 0
         ? `판정한 ${judged.length}개 해 모두 늘었는지 줄었는지 뚜렷하지 않았습니다.`
         : `판정한 ${judged.length}개 해 가운데 ${parts.join(', ')} 추정됩니다.${unclear > 0 ? ` 나머지 ${unclear}개 해는 뚜렷하지 않았습니다.` : ''}`,
-    chart: { kind: 'lift', rows: judged.map((item) => liftRow(`${item.year}년`, item, statusLabel(item.status, item.lift_pct))) },
+    chart: { kind: 'lift', rows: judged.map((item) => yearRow(item, statusLabel(item.status, item.lift_pct))) },
     // 목록에는 방법에 따라 판정이 달라지는지가 없어, 해마다의 검토서를 보게 한다.
     evidence:
       confirmed.length > 0 ? ['계산 방법에 따라 판정이 달라지는 해가 있을 수 있으니 해마다의 검토서도 확인하세요.'] : [],
@@ -282,7 +283,7 @@ function moreBudget({ detail: { festival }, years }: Source): Question | null {
     answer: overlapping
       ? '효과가 달라졌다고 말하기 어렵습니다. 두 해의 90% 구간이 서로 겹칩니다.'
       : '두 해의 추정은 서로 다르지만, 예산 때문에 달라졌다고 할 수는 없습니다.',
-    chart: { kind: 'lift', rows: [last, festival].map((item) => liftRow(`${item.year}년`, item, `결산 ${budget(item.budget_mwon)}`)) },
+    chart: { kind: 'lift', rows: [last, festival].map((item) => yearRow(item, `결산 ${budget(item.budget_mwon)}`)) },
     evidence: [],
     prepare: '두 해의 예산 항목별 차이',
   }

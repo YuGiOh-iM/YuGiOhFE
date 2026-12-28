@@ -1,4 +1,5 @@
 import type { FestivalItem, SimilarResponse } from '../api/client'
+import { YearLabel } from '../components'
 import { budget, interval, pct } from '../format'
 import { groupKey } from '../room/search'
 import { hasBudget, MAX_ROWS, MIN_DISTRIBUTION_CASES } from './budgets'
@@ -52,7 +53,8 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
               ) : (
                 <SampleValues empty="공시 결산이 확인된 회차가 없습니다." rows={spent.map((item) => ({
                   id: item.event_id,
-                  name: `${item.name} ${item.year}`,
+                  name: item.name,
+                  year: item.year,
                   value: budget(item.budget_mwon),
                 }))} />
               )}
@@ -64,7 +66,8 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
               ) : (
                 <SampleValues empty="카드 매출 효과를 추정한 회차가 없습니다." rows={estimated.map((item) => ({
                   id: item.event_id,
-                  name: `${item.name} ${item.year}`,
+                  name: item.name,
+                  year: item.year,
                   value: pct(item.lift_pct),
                   range: `90% 구간 ${interval(item.lift_low, item.lift_high)}`,
                 }))} />
@@ -82,7 +85,7 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
   )
 }
 
-type Sample = { id: string; name: string; value: string; range?: string }
+type Sample = { id: string; name: string; year: number; value: string; range?: string }
 
 function SampleValues({ rows, empty }: { rows: Sample[]; empty: string }) {
   if (rows.length === 0) return <p className="sample-note">{empty}</p>
@@ -90,9 +93,9 @@ function SampleValues({ rows, empty }: { rows: Sample[]; empty: string }) {
     <>
       <p className="sample-note">확인된 {rows.length}회차의 값입니다.</p>
       <dl className="sample-values">
-        {rows.map(({ id, name, value, range }) => (
+        {rows.map(({ id, name, year, value, range }) => (
           <div key={id}>
-            <dt>{name}</dt>
+            <dt>{name} <YearLabel year={year} /></dt>
             <dd><strong>{value}</strong>{range && <small>{range}</small>}</dd>
           </div>
         ))}

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useFestival, useFestivals, useSimilar, useSummary } from '../api/queries'
-import { Loaded } from '../components'
+import { Loaded, YearLabel } from '../components'
 import { interval } from '../format'
 import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { chosenLabels, toFilter } from '../plan/conditions'
@@ -218,7 +218,12 @@ function MemoFor({ from }: { from: string | null }) {
                   />
                 )}
                 {unknown.length > 0 && (
-                  <p>매출 효과를 추정하지 않은 축제: {unknown.map((item) => `${item.name} ${item.year}`).join(', ')}</p>
+                  <p>매출 효과를 추정하지 않은 축제: {unknown.map((item, i) => (
+                      <Fragment key={item.event_id}>
+                        {i > 0 && ', '}
+                        {item.name} <YearLabel year={item.year} />
+                      </Fragment>
+                    ))}</p>
                 )}
                 {picked.length === 0 && (
                   <p className="note">

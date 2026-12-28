@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { FestivalItem } from '../api/client'
-import { groupFestivals, matches, sameFestival } from './search'
+import { groupFestivals, held, matches, sameFestival } from './search'
 
 const item = (city: string, name: string, year: number, status: FestivalItem['status'] = null) =>
   ({ event_id: `${city}-${name}-${year}`, city, name, year, start: `${year}-09-26`, status }) as FestivalItem
@@ -36,4 +36,10 @@ test('같은 축제는 한 줄로 묶고 최근 해를 대표로 쓴다', () => 
 
 test('이름이 같아도 시가 다르면 다른 축제다', () => {
   expect(groupFestivals([item('수원', '벚꽃축제', 2025), item('안양', '벚꽃축제', 2025)])).toHaveLength(2)
+})
+
+test('거른 해가 있을 때만 몇 번 열렸는지 적는다', () => {
+  expect(held([2024])).toEqual({ span: '2024년', count: '' })
+  expect(held([2022, 2023, 2024])).toEqual({ span: '2022~2024년', count: '' })
+  expect(held([2022, 2024, 2025])).toEqual({ span: '2022~2025년', count: ' 중 3번' })
 })
