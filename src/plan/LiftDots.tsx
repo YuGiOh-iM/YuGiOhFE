@@ -9,8 +9,8 @@ import { isEstimated, tally } from './scale'
 const ROOM = 9
 const KINDS = ['증가 추정', '효과 불분명', '감소 추정'] as const
 
-/** 축제 하나를 점 하나로 쌓아, 매출이 얼마나 달라졌는지 한눈에 견준다. 자세한 숫자는 아래 목록에 있다. */
-export function LiftDots({ items }: { items: FestivalItem[] }) {
+/** 축제 하나를 점 하나로 쌓아, 매출이 얼마나 달라졌는지 한눈에 견준다. 참고하려고 고른 축제는 테두리로 표시한다. */
+export function LiftDots({ items, picks }: { items: FestivalItem[]; picks: string[] }) {
   const estimated = items.filter(isEstimated)
   const [shown, setShown] = useState<string | null>(null)
   if (estimated.length === 0) return <p>효과를 추정한 축제가 없습니다.</p>
@@ -39,7 +39,7 @@ export function LiftDots({ items }: { items: FestivalItem[] }) {
             <i
               key={item.event_id}
               data-status={statusLabel(item.status, item.lift_pct)}
-              data-shown={item.event_id === shown || undefined}
+              data-shown={item.event_id === shown || picks.includes(item.event_id) || undefined}
               style={{ left: at(column), bottom: `${(row / rows) * 100}%`, width: at(1) }}
               onPointerEnter={() => setShown(item.event_id)}
               onPointerDown={() => setShown(item.event_id)}

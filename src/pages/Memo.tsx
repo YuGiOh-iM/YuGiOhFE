@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Loaded, StatusBadge } from '../components'
 import { budget, interval, pct } from '../format'
 import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
 import { chosenLabels, toFilter } from '../plan/conditions'
+import { pickedFrom, picksOf } from '../plan/picks'
 import { PlanSteps } from '../plan/PlanSteps'
 import { isEstimated, tally } from '../plan/scale'
 import { MemoPaper } from '../report/MemoPaper'
@@ -35,7 +36,9 @@ export function Memo() {
   const [params] = useSearchParams()
   const from = params.get('from')
   const similar = useSimilar(toFilter(params))
-  const past = useFestivals(ALL).data?.items.find((item) => item.event_id === from)
+  const festivals = useFestivals(ALL).data?.items ?? []
+  const past = festivals.find((item) => item.event_id === from)
+  const picked = pickedFrom(festivals, picksOf(params))
   const [draft, setDraft] = useState(load)
   // 잘못 지워도 되돌릴 수 있게 지우기 전 내용을 들고 있는다.
   const [erased, setErased] = useState<Draft>()
@@ -60,6 +63,7 @@ export function Memo() {
         params={params}
         past={past}
         similar={similar.data}
+        picked={picked}
         opinion={opinion}
       />
       <div className="hero">
@@ -142,19 +146,24 @@ export function Memo() {
         <h2>비슷한 지난 축제</h2>
         <Loaded query={similar}>
           {(data) => {
-            if (data.count === 0) return <p>조건이 모두 맞는 지난 축제가 없습니다.</p>
-            const recent = data.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS)
+            if (data.count === 0 && picked.length === 0) return <p>조건이 모두 맞는 지난 축제가 없습니다.</p>
+            const rows = picked.length
+              ? picked
+              : data.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS)
             return (
               <>
-                <p>
-                  {data.count}건의 결산 가운데 값은 <b>{budget(data.budget_median_mwon)}</b>입니다.{' '}
-                  {data.lift_min !== null && data.lift_max !== null && (
-                    <>
-                      효과를 추정한 {data.analyzed_count}건은 매출이 <b>{interval(data.lift_min, data.lift_max)}</b>{' '}
-                      달라진 것으로 추정됐습니다({tally(data.items)}).
-                    </>
-                  )}
-                </p>
+                {data.count > 0 && (
+                  <p>
+                    조건이 비슷한 {data.count}건의 결산 가운데 값은 <b>{budget(data.budget_median_mwon)}</b>입니다.{' '}
+                    {data.lift_min !== null && data.lift_max !== null && (
+                      <>
+                        효과를 추정한 {data.analyzed_count}건은 매출이 <b>{interval(data.lift_min, data.lift_max)}</b>{' '}
+                        달라진 것으로 추정됐습니다({tally(data.items)}).
+                      </>
+                    )}
+                  </p>
+                )}
+                <h3>{picked.length ? '참고하려고 고른 축제' : '최근에 열린 비슷한 축제'}</h3>
                 <div className="table-scroll past-table">
                   <table>
                     <thead>
@@ -167,7 +176,7 @@ export function Memo() {
                       </tr>
                     </thead>
                     <tbody>
-                      {recent.map((item) => (
+                      {rows.map((item) => (
                         <tr key={item.event_id}>
                           <td>
                             {item.city} {item.name} {item.year}
@@ -192,7 +201,12 @@ export function Memo() {
                     </tbody>
                   </table>
                 </div>
-                {data.count > ROWS && <p className="note">최근 {ROWS}건만 적었습니다.</p>}
+                {picked.length === 0 && (
+                  <p className="note">
+                    {data.count > ROWS && `최근 ${ROWS}건만 적었습니다. `}
+                    <Link to={`/plan/similar?${params}`}>참고할 축제를 직접 고르기</Link>
+                  </p>
+                )}
               </>
             )
           }}
