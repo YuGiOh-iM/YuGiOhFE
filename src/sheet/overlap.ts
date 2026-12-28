@@ -13,6 +13,8 @@ const plain = (text: string) =>
     .replaceAll('순증률', '매출 효과')
     .replaceAll('개최 동', '축제가 열린 동')
 
+export const kindName = (kind: string) => plain(kind)
+
 /** 축제와 겹친 일 하나를 종류, 날짜, 내용으로 쓴다. */
 export const overlapText = ({ kind, start, end, note }: Overlap) =>
   `${plain(kind)}${start && end ? ` (${period(start, end)})` : ''}: ${plain(note)}`

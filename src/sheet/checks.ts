@@ -1,5 +1,5 @@
 import type { FestivalDetail } from '../api/client'
-import { overlapText } from './overlap'
+import { kindName, overlapText } from './overlap'
 
 export type Check = { text: string; source?: string }
 
@@ -10,9 +10,13 @@ const NOT_EVENTS = [METHOD, '데이터 기간']
 /** 다른 계산 방법으로는 판정이 달라지는 축제인지 */
 export const dependsOnMethod = ({ overlaps }: FestivalDetail) => overlaps.some(({ kind }) => kind === METHOD)
 
+/** 축제와 겹쳐 매출 효과에 섞였을 수 있는 일의 종류 */
+export const eventKinds = ({ overlaps }: FestivalDetail) =>
+  overlaps.map(({ kind }) => kindName(kind)).filter((kind) => !NOT_EVENTS.includes(kind))
+
 /** 매출 효과에 섞였을 수 있는 일이 있으면 목록 앞에 한 번만 알린다. */
-export const mixedNote = ({ overlaps }: FestivalDetail) =>
-  overlaps.some(({ kind }) => !NOT_EVENTS.includes(kind)) ? '축제와 겹친 일의 영향이 매출 효과 추정에 섞였을 수 있습니다.' : null
+export const mixedNote = (detail: FestivalDetail) =>
+  eventKinds(detail).length > 0 ? '축제와 겹친 일의 영향이 매출 효과 추정에 섞였을 수 있습니다.' : null
 
 /** 예산을 정하기 전에 확인할 것. 매출 효과에 섞였을 수 있는 일을 먼저 쓴다. */
 export function checksFor({ festival, overlaps, nearby }: FestivalDetail): Check[] {
