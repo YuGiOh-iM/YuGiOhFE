@@ -5,7 +5,7 @@ import { budget, budgetChange, interval, pct } from '../format'
 import { BUDGET_CHOICES } from '../opinion/OpinionForm'
 import type { Opinion } from '../opinion/store'
 import { verdict } from '../options'
-import { isEstimated, liftScale } from '../plan/scale'
+import { liftRange } from '../plan/scale'
 import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
 import { Amounts } from '../sheet/Amounts'
 import { beforeReason, effectLine, oneSidedNote, weekBefore, yearLine } from '../sheet/story'
@@ -20,7 +20,7 @@ type Props = { detail: FestivalDetail; years: FestivalItem[]; change: ReturnType
 export function SheetPaper({ detail, years, change, opinion }: Props) {
   const { festival, results, daily, nearby } = detail
   const total = results.find((result) => result.category === '전체')
-  const position = liftScale(years.filter(isEstimated))
+  const range = liftRange(years)
   return (
     <Paper
       compact
@@ -115,7 +115,7 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
                   <td>{item.year}</td>
                   <td>{item.days}일</td>
                   <td className="number">{budget(item.budget_mwon)}</td>
-                  <LiftCells item={item} position={position} />
+                  <LiftCells item={item} range={range} />
                 </tr>
               ))}
             </tbody>

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { FestivalDetail, FestivalItem, ReviewKeyword } from '../api/client'
 import { useFestivalDetails } from '../api/queries'
-import { BudgetCell, LiftCell, liftRange } from '../budget/cells'
+import { BudgetCell, LiftCell } from '../budget/cells'
 import { Loaded, StatusBadge, YearLabel } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
@@ -11,7 +11,7 @@ import { PHOTOS, thumbSrc } from '../photo/photos'
 import { caseConditions } from '../plan/conditions'
 import { comparedIds } from '../plan/picks'
 import { PlanSteps } from '../plan/PlanSteps'
-import { isEstimated } from '../plan/scale'
+import { isEstimated, liftRange, type LiftRange } from '../plan/scale'
 import { foodOf, isClear, sharedComplaints } from '../plan/sideBySide'
 import { keywordsOf } from '../review/overview'
 import { IN_PLAN } from '../room/view'
@@ -143,7 +143,7 @@ function Face({ item, first }: { item: FestivalItem; first: boolean }) {
 }
 
 /** 분명한 변화만 숫자와 막대로 쓴다. 불분명하면 크기 대신 알 수 없다고 적는다. */
-function Sales({ item, range }: { item: FestivalItem | null; range: ReturnType<typeof liftRange> }) {
+function Sales({ item, range }: { item: FestivalItem | null; range: LiftRange }) {
   if (!item) return <span className="compare-none">음식 업종 결과가 없음</span>
   if (!isEstimated(item)) return <LiftCell item={item} range={range} />
   return (

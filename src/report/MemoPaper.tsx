@@ -5,7 +5,7 @@ import type { Opinion } from '../opinion/store'
 import { verdict } from '../options'
 import { CONDITIONS } from '../plan/conditions'
 import { MedianBudget } from '../plan/MedianBudget'
-import { isEstimated, liftScale, tally } from '../plan/scale'
+import { isEstimated, liftRange, tally } from '../plan/scale'
 import type { PrepRow } from '../review/prep'
 import { LiftCells, LiftHeads } from './LiftCells'
 import { OpinionPart, Paper, Part } from './Paper'
@@ -32,7 +32,7 @@ type Props = {
 export function MemoPaper({ name, written, prep, conclusion, params, past, similar, picked, opinion }: Props) {
   const recent = similar?.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS) ?? []
   const rows = picked.length ? picked : recent
-  const position = liftScale(rows.filter(isEstimated))
+  const range = liftRange(rows)
   return (
     <Paper
       kind="축제 기획 메모"
@@ -144,7 +144,7 @@ export function MemoPaper({ name, written, prep, conclusion, params, past, simil
                         </small>
                       </td>
                       <td className="number">{budget(item.budget_mwon)}</td>
-                      <LiftCells item={item} position={position} />
+                      <LiftCells item={item} range={range} />
                     </tr>
                   ))}
                 </tbody>

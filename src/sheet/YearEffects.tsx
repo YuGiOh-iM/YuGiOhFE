@@ -1,8 +1,9 @@
 import { Link, useLocation } from 'react-router'
 import type { FestivalItem } from '../api/client'
-import { BudgetCell, LiftCell, liftRange } from '../budget/cells'
+import { BudgetCell, LiftCell } from '../budget/cells'
 import { StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
+import { liftRange } from '../plan/scale'
 
 /** 같은 축제의 매출 효과와 결산을 해마다 한 줄씩 놓는다. 예산 검토 목록과 같은 막대를 쓴다. */
 export function YearEffects({ years, current }: { years: FestivalItem[]; current: string }) {

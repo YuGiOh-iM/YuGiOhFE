@@ -2,8 +2,7 @@ import { type BudgetPeriod, type FestivalRow, periodLabel, type summarize } from
 import { budget, budgetChange, expectedChance, pct } from '../format'
 import type { Opinion } from '../opinion/store'
 import { statusLabel } from '../options'
-import { CutNote } from '../plan/CutNote'
-import { isEstimated, liftScale } from '../plan/scale'
+import { isEstimated, liftRange } from '../plan/scale'
 import { LiftCells, LiftHeads } from './LiftCells'
 import { OpinionPart, Paper, Part } from './Paper'
 
@@ -19,7 +18,7 @@ type Props = {
 
 /** 한 시의 축제를 나란히 놓은 비교표 */
 export function ComparePaper({ city, category, period, rows, sum, chance, opinion }: Props) {
-  const position = liftScale(rows.map((row) => row.item).filter(isEstimated))
+  const range = liftRange(rows.map((row) => row.item))
   const years = [...new Set(rows.flatMap((row) => row.years.map((item) => item.year)))].sort()
   const where = city ? '' : '시, '
   return (
@@ -60,15 +59,14 @@ export function ComparePaper({ city, category, period, rows, sum, chance, opinio
                     </small>
                   )}
                 </td>
-                <LiftCells item={item} position={position} />
+                <LiftCells item={item} range={range} />
               </tr>
             ))}
           </tbody>
         </table>
         <p className="paper-note">
-          결산이 큰 순서이며 효과의 순위가 아닙니다. 점은 추정값, 가로선은 90% 구간, 세로선은 0%입니다. 가로선이 세로선에
-          걸치면 효과가 있었다고 말하기 어렵습니다.
-          <CutNote items={rows.map((row) => row.item).filter(isEstimated)} />
+          결산이 큰 순서이며 효과의 순위가 아닙니다. 막대는 0%에서 시작하는 추정값, 옆의 범위는 90% 구간입니다. 연한 막대는
+          늘었는지 줄었는지 모르는 결과입니다.
         </p>
       </Part>
 

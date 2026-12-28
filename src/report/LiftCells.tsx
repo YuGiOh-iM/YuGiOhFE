@@ -1,17 +1,17 @@
 import type { FestivalItem } from '../api/client'
 import { StatusBadge } from '../components'
 import { interval, pct } from '../format'
-import { whyNotJudged } from '../options'
-import { LiftPlot } from '../plan/LiftPlot'
-import { isEstimated } from '../plan/scale'
+import { statusLabel, whyNotJudged } from '../options'
+import { LiftBar } from '../plan/LiftBar'
+import { isEstimated, type LiftRange } from '../plan/scale'
 
 /** 표 한 줄의 효과 세 칸: 그림, 숫자, 판정 */
-export const LiftCells = ({ item, position }: { item: FestivalItem; position: (value: number) => number }) => (
+export const LiftCells = ({ item, range }: { item: FestivalItem; range: LiftRange }) => (
   <>
     {isEstimated(item) ? (
       <>
         <td className="plot">
-          <LiftPlot value={item} position={position} status={item.status} />
+          <LiftBar lift={item.lift_pct} range={range} status={statusLabel(item.status, item.lift_pct)} />
         </td>
         <td className="lift">
           <b>{pct(item.lift_pct)}</b>{' '}
