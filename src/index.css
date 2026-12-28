@@ -1051,6 +1051,17 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .budget-sheet .effect-size strong[data-unclear] { color: var(--ink); font-size: 34px; }
   .budget-sheet .effect .amounts:not([data-clear]) { --gap: #6f6566; --gap-soft: #e4dfdf; --main: #b9b0b1; }
   .budget-sheet .amounts { --dim: #e6e1e1; --base: #c9c2c3; --main: #a5c4b6; --gap: var(--green); --gap-soft: #e0ece6; }
+  /* 전체 매출의 결론보다 작게, 같은 모양으로 붙이는 업종 결과 */
+  .category-effect { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 40px; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); word-break: keep-all; }
+  .category-effect p { margin: 4px 0 0; color: var(--ink); font-size: 16px; }
+  .category-effect .category-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 18px; font-weight: 700; }
+  .category-size strong { color: var(--green); font-size: 24px; letter-spacing: -0.03em; white-space: nowrap; }
+  .category-effect[data-down] .category-size strong { color: var(--red); }
+  .category-size strong[data-unclear] { color: var(--ink); font-size: 21px; }
+  .category-effect .note { color: var(--muted); font-size: 15px; }
+  .budget-sheet .category-effect .amounts { --text: 15px; --bar-height: 22px; --row: 7px; --label: 112px; --value: 76px; }
+  .budget-sheet .category-effect[data-down] .amounts { --gap: var(--red); --main: #b9b0b1; }
+  .budget-sheet .category-effect .amounts:not([data-clear]) { --gap: #6f6566; --gap-soft: #e4dfdf; --main: #b9b0b1; }
   .budget-sheet .spent { border-color: var(--line); }
   .budget-sheet .spent-bar i { background: var(--bar); }
   .budget-sheet .spent li:last-child i { background: var(--green); }
@@ -1106,6 +1117,8 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .budget-sheet .result { padding: 16px; }
   .budget-sheet .amounts { --label: 100px; --value: 63px; }
   .budget-sheet .effect .amounts [data-row='real'] dd:last-child { font-size: 17px; }
+  .category-effect { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+  .budget-sheet .category-effect .amounts { --label: 100px; --value: 78px; }
   .budget-findings ul { grid-template-columns: 1fr; }
   .budget-sheet .effect-size strong[data-unclear] { font-size: 22px; line-height: 1.5; }
   .case-panel { padding: 12px; }
