@@ -18,7 +18,7 @@ type Props = {
 export function SimilarResults({ data: { items, count }, from, picks, onPick }: Props) {
   const spent = items.filter(hasBudget)
   const estimated = items.filter(isEstimated)
-  const festivals = new Set(items.map(groupKey)).size
+  const repeats = new Set(items.map(groupKey)).size < count
   const showBudgetPlot = spent.length >= MIN_DISTRIBUTION_CASES
   const showLiftPlot = estimated.length >= MIN_DISTRIBUTION_CASES
   const referenceProps = { items, from: from?.event_id, picks, onPick }
@@ -30,8 +30,8 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
         <p className="similar-count" aria-live="polite">
           <strong>축제 {count}개</strong> · <span className="text-accent-inverse">그중 결산이 공개된 축제 {spent.length}개</span>
         </p>
-        {festivals < count && (
-          <p className="similar-years">같은 축제도 열린 해마다 따로 셌습니다. 이름이 같은 축제를 하나로 세면 {festivals}개입니다.</p>
+        {repeats && (
+          <p className="similar-years">같은 축제가 2023년과 2024년에 열렸으면 2개로 셉니다.</p>
         )}
       </div>
       {count <= MAX_ROWS ? (
