@@ -9,6 +9,7 @@ import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { CATEGORIES, CITIES } from '../options'
 import { CutNote } from '../plan/CutNote'
 import { isEstimated } from '../plan/scale'
+import { Tag } from '../plan/Tag'
 import { ComparePaper } from '../report/ComparePaper'
 
 /** 예산 담당자의 시작 화면. 한 시의 축제를 나란히 놓고 본 뒤 축제마다 검토서를 연다. */
@@ -32,7 +33,7 @@ export function Budget() {
   const query = useFestivals({ city: city || undefined, category: category || undefined })
 
   return (
-    <article className="sheet">
+    <article className="sheet budget">
       <div className="hero">
         <h1>{city ? `${city}시 축제, 예산만큼 효과가 있었을까요?` : '어느 시의 축제 예산을 검토하나요?'}</h1>
         <p className="lead">
@@ -70,32 +71,57 @@ export function Budget() {
           return (
             <>
               <ComparePaper city={city} category={category} rows={rows} sum={sum} chance={chance} opinion={opinion} />
-              <dl className="plan-answer" aria-live="polite">
+              <dl className="budget-sum" aria-live="polite">
                 <div>
-                  <dt>{city ? `${city}시 축제` : '10개 시 축제'}</dt>
+                  <dt>
+                    <Tag icon="goal">{city ? `${city}시 축제` : '10개 시 축제'}</Tag>
+                  </dt>
                   <dd>{sum.count}개</dd>
+                  <dd className="note">축제마다 가장 최근 해만 셌습니다.</dd>
                 </div>
                 <div>
-                  <dt>최근 결산 합계</dt>
+                  <dt>
+                    <Tag icon="budget">최근 결산 합계</Tag>
+                  </dt>
                   <dd>{budget(sum.total)}</dd>
                   {sum.total !== null && sum.unknown > 0 && (
                     <dd className="note">공시 없는 {sum.unknown}개는 뺐습니다.</dd>
                   )}
                 </div>
                 <div>
-                  <dt>매출이 늘어난 것으로 추정된 축제</dt>
+                  <dt>
+                    <Tag icon="sales">매출이 늘어난 것으로 추정</Tag>
+                  </dt>
                   <dd>{sum.up}개</dd>
-                  <dd className="note">
-                    줄어든 것으로 추정 {sum.down}개, 효과 불분명 {sum.unclear}개, 판정하지 않음 {sum.unjudged}개
+                  <dd>
+                    <Verdicts sum={sum} />
                   </dd>
                 </div>
               </dl>
               <section>
                 <h2>축제마다 결산과 효과를 견줘 보세요</h2>
+                <p>최근 결산이 큰 순서입니다. 축제 이름을 누르면 예산 검토서가 열립니다.</p>
+                <ul className="how-to-read">
+                  <li>
+                    <i data-mark="dot" />
+                    <span>
+                      <b>점</b> 축제가 없었을 때보다 매출이 달라진 비율(추정)
+                    </span>
+                  </li>
+                  <li>
+                    <i data-mark="range" />
+                    <span>
+                      <b>가로선</b> 실제 값이 있을 법한 범위(90% 구간)
+                    </span>
+                  </li>
+                  <li>
+                    <i data-mark="zero" />
+                    <span>
+                      <b>세로선</b> 0%. 가로선이 여기에 걸치면 효과가 있었다고 말하기 어렵습니다.
+                    </span>
+                  </li>
+                </ul>
                 <p className="note">
-                  가장 최근 해의 결산이 큰 순서입니다. 축제 이름을 누르면 예산 검토서가 열립니다. 점은 축제가 없었을
-                  때보다 매출이 달라진 비율의 추정값이고, 가로선은 실제 값이 있을 법한 범위(90% 구간)입니다. 가로선이
-                  세로선(0%)에 걸치면 효과가 있었다고 말하기 어렵습니다.
                   <CutNote items={rows.map((row) => row.latest).filter(isEstimated)} />
                 </p>
                 <CompareList rows={rows} />
@@ -119,5 +145,30 @@ export function Budget() {
         }}
       </Loaded>
     </article>
+  )
+}
+
+/** 축제 하나를 전구 하나로 놓아 판정별로 몇 개인지 보인다. */
+function Verdicts({ sum }: { sum: ReturnType<typeof summarize> }) {
+  const counts = [
+    ['증가 추정', sum.up],
+    ['감소 추정', sum.down],
+    ['효과 불분명', sum.unclear],
+    ['판정 안 함', sum.unjudged],
+  ] as const
+  return (
+    <>
+      <span className="verdict-bulbs" aria-hidden="true">
+        {counts.flatMap(([label, count]) => Array.from({ length: count }, (_, i) => <i key={label + i} data-tone={label} />))}
+      </span>
+      <span className="verdict-key">
+        {counts.map(([label, count]) => (
+          <span key={label}>
+            <i data-tone={label} />
+            {label} {count}
+          </span>
+        ))}
+      </span>
+    </>
   )
 }
