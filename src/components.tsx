@@ -77,18 +77,19 @@ export function Choices({ name, label, value, onChange, options }: ChoicesProps)
 }
 
 type SelectProps = {
+  placeholder?: string
   label: string
   value: string
   onChange: (value: string) => void
   options: readonly (readonly [value: string, label: string])[]
 }
 
-export function Select({ label, value, onChange, options }: SelectProps) {
+export function Select({ label, value, onChange, options, placeholder = '전체' }: SelectProps) {
   return (
     <label className="field">
       {label}
       <select value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">전체</option>
+        <option value="">{placeholder}</option>
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
             {optionLabel}

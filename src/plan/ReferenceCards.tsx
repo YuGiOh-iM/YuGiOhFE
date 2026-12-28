@@ -4,11 +4,13 @@ import type { FestivalItem } from '../api/client'
 import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
-import { budget } from '../format'
+import { budget, interval } from '../format'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import { groupFestivals, groupKey, held } from '../room/search'
 import { IN_PLAN } from '../room/view'
+import { caseConditions } from './conditions'
 import { MAX_PICKS } from './picks'
+import { isEstimated } from './scale'
 
 const FIRST = 10
 
@@ -37,12 +39,14 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
                   {latest.name} {latest.year}
                 </b>
                 <small>
-                  {latest.city}시, {latest.days}일{years.length > 1 && `, 조건이 맞는 해 ${held(years)}`}
+                  {latest.city}시{years.length > 1 && ` · 조건이 맞는 해 ${held(years)}`}
                 </small>
+                <small className="reference-conditions">{caseConditions(latest)}</small>
                 <span className="reference-facts">
-                  <strong>{budget(latest.budget_mwon)}</strong>
+                  <strong>결산 {budget(latest.budget_mwon)}</strong>
                   <StatusBadge status={latest.status} lift={latest.lift_pct} />
                 </span>
+                {isEstimated(latest) && <small className="reference-interval">90% 추정 구간 {interval(latest.lift_low, latest.lift_high)}</small>}
               </Link>
               {latest.event_id === from ? (
                 <p className="reference-from">처음에 고른 축제</p>

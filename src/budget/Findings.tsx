@@ -1,68 +1,63 @@
 import { Link } from 'react-router'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
-import { budget, pct } from '../format'
+import { budget, expectedChance, interval, pct } from '../format'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import { isEstimated } from '../plan/scale'
-import type { FestivalRow, summarize } from './compare'
+import { type BudgetPeriod, type FestivalRow, periodLabel, type summarize } from './compare'
 
 type Props = {
   rows: FestivalRow[]
   sum: ReturnType<typeof summarize>
   city: string
-  /** 분석한 전체에서 효과가 없어도 우연히 증가나 감소로 나올 수 있는 건수 */
+  period: BudgetPeriod
   chance: number | undefined
 }
 
-/** 목록을 보기 전에 읽는 결론. 매출이 늘어난 것으로 추정된 축제만 사진으로 보인다. */
-export function Findings({ rows, sum, city, chance }: Props) {
-  const up = rows.map((row) => row.latest).filter(isEstimated).filter((item) => item.status === '공개' && item.lift_pct > 0)
+/** 비교 범위와 결산·판정의 요약을 비교 목록 위에 둔다. */
+export function Findings({ rows, sum, city, period, chance }: Props) {
+  const up = rows.map((row) => row.item).filter(isEstimated).filter((item) => item.status === '공개' && item.lift_pct > 0)
   const others = [
-    sum.down > 0 && `${sum.down}개는 매출이 줄어든 것으로 추정됩니다.`,
-    sum.unclear > 0 && `${sum.unclear}개는 효과가 분명하지 않습니다. 효과가 없다는 뜻은 아닙니다.`,
-    sum.unjudged > 0 && `${sum.unjudged}개는 판정하지 않았습니다.`,
+    sum.down > 0 && `감소 추정 ${sum.down}건`,
+    sum.unclear > 0 && `효과 불분명 ${sum.unclear}건`,
+    sum.unjudged > 0 && `판정 안 함 ${sum.unjudged}건`,
   ].filter(Boolean)
+
   return (
-    <div className="findings" aria-live="polite">
-      <p className="findings-main">
-        {city && `${city}시 `}축제 {sum.count}개 가운데{' '}
-        {up.length > 0 ? (
-          <>
-            <strong>{up.length}개</strong>에서 매출이 늘어난 것으로 추정됩니다.
-          </>
-        ) : (
-          '매출이 늘어난 것으로 추정된 축제는 없습니다.'
-        )}
+    <div className="findings budget-findings" aria-live="polite">
+      <p className="findings-scope">
+        {city ? `${city}시` : '전체 시'} · {periodLabel(period)} · {sum.count}회차
       </p>
+      <p className="findings-main">
+        카드 매출 증가 추정 <strong>{sum.up}건</strong>
+      </p>
+      {others.length > 0 && <p>{others.join(' · ')}</p>}
       <p>
-        {others.join(' ')}
-        {sum.total !== null && ` 결산을 공시한 ${sum.count - sum.unknown}개의 합계는 ${budget(sum.total)}입니다.`}
+        {sum.total === null ? '공시 결산이 확인된 회차가 없습니다.' : (
+          <>공시 결산 {sum.count - sum.unknown}회차의 합계는 <b>{budget(sum.total)}</b>입니다.</>
+        )}
+        {sum.unclear > 0 && ' 효과 불분명은 늘었는지 줄었는지 판단하기 어렵다는 뜻입니다.'}
       </p>
       {up.length > 0 && (
-        <>
-          <ul>
-            {up.map((item) => (
-              <li key={item.event_id}>
-                <Link to={festivalPath(item.event_id)}>
-                  <span className="findings-photo">
-                    {PHOTOS[item.name] ? <img src={thumbSrc(PHOTOS[item.name]!)} alt="" /> : <Ornament date={item.start} />}
-                  </span>
-                  <b>{item.name}</b>
-                  <span>
-                    매출 {pct(item.lift_pct)}
-                    <small>{item.budget_mwon === null ? '결산 공시 없음' : `결산 ${budget(item.budget_mwon)}`}</small>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p>
-            축제마다 가장 최근 해의 추정값입니다.
-            {chance !== undefined &&
-              ` 분석한 전체에서 ${chance < 1 ? '1건 미만' : `최대 약 ${Math.round(chance)}건`}은 효과가 없어도 우연히 증가나 감소로 나올 수 있습니다.`}
-          </p>
-        </>
+        <ul>
+          {up.slice(0, 5).map((item) => (
+            <li key={item.event_id}>
+              <Link to={festivalPath(item.event_id)}>
+                <span className="findings-photo">
+                  {PHOTOS[item.name] ? <img src={thumbSrc(PHOTOS[item.name]!)} alt="" /> : <Ornament date={item.start} />}
+                </span>
+                <b>{item.name} {item.year}</b>
+                <span>
+                  카드 매출 {pct(item.lift_pct)}
+                  <small>90% 구간 {interval(item.lift_low, item.lift_high)}</small>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
+      {up.length > 5 && <p>증가 추정 회차 전체는 아래 비교 목록에서 볼 수 있습니다.</p>}
+      {chance !== undefined && <p>{expectedChance(chance)}</p>}
     </div>
   )
 }

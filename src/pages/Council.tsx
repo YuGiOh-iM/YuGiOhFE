@@ -35,7 +35,7 @@ export function Council() {
 
 function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalItem[] }) {
   const { festival } = detail
-  const { data: summary } = useSummary()
+  const { data: summary, isPending: printPending } = useSummary()
   const questions = questionsFor({
     detail,
     years,
@@ -76,8 +76,8 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
           ))}
         </ul>
       </section>
-      <button type="button" className="council-print" onClick={() => window.print()}>
-        질문 {questions.length}개와 답변 PDF로 저장
+      <button type="button" className="council-print" disabled={printPending} onClick={() => window.print()}>
+        {printPending ? 'PDF 준비 중' : `질문 ${questions.length}개와 답변 PDF로 저장`}
       </button>
       <p className="council-source">분석 결과를 보고 만든 질문이며, 실제 회의록이 아닙니다.</p>
     </>

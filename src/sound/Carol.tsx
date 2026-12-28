@@ -6,7 +6,7 @@ const LOUD = 0.35
 
 /** 배경 캐럴을 켜고 끄는 단추. 끈 것을 기억해서 다음에 열 때도 끈 채로 둔다. */
 export function Carol() {
-  const [on, setOn] = useState(() => localStorage.getItem(KEY) !== 'off')
+  const [on, setOn] = useState(() => localStorage.getItem(KEY) === 'on')
   const audio = useRef<HTMLAudioElement>(null)
 
   useEffect(() => {

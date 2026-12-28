@@ -28,7 +28,7 @@ const ask = (value: FestivalDetail, word: string, years: FestivalItem[] = [], ch
   questionsFor({ detail: value, years, chance }).find(({ question }) => question.includes(word))
 
 test('증가로 판정한 축제는 추정과 구간으로 답한다', () => {
-  const found = ask(detail(), '예산을 쓴 효과')!
+  const found = ask(detail(), '지역 카드 매출은 어떻게 달라졌습니까')!
   expect(found.basis).toBe('known')
   expect(found.answer).toContain('26.0% 늘어난')
   expect(found.chart).toMatchObject({ kind: 'lift', rows: [{ lift_pct: 0.26, range: [0.12, 0.45], status: '공개' }] })
@@ -36,12 +36,12 @@ test('증가로 판정한 축제는 추정과 구간으로 답한다', () => {
 
 test('감소로 판정한 축제는 줄었다고 답한다', () => {
   const value = detail({ results: [result({ lift_pct: -0.14, lift_low: -0.26, lift_high: -0.01 })] }, { lift_pct: -0.14 })
-  expect(ask(value, '예산을 쓴 효과')!.answer).toContain('14.0% 줄어든')
+  expect(ask(value, '지역 카드 매출은 어떻게 달라졌습니까')!.answer).toContain('14.0% 줄어든')
   expect(ask(value, '우연')!.evidence[0]).toContain('줄어든 경우')
 })
 
 test('방법에 따라 달라지는 판정은 단정하지 않는다', () => {
-  const found = ask(detail({ overlaps: [overlap('방법에 따라 다름')] }), '예산을 쓴 효과')!
+  const found = ask(detail({ overlaps: [overlap('방법에 따라 다름')] }), '지역 카드 매출은 어떻게 달라졌습니까')!
   expect(found.basis).toBe('partly')
   expect(found.answer).toContain('단정할 수는 없습니다')
 })
@@ -49,9 +49,9 @@ test('방법에 따라 달라지는 판정은 단정하지 않는다', () => {
 test('불분명하면 효과가 없다고 하지 않고, 0%가 구간 밖일 때만 까닭을 쓴다', () => {
   const unclear = (low: number, high: number) =>
     detail({ results: [result({ status: '효과 불분명', lift_low: low, lift_high: high })] }, { status: '효과 불분명' })
-  expect(ask(unclear(-0.1, 0.2), '예산을 쓴 효과')!.answer).toContain('효과가 없었다는 뜻은 아닙니다')
-  expect(ask(unclear(-0.1, 0.2), '예산을 쓴 효과')!.evidence).toEqual([])
-  expect(ask(unclear(-0.2, -0.01), '예산을 쓴 효과')!.evidence).toContainEqual(expect.stringContaining('치우쳤지만'))
+  expect(ask(unclear(-0.1, 0.2), '지역 카드 매출은 어떻게 달라졌습니까')!.answer).toContain('효과가 없었다는 뜻은 아닙니다')
+  expect(ask(unclear(-0.1, 0.2), '지역 카드 매출은 어떻게 달라졌습니까')!.evidence).toEqual([])
+  expect(ask(unclear(-0.2, -0.01), '지역 카드 매출은 어떻게 달라졌습니까')!.evidence).toContainEqual(expect.stringContaining('치우쳤지만'))
   expect(ask(unclear(-0.1, 0.2), '우연')).toBeUndefined()
 })
 

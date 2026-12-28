@@ -11,6 +11,7 @@ type Props = {
   /** 제목 아래 기본 정보 표 */
   facts: readonly (readonly [label: string, value: ReactNode])[]
   children: ReactNode
+  compact?: boolean
 }
 
 const today = () => {
@@ -19,7 +20,7 @@ const today = () => {
 }
 
 /** 인쇄하거나 PDF로 저장할 때만 나오는 A4 보고서. 화면의 방과 보드 대신 이 종이가 찍힌다. */
-export function Paper({ kind, title, facts, children }: Props) {
+export function Paper({ kind, title, facts, children, compact }: Props) {
   const { data: summary } = useSummary()
   // PDF로 저장할 때 브라우저가 문서 제목을 파일 이름으로 쓴다.
   useEffect(() => {
@@ -36,7 +37,7 @@ export function Paper({ kind, title, facts, children }: Props) {
   }, [kind, title])
 
   return createPortal(
-    <article className="paper" aria-hidden="true">
+    <article className="paper" data-compact={compact || undefined} aria-hidden="true">
       <div className="paper-top">
         <b>{kind}</b>
         <span>뽑은 날 {today()}</span>

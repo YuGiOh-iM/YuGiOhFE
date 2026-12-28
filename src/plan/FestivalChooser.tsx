@@ -22,14 +22,20 @@ export function FestivalChooser({ items }: { items: FestivalItem[] }) {
   const cities = useMemo(() => [...new Set(items.map((item) => item.city))].sort((a, b) => a.localeCompare(b, 'ko')), [items])
   const groups = groupFestivals(items.filter((item) => matches(item, city, query)))
 
+  const setCity = (next: string) =>
+    setParams((previous) => {
+      if (next) previous.set('city', next)
+      else previous.delete('city')
+      return previous
+    }, { replace: true })
   const chooseCity = (next: string) => {
     setQuery('')
-    setParams(next ? { city: next } : {}, { replace: true })
+    setCity(next)
   }
   const search = (next: string) => {
     setQuery(next)
     // 시를 골라 둔 채로 다른 시의 축제를 찾아도 나오게 한다.
-    if (city) setParams({}, { replace: true })
+    if (city) setCity('')
   }
 
   return (
