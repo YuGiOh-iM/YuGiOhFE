@@ -974,7 +974,7 @@ button.open { border: 0; cursor: pointer; }
   .stage .board .sheet:not(.chalk) section:has(> h2)::after { display: none; }
   .stage .board .sheet:not(.chalk) section > h2 { position: absolute; left: 24px; top: 0; max-width: calc(100% - 48px); margin: 0; padding: 9px 20px; border-radius: 10px; background: var(--tag); color: #3d0a08; font-size: 21px; translate: 0 -50%; }
   .stage .board .sheet:not(.chalk) section > h2 + p { margin-top: 0; }
-  .stage .board .sheet:not(.chalk) .next-step { margin-top: 32px; padding: 24px 28px; border-radius: 18px; background: #ffd873; color: #3d0a08; }
+  .stage .board .sheet:not(.chalk) .next-step { padding: 24px 28px; border-radius: 18px; background: #ffd873; color: #3d0a08; }
   .stage .board .sheet:not(.chalk) .next-step::after { display: none; }
   .sheet:not(.chalk) .next-step p { color: inherit; }
 }
@@ -983,7 +983,12 @@ button.open { border: 0; cursor: pointer; }
   .stage .board .sheet:not(.chalk) section:not(.next-step, :has(> h2)) { margin-top: 32px; border: 3px solid #ffd873; border-radius: 18px; }
   .stage .board .sheet:not(.chalk) section:not(.next-step, :has(> h2))::after { display: none; }
   .budget p:empty { display: none; }
-  .findings { margin-top: 28px; padding-top: 24px; border-top: 2px solid rgb(255 255 255 / 0.28); word-break: keep-all; }
+  /* 위쪽 글, 버튼, 선, 결론 사이를 같은 간격으로 둔다 */
+  .stage .board .sheet:not(.chalk) > .hero { padding-bottom: 0; }
+  .budget .conditions { margin-top: 28px; }
+  .budget .conditions legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stage .board .sheet:not(.chalk) .next-step { margin-top: 40px; }
+  .findings { margin-top: 32px; padding-top: 28px; border-top: 2px solid rgb(255 255 255 / 0.28); word-break: keep-all; }
   .findings p { margin: 6px 0 0; color: var(--on-red); font-size: 17px; }
   .findings .findings-main { margin: 0; color: #fff; font-size: 26px; font-weight: 700; line-height: 1.4; letter-spacing: -0.03em; }
   .findings-main strong { color: #ffe07a; }
