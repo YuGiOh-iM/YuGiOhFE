@@ -27,7 +27,7 @@ export function Plan() {
     )
 
   return (
-    <article className="sheet">
+    <article className="sheet chalk">
       <div className="hero">
         <PlanSteps current={1} from={params.get('from')} search={params.toString()} />
         <h1>어떤 조건의 축제인가요?</h1>

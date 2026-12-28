@@ -5,6 +5,7 @@ import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { budget, interval, pct } from '../format'
+import { PHOTOS, thumbSrc } from '../photo/photos'
 import { IN_PLAN } from '../room/view'
 import { CutNote } from './CutNote'
 import { LiftPlot } from './LiftPlot'
@@ -31,7 +32,7 @@ export function SimilarList({ items, from }: { items: FestivalItem[]; from?: str
         {(all ? recent : recent.slice(0, FIRST)).map((item) => (
           <li key={item.event_id}>
             <span className="similar-name with-ornament">
-              <Ornament date={item.start} />
+              <Hung festival={item} />
               <span>
                 <Link to={festivalPath(item.event_id)} state={IN_PLAN}>
                   {item.name} {item.year}
@@ -66,5 +67,15 @@ export function SimilarList({ items, from }: { items: FestivalItem[]; from?: str
         </button>
       )}
     </>
+  )
+}
+
+/** 축제 고르기에서 본 사진을 그대로 붙여 알아보기 쉽게 한다. 사진이 없으면 계절 장식을 둔다. */
+function Hung({ festival }: { festival: FestivalItem }) {
+  const photo = PHOTOS[festival.name]
+  return (
+    <span className="similar-photo">
+      {photo ? <img src={thumbSrc(photo)} alt="" loading="lazy" /> : <Ornament date={festival.start} />}
+    </span>
   )
 }
