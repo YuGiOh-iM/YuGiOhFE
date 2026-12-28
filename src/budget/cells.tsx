@@ -1,19 +1,8 @@
 import type { FestivalItem } from '../api/client'
 import { budget, pct } from '../format'
 import { statusLabel, whyNotJudged } from '../options'
-import { isEstimated } from '../plan/scale'
-
-/** 작은 변화만 있을 때 막대가 부풀어 보이지 않게, 축은 적어도 +30%까지 그린다. */
-const LEAST = 0.3
-
-type Range = { low: number; span: number }
-
-/** 여러 줄이 함께 쓰는 매출 막대의 길이 기준 */
-export function liftRange(items: FestivalItem[]): Range {
-  const lifts = items.filter(isEstimated).map((item) => item.lift_pct)
-  const low = Math.min(0, ...lifts)
-  return { low, span: Math.max(LEAST, ...lifts) - low }
-}
+import { LiftBar } from '../plan/LiftBar'
+import { isEstimated, type LiftRange } from '../plan/scale'
 
 export const BudgetCell = ({ mwon, largest }: { mwon: number | null; largest: number }) => (
   <span className="compare-budget">
@@ -26,16 +15,13 @@ export const BudgetCell = ({ mwon, largest }: { mwon: number | null; largest: nu
   </span>
 )
 
-export function LiftCell({ item, range: { low, span } }: { item: FestivalItem; range: Range }) {
+export function LiftCell({ item, range }: { item: FestivalItem; range: LiftRange }) {
   if (!isEstimated(item)) return <span className="compare-none">{whyNotJudged(item.status)}</span>
-  const part = (value: number) => `${(value / span) * 100}%`
+  const status = statusLabel(item.status, item.lift_pct)
   return (
-    <span className="compare-lift" data-status={statusLabel(item.status, item.lift_pct)}>
+    <span className="compare-lift" data-status={status}>
       <strong>{pct(item.lift_pct)}</strong>
-      <span aria-hidden="true">
-        <s style={{ left: part(-low) }} />
-        <i style={{ left: part(Math.min(0, item.lift_pct) - low), width: part(Math.abs(item.lift_pct)) }} />
-      </span>
+      <LiftBar lift={item.lift_pct} range={range} status={status} />
     </span>
   )
 }

@@ -3,7 +3,8 @@ import { StatusBadge, YearLabel } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { PHOTOS, thumbSrc } from '../photo/photos'
-import { BudgetCell, LiftCell, liftRange } from './cells'
+import { liftRange } from '../plan/scale'
+import { BudgetCell, LiftCell } from './cells'
 import type { FestivalRow } from './compare'
 
 /**

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { FestivalItem } from '../api/client'
-import { BudgetCell, LiftCell, liftRange } from '../budget/cells'
+import { BudgetCell, LiftCell } from '../budget/cells'
 import { StatusBadge, YearLabel } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
@@ -11,7 +11,7 @@ import { groupFestivals, groupKey, held } from '../room/search'
 import { IN_PLAN } from '../room/view'
 import { caseConditions } from './conditions'
 import { MAX_PICKS } from './picks'
-import { isEstimated } from './scale'
+import { isEstimated, liftRange } from './scale'
 import { isClear } from './sideBySide'
 
 const FIRST = 10

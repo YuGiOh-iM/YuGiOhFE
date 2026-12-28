@@ -9,39 +9,19 @@ export const isEstimated = (item: FestivalItem): item is Estimated =>
   item.lift_low !== null &&
   item.lift_high !== null
 
-export type Lift = Pick<Estimated, 'lift_pct' | 'lift_low' | 'lift_high'>
+/** 작은 변화만 있을 때 막대가 부풀어 보이지 않게, 축은 적어도 +30%까지 그린다. */
+const LEAST = 0.3
 
-/** 구간 하나가 나머지보다 이만큼 길면 축에서 자른다. */
-const FAR = 1.5
-/** 이보다 적은 수를 견줄 때는 자르지 않는다. */
-const ENOUGH = 5
+export type LiftRange = { low: number; span: number }
 
-/** 한 축제의 구간이 유난히 길면 나머지가 짧아 보인다. 그 구간의 끝만 자르고, 추정값(점)은 언제나 축에 남긴다. */
-function limits(items: Lift[]) {
-  const reach = (ends: number[], points: number[]) => {
-    const [longest = 0, next = 0] = ends.toSorted((a, b) => b - a)
-    const kept = Math.max(0, next, ...points)
-    return items.length >= ENOUGH && longest > kept * FAR ? kept : Math.max(0, longest)
-  }
-  return {
-    low: -reach(items.map((item) => -item.lift_low), items.map((item) => -item.lift_pct)),
-    high: reach(items.map((item) => item.lift_high), items.map((item) => item.lift_pct)),
-  }
+/** 여러 막대가 함께 쓰는 길이 기준. 0%는 언제나 들어간다. */
+export function rangeOf(lifts: number[]): LiftRange {
+  const low = Math.min(0, ...lifts)
+  return { low, span: Math.max(LEAST, ...lifts) - low }
 }
 
-/** 축 밖으로 이어지는 구간이 왼쪽과 오른쪽에 있는지 */
-export function cutEnds(items: Lift[]) {
-  const { low, high } = limits(items)
-  return { low: items.some((item) => item.lift_low < low), high: items.some((item) => item.lift_high > high) }
-}
-
-/** 0과 추정값이 모두 들어가는 공통 축. 값을 왼쪽에서부터의 위치(%)로 바꾼다. 축 밖의 값은 0보다 작거나 100보다 크다. */
-export function liftScale(items: Lift[]) {
-  const { low, high } = limits(items)
-  const pad = (high - low) * 0.04 || 0.01
-  const position = (value: number) => ((value - low + pad) / (high - low + pad * 2)) * 100
-  return position
-}
+/** 판정한 축제의 매출 막대가 함께 쓰는 길이 기준 */
+export const liftRange = (items: FestivalItem[]) => rangeOf(items.filter(isEstimated).map((item) => item.lift_pct))
 
 /** 추정한 축제를 판정마다 센 문장. 범위만 보고 효과가 크다고 읽지 않게 함께 쓴다. */
 export function tally(items: FestivalItem[]) {
