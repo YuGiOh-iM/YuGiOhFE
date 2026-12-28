@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { festivalPath } from '../FestivalTable'
+import { festivalPath } from '../festivalPath'
 import { planStartPath } from './conditions'
 
 const STEPS = ['축제 고르기', '비슷한 축제 찾기', '기획 메모 쓰기'] as const

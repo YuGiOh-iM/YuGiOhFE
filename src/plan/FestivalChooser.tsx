@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { Choices } from '../components'
 import { Ornament } from '../decor/Ornament'
-import { festivalPath } from '../FestivalTable'
+import { festivalPath } from '../festivalPath'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import { groupFestivals, groupKey, held, matches, sameFestival } from '../room/search'
 

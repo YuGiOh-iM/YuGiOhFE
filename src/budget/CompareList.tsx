@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { StatusBadge, YearLabel } from '../components'
 import { Ornament } from '../decor/Ornament'
-import { festivalPath } from '../FestivalTable'
+import { festivalPath } from '../festivalPath'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import { liftRange } from '../plan/scale'
 import { BudgetCell, LiftCell } from './cells'

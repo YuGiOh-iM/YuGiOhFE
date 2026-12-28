@@ -37,6 +37,7 @@ footer { color: var(--on-red); }
 footer dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; margin: 0; }
 footer dt { margin-bottom: 4px; color: #fff; font-weight: 700; }
 footer dd { margin: 0; line-height: 1.6; }
+footer a { color: inherit; }
 /* 낱말 가운데에서 줄이 끊기거나 마지막 줄에 한 낱말만 남지 않게 한다 */
 :where(h1, h2, h3, p, li, dt, dd, figcaption, legend, button) { word-break: keep-all; text-wrap: pretty; }
 
@@ -99,9 +100,6 @@ section { margin: 28px 0; }
 .stage[data-view='plan'] :is(.sheet section, .no-match)::after { left: calc(50% - 46px); top: -13px; width: 92px; height: 26px; border-radius: 1px; background: rgb(244 214 142 / 0.86); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); rotate: -1.5deg; }
 .shares section { padding-block: 32px; }
 .ornament { flex: none; width: 28px; height: 33px; }
-.with-ornament { display: flex; align-items: center; gap: 12px; }
-td:has(.with-ornament) { padding-block: 10px; }
-.with-ornament b { font-weight: 600; }
 .lead { margin: 14px 0 0; font-size: 18px; }
 
 /* ---- 방과 벽 보드 ---- */
@@ -227,7 +225,6 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 th, td { text-align: left; padding: 16px 20px 16px 0; border-bottom: 1px solid var(--line); font-size: 16px; white-space: nowrap; }
 :is(th, td):last-child { padding-right: 0; }
 thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weight: 500; }
-.links a + a { margin-left: 14px; }
 
 .field { display: grid; gap: 6px; font-size: 16px; font-weight: 600; color: #fff; }
 .field select { min-width: 150px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); font-size: 17px; }
@@ -578,8 +575,6 @@ ol.compare-years, .compare-years { margin-top: 20px; }
 .compare-years [aria-current] { background: linear-gradient(90deg, rgb(255 224 122 / 0.32), rgb(255 224 122 / 0.12)); box-shadow: -14px 0 0 rgb(255 224 122 / 0.32), 14px 0 0 rgb(255 224 122 / 0.12); }
 .more { width: 100%; min-height: 48px; margin-top: 20px; font-weight: 600; cursor: pointer; }
 .more:hover { background: var(--snow); }
-.all-years summary { min-height: 32px; font-weight: 600; cursor: pointer; }
-.all-years[open] summary { margin-bottom: 16px; }
 
 /* ---- 축제 기획의 세 단계와 기획 메모 ---- */
 /* 세 칸을 선으로 이어 순서를 보이고, 지금 단계만 노랗게 채운다 */

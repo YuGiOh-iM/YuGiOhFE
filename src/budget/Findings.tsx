@@ -1,7 +1,7 @@
 import { YearLabel } from '../components'
 import { Link } from 'react-router'
 import { Ornament } from '../decor/Ornament'
-import { festivalPath } from '../FestivalTable'
+import { festivalPath } from '../festivalPath'
 import { budget, expectedChance, interval, pct } from '../format'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import { isEstimated } from '../plan/scale'

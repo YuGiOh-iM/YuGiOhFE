@@ -4,7 +4,6 @@ import { CompareList } from '../budget/CompareList'
 import { budgetOpinionKey, budgetPeriod, festivalRows, summarize } from '../budget/compare'
 import { Findings } from '../budget/Findings'
 import { Choices, Loaded, Select } from '../components'
-import { FestivalTable } from '../FestivalTable'
 import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { CATEGORIES, CITIES } from '../options'
 import { ComparePaper } from '../report/ComparePaper'
@@ -90,14 +89,6 @@ export function Budget() {
                 <CompareList rows={rows} category={category} budgetSearch={budgetSearch} />
               </section>
               <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="비교표 PDF로 저장" printPending={printPending} />
-              {period === 'latest' && (
-                <section>
-                  <details className="all-years">
-                    <summary>모든 해를 표로 보기 (축제 {items.length}개)</summary>
-                    <FestivalTable items={items} budgetSearch={budgetSearch} />
-                  </details>
-                </section>
-              )}
             </>
           )
         }}
