@@ -16,6 +16,9 @@ import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
 import { Effect } from '../sheet/Effect'
 import { Spent } from '../sheet/Spent'
 import { Nearby } from '../sheet/Nearby'
+import { yearLine } from '../sheet/story'
+import { Why } from '../sheet/Why'
+import { YearEffects } from '../sheet/YearEffects'
 import { YearHistory } from '../sheet/YearHistory'
 
 // 그래프 도구가 커서 검토서를 열 때만 받는다.
@@ -98,6 +101,27 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         </Link>
       </section>
 
+      {years.length > 1 && (
+        <section>
+          <h2>{estimated ? '지난 축제와 비교하면 어땠을까요?' : '해마다 얼마를 썼을까요?'}</h2>
+          {estimated ? (
+            <>
+              {yearLine(years, festival) && <p>{yearLine(years, festival)}</p>}
+              <YearEffects years={years} current={festival.event_id} />
+            </>
+          ) : (
+            <YearHistory years={years} current={festival.event_id} />
+          )}
+        </section>
+      )}
+
+      {total && (
+        <section>
+          <h2>왜 이런 결과가 나왔을까요?</h2>
+          <Why detail={detail} total={total} />
+        </section>
+      )}
+
       {daily.length > 0 && (
         <section>
           <h2>날짜별 매출은 예측보다 높았을까요?</h2>
@@ -143,16 +167,6 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         <section>
           <h2>옆 동네 손님이 옮겨 온 걸까요?</h2>
           <Nearby nearby={detail.nearby} host={total} />
-        </section>
-      )}
-
-      {years.length > 1 && (
-        <section>
-          <h2>{estimated ? '예산을 더 쓴 해에 효과도 컸을까요?' : '해마다 얼마를 썼을까요?'}</h2>
-          <YearHistory years={years} current={festival.event_id} />
-          <p className="note">
-            {estimated ? '막대는 결산, 아래 숫자는 축제가 없었을 때보다 매출이 달라진 비율의 추정과 90% 구간입니다.' : '막대는 결산입니다.'}
-          </p>
         </section>
       )}
 

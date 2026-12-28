@@ -1,0 +1,37 @@
+import { expect, test } from 'vitest'
+import type { CompositionItem, FestivalItem } from '../api/client'
+import { amounts, beforeReason, effectLine, grown, won, yearLine } from './story'
+
+test('축제가 없었을 때를 100만 원으로 놓고 직전 7일과 실제 매출을 맞춘다', () => {
+  const { before, real } = amounts({ naive_pct: 0.5, lift_pct: 0.2 })
+  expect([won(before!), won(real)]).toEqual(['80만 원', '120만 원'])
+})
+
+test('판정이 분명하지 않으면 늘었다고 말하지 않는다', () => {
+  expect(effectLine({ lift_pct: 0.239, status: '공개' })).toContain('124만 원이 팔린 셈입니다')
+  expect(effectLine({ lift_pct: 0.057, status: '효과 불분명' })).toContain('축제가 없어도 생길 수 있습니다')
+  expect(effectLine({ lift_pct: 0.003, status: '효과 불분명' })).toContain('거의 같게')
+})
+
+test('직전 7일과 견준 숫자가 왜 다른지 방향에 맞춰 쓴다', () => {
+  expect(beforeReason({ naive_pct: 1, lift_pct: 0.25, status: '공개' })).toContain('60% 더 팔렸을 때')
+  expect(beforeReason({ naive_pct: -0.3, lift_pct: 0.4, status: '공개' })).toContain('50% 덜 팔렸을 때')
+  expect(beforeReason({ naive_pct: 0.21, lift_pct: 0.24, status: '공개' })).toContain('크게 다르지 않습니다')
+})
+
+const year = (value: number, lift: number, half: number) =>
+  ({ year: value, start: `${value}-09-01`, status: '공개', lift_pct: lift, lift_low: lift - half, lift_high: lift + half }) as FestivalItem
+
+test('추정 범위가 겹치면 어느 해가 컸다고 하지 않는다', () => {
+  const now = year(2025, 0.3, 0.05)
+  expect(yearLine([year(2024, 0.1, 0.05), now], now)).toContain('커진 것으로')
+  expect(yearLine([year(2024, 0.5, 0.05), now], now)).toContain('작아진 것으로')
+  expect(yearLine([year(2024, 0.28, 0.05), now], now)).toContain('가리기 어렵습니다')
+  expect(yearLine([now], now)).toBeNull()
+})
+
+test('비중이 1%p 넘게 커진 것만 종류마다 하나씩 고른다', () => {
+  const row = (kind: string, label: string, before: number, during: number) => ({ kind, label, before, during }) as CompositionItem
+  const rows = [row('시간대', '낮', 0.5, 0.48), row('시간대', '저녁', 0.2, 0.23), row('업종', '음식', 0.4, 0.405)]
+  expect(grown(rows).map(({ ask, label }) => [ask, label])).toEqual([['언제', '저녁']])
+})
