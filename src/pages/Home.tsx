@@ -25,7 +25,7 @@ export function Home() {
       <div className="finder-panel">
         <div className="intro">
           <Title />
-          <p>경기도 축제가 정말 매출을 늘렸는지 하나씩 열어 보세요.</p>
+          <p>경기도 축제가 열렸을 때 <strong className="text-accent-inverse">지역 카드 매출</strong>이 어떻게 달라졌는지 살펴보세요.</p>
         </div>
         <Loaded query={festivals}>
           {() => (

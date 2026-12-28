@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { useFestival, useFestivals, useSimilar } from '../api/queries'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router'
+import { useFestival, useFestivals, useSimilar, useSummary } from '../api/queries'
 import { Loaded } from '../components'
 import { budget, interval } from '../format'
 import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
@@ -12,6 +12,7 @@ import { PlanSteps } from '../plan/PlanSteps'
 import { isEstimated, tally } from '../plan/scale'
 import { Tag } from '../plan/Tag'
 import { MemoPaper } from '../report/MemoPaper'
+import { reviewHighlights } from '../review/overview'
 
 const FIELDS = [
   ['goal', '무엇을 위한 축제인가요?', '예: 평일 저녁에도 상점가를 찾게 한다'],
@@ -44,11 +45,24 @@ export function Memo() {
 function MemoFor({ from }: { from: string | null }) {
   const [params] = useSearchParams()
   const similar = useSimilar(toFilter(params))
-  const festivals = useFestivals(ALL).data?.items ?? []
+  const festivalList = useFestivals(ALL)
+  const festivals = festivalList.data?.items ?? []
+  const summary = useSummary()
+  const printPending = similar.isPending || similar.isPlaceholderData || festivalList.isPending || summary.isPending
   const past = festivals.find((item) => item.event_id === from)
   const picked = pickedFrom(festivals, picksOf(params))
-  const composition = useFestival(from ?? '').data?.composition ?? []
-  const facts = memoFacts({ past, composition, similar: similar.data?.items ?? [], picked })
+  const detail = useFestival(from ?? '').data
+  const facts = memoFacts({ past, composition: detail?.composition ?? [], similar: similar.data?.items ?? [], picked })
+  const reviews = detail?.reviews
+  const reviewFacts = detail && reviews ? reviewHighlights(reviews).map(({ sentiment, keyword, count }) =>
+    `${detail.festival.name} ${detail.festival.year} 온라인 후기 ${reviews.count}건 중 ${count}건 언급 · ${sentiment} ${keyword}`,
+  ) : []
+  const { hash } = useLocation()
+  const reviewEvidence = useRef<HTMLDivElement>(null)
+  const hasReviewEvidence = reviewFacts.length > 0
+  useEffect(() => {
+    if (hash === '#review-evidence' && hasReviewEvidence) reviewEvidence.current?.scrollIntoView({ block: 'start' })
+  }, [hash, hasReviewEvidence])
   const [draft, setDraft] = useState(() => load(from))
   // 잘못 지워도 되돌릴 수 있게 지우기 전 내용을 들고 있는다.
   const [erased, setErased] = useState<{ draft: Draft; said: string }>()
@@ -66,10 +80,10 @@ function MemoFor({ from }: { from: string | null }) {
     const text = draft[key]?.trimEnd()
     write(key, text ? `${text}\n${fact}` : fact)
   }
-  const factList = (key: Key) =>
-    facts[key].length > 0 && (
+  const factList = (key: Key, suggestions = facts[key]) =>
+    suggestions.length > 0 && (
       <ul className="memo-facts">
-        {facts[key].map((fact) => {
+        {suggestions.map((fact) => {
           const used = draft[key]?.includes(fact) ?? false
           return (
             <li key={fact}>
@@ -112,6 +126,7 @@ function MemoFor({ from }: { from: string | null }) {
         <p className="lead">
           {chosen.length > 0 ? chosen.join(', ') : '조건을 고르지 않아 모든 지난 축제와 견줍니다.'}
         </p>
+        <p className="note memo-save-note">초안은 <strong className="text-accent-inverse">이 브라우저에 자동 저장</strong>됩니다. 다른 사람에게 전달하려면 PDF로 저장하세요.</p>
       </div>
 
       <section className="memo-form">
@@ -131,6 +146,12 @@ function MemoFor({ from }: { from: string | null }) {
               />
             </label>
             {factList(key)}
+            {key === 'change' && hasReviewEvidence && (
+              <div className="memo-review-evidence" id="review-evidence" ref={reviewEvidence}>
+                <p className="text-accent-inverse">후기에서 본 운영 근거</p>
+                {factList('change', reviewFacts)}
+              </div>
+            )}
           </div>
         ))}
         <div className="memo-end">
@@ -210,7 +231,7 @@ function MemoFor({ from }: { from: string | null }) {
         </Loaded>
         <p className="note">막대는 축제가 없었을 때의 매출을 기준으로 견준 비율입니다. 지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다.</p>
       </section>
-      <OpinionForm title="협의 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="기획 메모 PDF로 저장" />
+      <OpinionForm title="협의 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="기획 메모 PDF로 저장" mobilePrimary printPending={printPending} />
     </article>
   )
 }

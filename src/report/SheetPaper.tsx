@@ -23,6 +23,7 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
   const position = liftScale(years.filter(isEstimated))
   return (
     <Paper
+      compact
       kind="축제 예산 검토서"
       title={`${festival.name} ${festival.year}`}
       facts={[

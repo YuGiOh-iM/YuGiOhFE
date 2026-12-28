@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Link, Outlet, useLocation, useMatch, useParams } from 'react-router'
 import type { FestivalDetail } from '../api/client'
 import { changeFrom } from '../budget/compare'
-import { useFestival, useFestivals } from '../api/queries'
+import { useFestival, useFestivals, useSummary } from '../api/queries'
 import { Held, Loaded, StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
 import { budget, interval, pct } from '../format'
@@ -34,6 +34,8 @@ export function BudgetSheet() {
 function Sheet({ detail }: { detail: FestivalDetail }) {
   const { festival, results, daily } = detail
   const festivals = useFestivals(ALL)
+  const summary = useSummary()
+  const printPending = festivals.isPending || summary.isPending
   const years = festivals.data ? sameFestival(festivals.data.items, festival) : []
   const change = changeFrom(
     years.filter((item) => item.start < festival.start),
@@ -49,22 +51,20 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const estimated = years.some(isEstimated)
   const total = results.find((result) => result.category === '전체')
   return (
-    <article className="sheet">
+    <article className="sheet budget-sheet">
       {!asking && <SheetPaper detail={detail} years={years} change={change} opinion={opinion} />}
       <Outlet />
       <div className="hero">
         <p className="hero-top">
-          <Link to={`/budget?city=${encodeURIComponent(festival.city)}`}>{festival.city}시 축제와 비교하기</Link>
+          <Link to={`/budget?${new URLSearchParams({ city: festival.city, year: String(festival.year) })}`}>{festival.year}년 {festival.city}시 축제와 비교하기</Link>
           <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>홈에서 보기</Link>
         </p>
+        <h1>{festival.name} {festival.year} 예산 검토서</h1>
         <p className="hero-name">
-          <b>
-            {festival.name} {festival.year}
-          </b>{' '}
           {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, <Held festival={festival} />
-          {!total && `, 결산 ${budget(festival.budget_mwon)}`}
+          {!total && `, 공시 결산 ${budget(festival.budget_mwon)}`}
         </p>
-        <h1>{verdict(festival.status, festival.lift_pct)}</h1>
+        <p className="hero-decision">{verdict(festival.status, festival.lift_pct)}</p>
         {/* 나머지 판정은 제목이 이미 같은 말을 한다. */}
         {(festival.status === '효과 불분명' || festival.status_reason) && (
           <p className="hero-status">
@@ -78,28 +78,19 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           </p>
         )}
 
+        <p className="hero-actions">
+          <Link className="council-link" to={`${festivalPath(festival.event_id)}/questions`} state={state}>시의회 예상 질문</Link>
+          <button type="button" disabled={printPending} onClick={() => window.print()}>
+            {printPending ? 'PDF 준비 중' : '검토서 PDF로 저장'}
+          </button>
+        </p>
         {total && (
           <div className="result">
             <Effect result={total} />
             <Spent year={festival.year} mwon={festival.budget_mwon} change={change} />
           </div>
         )}
-        <p className="hero-actions">
-          <button type="button" onClick={() => window.print()}>
-            검토서 PDF로 저장
-          </button>
-        </p>
       </div>
-
-      <section className="next-step">
-        <div>
-          <h2>시의회 예산 심의에서 무엇을 물을까요?</h2>
-          <p>이 축제의 예산을 두고 나올 만한 질문과, 근거를 붙인 답을 미리 준비하세요.</p>
-        </div>
-        <Link className="open" to={`${festivalPath(festival.event_id)}/questions`} state={state}>
-          예상 질문과 답변 보기
-        </Link>
-      </section>
 
       {years.length > 1 && (
         <section>
@@ -195,7 +186,8 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           ))}
         </ul>
       </section>
-      <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} save="검토서 PDF로 저장" />
+      <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} save="검토서 PDF로 저장"
+          printPending={printPending} />
       {!planning && (
         <section className="next-step">
           <div>

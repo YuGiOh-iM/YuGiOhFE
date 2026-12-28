@@ -18,6 +18,13 @@ export function overview(reviews: ReviewSummary | null): string {
 export const keywordsOf = (reviews: ReviewSummary, side: ReviewKeyword['sentiment']): ReviewKeyword[] =>
   reviews.keywords.filter((row) => row.sentiment === side).sort((a, b) => b.count - a.count)
 
+/** 운영에 참고하기 좋은 두 갈래의 가장 많이 언급된 키워드 */
+export function reviewHighlights(reviews: ReviewSummary | null | undefined): ReviewKeyword[] {
+  if (!reviews?.verdict) return []
+  return [keywordsOf(reviews, '좋았던 점')[0], keywordsOf(reviews, '아쉬웠던 점')[0]]
+    .filter((row) => row !== undefined)
+}
+
 /** 글을 평가에 따라 나눈 수. 0건인 갈래는 뺀다. */
 export const tallies = (reviews: ReviewSummary) =>
   [

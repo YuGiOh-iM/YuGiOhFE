@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Link } from 'react-router'
 import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { PHOTOS, thumbSrc } from '../photo/photos'
@@ -45,6 +46,10 @@ export function FestivalPicker({ cities, groups, city, query, picked, onCity, on
           onChange={(event) => onQuery(event.target.value)}
         />
       </form>
+      <div className="home-actions" aria-label="업무 바로가기" role="group">
+        <Link to={city ? `/budget?city=${encodeURIComponent(city)}` : '/budget'}>축제 예산 비교</Link>
+        <Link to={city ? `/plan?city=${encodeURIComponent(city)}` : '/plan'}>축제 기획 시작</Link>
+      </div>
       <div className="cities" role="group" aria-label="시로 골라 보기">
         {['', ...cities].map((name) => (
           <button key={name} type="button" aria-pressed={name === city} onClick={() => onCity(name)}>

@@ -30,7 +30,7 @@ export function App() {
       <dl>
         <div>
           <dt>무엇을 셌나요?</dt>
-          <dd>카드 매출만 셌습니다.</dd>
+          <dd><strong className="text-accent-inverse">카드 매출</strong>만 셌습니다.</dd>
           <dd>현금 매출과 주민 만족은 들어 있지 않습니다.</dd>
         </div>
         <div>

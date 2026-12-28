@@ -8,12 +8,12 @@ export function Effect({ result }: { result: ResultItem }) {
   return (
     <div className="effect">
       <p className="effect-size">
-        매출이 축제가 없었을 때보다 <strong>{change(result.lift_pct)}</strong>
+        카드 매출 추정치 · 축제가 없었을 때보다 <strong>{change(result.lift_pct)}</strong>
       </p>
       <p className="effect-line">
         {result.status !== '공개' && effectLine(result)}
         <span>
-          추정 범위 <b>{interval(result.lift_low, result.lift_high)}</b> (90% 구간)
+          추정 범위 <b className="text-accent">{interval(result.lift_low, result.lift_high)}</b> (90% 구간)
         </span>
       </p>
       <Amounts result={result} />

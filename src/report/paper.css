@@ -118,6 +118,14 @@
   .paper-opinion .paper-said { display: block; min-height: 14mm; white-space: pre-wrap; overflow-wrap: anywhere; }
   .paper-said i { display: block; height: 7mm; border-bottom: 0.2mm dotted #8e8586; }
   .paper-opinion .paper-sign { justify-content: flex-end; color: var(--muted); }
+  .paper[data-compact] { padding-block: 3mm 2mm; line-height: 1.4; zoom: 0.91; }
+  .paper[data-compact] .paper-part { margin-top: 2mm; }
+  .paper[data-compact] .paper-chart { max-height: 34mm; }
+  .paper[data-compact] .paper-result { padding-block: 1.8mm; }
+  .paper[data-compact] :is(th, td) { padding-block: 0.75mm; }
+  .paper[data-compact] .paper-opinion > * { min-height: 6.5mm; }
+  .paper[data-compact] .paper-opinion .paper-said { min-height: 11mm; }
+  .paper[data-compact] .paper-said i { height: 5.5mm; }
   /* 출처만 다음 장으로 넘어가지 않게 한다 */
   .paper-part:has(+ .paper-source) { break-after: avoid; }
   .paper-source { margin-top: 3mm; padding-top: 1.5mm; border-top: 0.2mm solid #cfc9ca; font-size: 8pt; color: var(--muted); break-inside: avoid; }

@@ -1,5 +1,5 @@
 import type { FestivalDetail, FestivalItem } from '../api/client'
-import { budget } from '../format'
+import { budget, expectedChance } from '../format'
 import { statusLabel, verdict } from '../options'
 import type { LiftRow } from '../plan/LiftRows'
 import { isEstimated, type Estimated } from '../plan/scale'
@@ -75,7 +75,7 @@ export function questionsFor(source: Source): Question[] {
 function effect({ detail }: Source): Question {
   const { festival, overlaps } = detail
   const total = totalOf(detail)
-  const question = '이 축제에 예산을 쓴 효과가 있었습니까?'
+  const question = '이 축제를 열었을 때 지역 카드 매출은 어떻게 달라졌습니까?'
   if (!total || (festival.status !== '공개' && festival.status !== '효과 불분명')) {
     return {
       basis: 'unknown',
@@ -105,7 +105,7 @@ function effect({ detail }: Source): Question {
     basis: unsure ? 'partly' : 'known',
     question,
     answer:
-      `축제가 없었을 때보다 매출이 ${size(total.lift_pct)} ${total.lift_pct < 0 ? '줄어든' : '늘어난'} 것으로 추정됩니다.` +
+      `축제가 없었을 때보다 지역 카드 매출이 ${size(total.lift_pct)} ${total.lift_pct < 0 ? '줄어든' : '늘어난'} 것으로 추정됩니다.` +
       (unsure ? ' 다만 다른 계산 방법으로는 같은 판정이 나오지 않아 단정할 수는 없습니다.' : ''),
     chart,
     evidence,
@@ -138,9 +138,7 @@ function byChance({ detail, chance }: Source): Question | null {
     chart: { kind: 'chance', ratio: total.p_value },
     evidence: [
       `축제가 없던 다른 동을 같은 방법으로 계산했을 때 이만큼 ${total.lift_pct < 0 ? '줄어든' : '늘어난'} 경우는 ${share(total.p_value)}입니다.`,
-      ...(chance
-        ? [`분석한 ${chance.analyzed}건 가운데 최대 ${Math.round(chance.expected)}건쯤은 효과가 없어도 증가나 감소로 판정될 수 있습니다.`]
-        : []),
+      ...(chance ? [expectedChance(chance.expected, chance.analyzed)] : []),
     ],
   }
 }
@@ -362,7 +360,7 @@ const residents: Question = {
 }
 
 export const GROUPS = [
-  { basis: 'known', short: '바로 답하기', title: '바로 답할 수 있는 질문', guide: '분석 결과가 분명합니다. 답변을 그대로 읽어도 됩니다.' },
+  { basis: 'known', short: '바로 답하기', title: '바로 답할 수 있는 질문', guide: '카드 매출 분석으로 답할 수 있는 질문입니다. 추정 범위와 근거를 함께 확인하세요.' },
   { basis: 'partly', short: '일부만 답하기', title: '일부만 답할 수 있는 질문', guide: '분석 결과가 있지만 분명하지 않습니다. 아는 만큼만 답하세요.' },
   { basis: 'unknown', short: '자료 준비하기', title: '자료를 더 준비해야 하는 질문', guide: '우리 분석에는 답이 없습니다. 적어 둔 자료를 회의 전에 챙기세요.' },
 ] as const satisfies readonly { basis: Basis; short: string; title: string; guide: string }[]

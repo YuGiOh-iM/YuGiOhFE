@@ -33,14 +33,29 @@ export const chosenLabels = (params: URLSearchParams) =>
   })
 
 const SEASONS = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter']
+const seasonOf = (start: string) => SEASONS[Number(start.slice(5, 7)) - 1] ?? ''
+
+export function caseConditions(item: FestivalItem) {
+  const season = CONDITIONS.find(({ key }) => key === 'season')?.options.find(([value]) => value === seasonOf(item.start))?.[1]
+  const district = item.main_dong_name?.match(/동$/) ? '동 지역'
+    : item.main_dong_name?.match(/[읍면]$/) ? '읍·면 지역' : '행정구역 미상'
+  return [`${item.days}일`, season, district, item.holiday_overlap.length > 0 ? '공휴일 겹침' : '공휴일 안 겹침']
+    .filter(Boolean).join(' · ')
+}
 
 /** 지난 축제에서 시작해 같은 조건으로 비슷한 축제를 찾는 주소 */
-export function planPath(festival: Pick<FestivalItem, 'event_id' | 'type' | 'start' | 'main_dong_name' | 'holiday_overlap'>) {
+export function planPath(
+  festival: Pick<FestivalItem, 'event_id' | 'type' | 'start' | 'main_dong_name' | 'holiday_overlap'>,
+  current?: URLSearchParams,
+) {
+  if (current?.get('from') === festival.event_id) return `/plan/similar?${current}`
   const params = new URLSearchParams({ from: festival.event_id })
   if (festival.type !== '장기') params.set('length', festival.type === '주말 단발형' ? 'short' : 'week')
-  const month = Number(festival.start.slice(5, 7))
-  params.set('season', SEASONS[month - 1] ?? '')
+  params.set('season', seasonOf(festival.start))
   if (festival.main_dong_name) params.set('place', festival.main_dong_name.endsWith('동') ? 'dong' : 'eupmyeon')
   params.set('holiday', String(festival.holiday_overlap.length > 0))
   return `/plan/similar?${params}`
 }
+
+/** 새 축제의 시작 화면을 다시 열어도 조건과 참고 축제를 보관한다. */
+export const planStartPath = (search: string) => (search ? `/plan?resume=1&${search}` : '/plan')
