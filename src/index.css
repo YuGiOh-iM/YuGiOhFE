@@ -1033,7 +1033,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
 }
 
 @media screen {
-  .budget .conditions { align-items: end; margin-top: 22px; }
+  .budget .conditions { align-items: end; gap: 16px; margin-top: 22px; }
   .budget .hero h1, .budget-sheet .hero h1 { font-size: clamp(27px, 3.4vw, 43px); }
   .budget .budget-findings { margin-top: 20px; padding: 16px 20px; border: 0; border-radius: 14px; background: #fffdf8; color: var(--ink); }
   .budget-findings p, .budget-findings li small { color: var(--muted); font-size: 15px; }

@@ -12,10 +12,13 @@ type Props = {
   city: string
   period: BudgetPeriod
   chance: number | undefined
+  /** 고른 업종. 비어 있으면 전체 매출이다. */
+  category: string
 }
 
 /** 비교 범위와 결산·판정의 요약을 비교 목록 위에 둔다. */
-export function Findings({ rows, sum, city, period, chance }: Props) {
+export function Findings({ rows, sum, city, period, chance, category }: Props) {
+  const sales = category ? `${category} 업종 매출` : '카드 매출'
   const up = rows.map((row) => row.item).filter(isEstimated).filter((item) => item.status === '공개' && item.lift_pct > 0)
   const others = [
     sum.down > 0 && `감소 추정 ${sum.down}건`,
@@ -29,7 +32,7 @@ export function Findings({ rows, sum, city, period, chance }: Props) {
         {city ? `${city}시` : '전체 시'} · {periodLabel(period)} · {sum.count}회차
       </p>
       <p className="findings-main">
-        카드 매출 증가 추정 <strong>{sum.up}건</strong>
+        {sales} 증가 추정 <strong>{sum.up}건</strong>
       </p>
       {others.length > 0 && <p>{others.join(' · ')}</p>}
       <p>
@@ -47,7 +50,7 @@ export function Findings({ rows, sum, city, period, chance }: Props) {
                   {PHOTOS[item.name] ? <img src={thumbSrc(PHOTOS[item.name]!)} alt="" /> : <Ornament date={item.start} />}
                 </span>
                 <b className="findings-name">{item.name} {item.year}</b>
-                <span className="findings-lift">카드 매출 {pct(item.lift_pct)}</span>
+                <span className="findings-lift">{category || '카드'} 매출 {pct(item.lift_pct)}</span>
                 <small className="findings-range">
                   <span>90% 구간</span>
                   <span className="text-accent">{interval(item.lift_low, item.lift_high)}</span>
@@ -58,7 +61,8 @@ export function Findings({ rows, sum, city, period, chance }: Props) {
         </ul>
       )}
       {up.length > 5 && <p>증가 추정 회차 전체는 아래 비교 목록에서 볼 수 있습니다.</p>}
-      {chance !== undefined && <p>{expectedChance(chance)}</p>}
+      {/* 우연히 나올 건수는 전체 매출로만 계산했다. */}
+      {chance !== undefined && !category && <p>{expectedChance(chance)}</p>}
     </div>
   )
 }
