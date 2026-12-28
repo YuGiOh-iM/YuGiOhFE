@@ -1,0 +1,26 @@
+/* 돌아보기의 후기 칸. 위의 구성비 칸처럼 색 이름표를 단 테두리로 묶는다 */
+.stage .board .review .reviews { --tag: #f4e3ff; position: relative; margin-top: 60px; padding: 44px 24px 24px; border: 2px solid var(--tag); border-radius: 18px; background: rgb(6 40 26 / 0.34); }
+.reviews :is(h2, h3) { margin: 0; font-size: inherit; }
+.reviews-lead { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.5; word-break: keep-all; }
+.review-tally { margin-top: 18px; }
+.review-tally > div { display: flex; gap: 3px; height: 26px; }
+.review-tally i { flex: 0 1 0; min-width: 6px; border-radius: 5px; background: var(--mark); }
+.review-tally [data-key='good'] { --mark: #ffe07a; }
+.review-tally [data-key='tie'] { --mark: rgb(255 255 255 / 0.62); }
+.review-tally [data-key='bad'] { --mark: #ffc2a6; }
+.review-tally [data-key='none'] { --mark: rgb(255 255 255 / 0.24); }
+.review-tally ul { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.review-tally li::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 3px; background: var(--mark); }
+.review-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 28px; }
+.review-sides > div { --tag: #ffe07a; position: relative; margin-top: 50px; padding: 38px 20px 12px; border: 2px solid var(--tag); border-radius: 18px; }
+.review-sides > [data-side='bad'] { --tag: #ffc2a6; }
+.review-sides ul { margin: 0; padding: 0; list-style: none; }
+.review-sides li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: baseline; padding: 10px 0; font-size: 17px; word-break: keep-all; }
+.review-sides i { grid-column: 1 / -1; height: 12px; border-radius: 2px 5px 5px 2px; background: var(--tag); }
+.review-sides summary { padding: 10px 0; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.reviews .note { margin: 22px 0 0; word-break: keep-all; }
+@media (max-width: 820px) {
+  .stage .board .review .reviews { padding: 44px 14px 18px; }
+  .review-sides { grid-template-columns: minmax(0, 1fr); }
+  .review-sides > div { padding-inline: 14px; }
+}

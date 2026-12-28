@@ -168,6 +168,8 @@ export interface components {
             nearby: components["schemas"]["Nearby"] | null;
             /** Overlaps */
             overlaps: components["schemas"]["OverlapItem"][];
+            /** @description 다녀온 후기 집계. 모은 후기가 없으면 null */
+            reviews?: components["schemas"]["Reviews"] | null;
             /**
              * Model Version
              * @description 결과를 만든 모델 버전
@@ -405,6 +407,79 @@ export interface components {
              * @description 공간 위약 검증 p값
              */
             p_value: number | null;
+        };
+        /**
+         * ReviewArea
+         * @enum {string}
+         */
+        ReviewArea: "교통·주차" | "혼잡·안전" | "운영·안내" | "먹거리·물가" | "시설·위생" | "콘텐츠·만족" | "날씨";
+        /** ReviewKeyword */
+        ReviewKeyword: {
+            area: components["schemas"]["ReviewArea"];
+            sentiment: components["schemas"]["ReviewSentiment"];
+            /**
+             * Keyword
+             * @example 주차가 어려움
+             */
+            keyword: string;
+            /**
+             * Count
+             * @description 그 말이 나온 글 수. 글 하나는 키워드마다 한 번만 센다
+             */
+            count: number;
+        };
+        /**
+         * ReviewSentiment
+         * @enum {string}
+         */
+        ReviewSentiment: "좋았던 점" | "아쉬웠던 점";
+        /**
+         * ReviewVerdict
+         * @enum {string}
+         */
+        ReviewVerdict: "긍정 우세" | "엇갈림" | "부정 우세";
+        /**
+         * Reviews
+         * @description 직접 다녀온 후기를 집계한 숫자. 후기 원문, 글 주소, 작성자는 받지 않는다.
+         */
+        Reviews: {
+            /**
+             * Model Version
+             * @description 후기 모델 버전. 매출 모델과 다르다
+             */
+            model_version: string;
+            /**
+             * Count
+             * @description 직접 다녀온 후기의 글 수
+             */
+            count: number;
+            /**
+             * Positive Count
+             * @description 긍정이 많은 글
+             */
+            positive_count: number;
+            /**
+             * Tie Count
+             * @description 긍정과 부정 키워드 수가 같은 글
+             */
+            tie_count: number;
+            /**
+             * Negative Count
+             * @description 부정이 많은 글
+             */
+            negative_count: number;
+            /**
+             * No Opinion Count
+             * @description 평가가 없는 글
+             */
+            no_opinion_count: number;
+            /** @description AI가 보낸 판정 그대로. 글 수 네 개만으로 다시 계산하지 않는다. 후기가 10건보다 적으면 null */
+            verdict: components["schemas"]["ReviewVerdict"] | null;
+            /**
+             * Keywords
+             * @description 후기가 10건보다 적으면 빈 목록
+             */
+            keywords: components["schemas"]["ReviewKeyword"][];
         };
         /**
          * Season
