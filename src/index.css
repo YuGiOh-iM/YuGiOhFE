@@ -202,8 +202,6 @@ td:has(.with-ornament) { padding-block: 10px; }
 .opinion-end, .memo-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; }
 .memo-form .hint { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--muted); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
-.hero-actions a { display: flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 12px; background: #ffe9ae; color: var(--red); font-weight: 700; font-size: 16px; text-decoration: none; }
-.hero-actions a:hover { background: #ffdf8a; }
 .hero-actions button { padding: 0 22px; border-radius: 12px; min-height: 48px; border-color: #fff; background: #fff; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; }
 .hero-actions button:hover { background: #ffecec; }
 .hero-name { margin: 0 0 10px; font-size: 17px; }

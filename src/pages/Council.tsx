@@ -62,7 +62,7 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
           시의회가 이 축제의 예산을 심의할 때 나올 만한 질문입니다. 실제 회의록이 아니라 분석 결과를 보고 만들었습니다.
         </p>
         <button type="button" onClick={() => window.print()}>
-          인쇄하거나 PDF로 저장
+          질문과 답변 PDF로 저장
         </button>
       </div>
       {groups.map(({ basis, title, items }) => (
