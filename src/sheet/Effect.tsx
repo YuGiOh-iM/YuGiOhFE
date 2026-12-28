@@ -18,7 +18,7 @@ export function Effect({ result }: { result: ResultItem }) {
       </p>
       <Amounts result={result} />
       <p className="note">
-        막대 길이는 금액이 아니라 비율입니다. 축제 전 7일은 하루 평균 매출로 견줬습니다.
+        막대 길이는 금액이 아니라 비율입니다. 축제&nbsp;전&nbsp;7일은 하루 평균 매출로 견줬습니다.
       </p>
     </div>
   )

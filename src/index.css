@@ -788,7 +788,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .past-effects .amounts { --label: 106px; --value: 82px; --text: 15px; }
   .effect .amounts { --label: 104px; --value: 88px; --text: 15px; --bar-height: 26px; }
   .effect .amounts [data-row='real'] dd:last-child { font-size: 19px; }
-  .effect-line { font-size: 18px; }
+  .effect-line { font-size: 16px; letter-spacing: -0.03em; }
   .why li { grid-template-columns: 96px minmax(0, 1fr); gap: 8px 12px; }
   .why-bars { grid-column: 1 / -1; }
   .why strong { font-size: 19px; }
@@ -896,6 +896,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .drawer { inset: 0; width: 100%; height: 100%; border-radius: 0; }
   .drawer-body { padding: 22px 18px 32px; }
   .result { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 24px; padding: 20px 0; }
+  .effect-size { font-size: 16px; letter-spacing: -0.03em; }
   .effect-size strong { font-size: 36px; }
   .spent { padding: 20px 0 0; border-left: 0; border-top: 2px solid rgb(255 255 255 / 0.28); }
   .spent ul { margin-top: 16px; }
@@ -932,7 +933,8 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .compare { margin-top: 16px; }
   .compare li { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 18px 0; }
   .compare-name { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
-  .compare .badge { grid-area: 1 / 2; }
+  .compare .compare-name { grid-area: 1 / 1 / 2 / 3; }
+  .compare .badge { grid-area: 1 / 2; align-self: end; }
   .compare-years li { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
   .compare-budget, .compare-lift { grid-column: 1 / -1; grid-template-columns: 30px 78px minmax(0, 1fr); gap: 10px; }
   .compare :is(.compare-budget, .compare-lift)::before { content: '결산'; color: var(--muted); font-size: 14px; }
@@ -1112,7 +1114,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .board .mobile-primary { position: fixed; z-index: 5; inset: auto 16px calc(10px + env(safe-area-inset-bottom)); min-height: 48px; margin: 0; box-shadow: 0 3px 14px rgb(0 20 10 / 0.35); }
   .budget .conditions { gap: 12px; }
   .budget-sheet .result { padding: 16px; }
-  .budget-sheet .amounts { --label: 92px; --value: 63px; }
+  .budget-sheet .amounts { --label: 100px; --value: 63px; }
   .budget-sheet .effect .amounts [data-row='real'] dd:last-child { font-size: 17px; }
   .budget-findings ul { grid-template-columns: 1fr; }
   .case-panel { padding: 12px; }
