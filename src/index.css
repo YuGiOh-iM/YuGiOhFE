@@ -745,6 +745,15 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .memo-field[data-field='conclusion'] .memo-facts button:hover:enabled { background: rgb(23 56 43 / 0.1); }
   .memo-field[data-field='conclusion'] .memo-facts button span { background: #17382b; color: #ffe07a; }
   .memo-field[data-field='conclusion'] .memo-facts button:disabled span { background: none; color: #17382b; }
+  .memo-prep { --tag: #ffc2a6; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .memo-prep :is(h3, p, ul) { margin: 0; padding: 0; font-size: inherit; list-style: none; }
+  .memo-prep > p { word-break: keep-all; }
+  .memo-prep li { padding: 4px 0; border-top: 1px solid rgb(255 255 255 / 0.18); }
+  .memo-prep label { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 18px; font-weight: 600; word-break: keep-all; cursor: pointer; }
+  .memo-prep input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--tag); }
+  .memo-prep small { font-size: 15px; font-weight: 400; white-space: nowrap; }
+  .memo .memo-prep textarea { display: block; width: calc(100% - 34px); margin: 0 0 14px 34px; }
+  .memo-prep summary { padding: 12px 0; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
   .memo-end { margin-top: 16px; }
   .memo .opinion { gap: 22px; }
   .memo-end p { margin: 0; }
@@ -1095,7 +1104,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .reference-conditions, .reference-interval { display: block; }
   .reference-from { border-color: #9ebbd5; background: var(--accent-surface); color: var(--accent-ink); }
   .memo .memo-save-note { margin: 10px 0 0; color: var(--on-red); }
-  .memo-review-evidence { scroll-margin-top: 18px; }
+  #review-evidence { scroll-margin-top: 42px; }
   .memo-review-evidence > p { margin: 14px 0 4px; font-weight: 700; }
 }
 

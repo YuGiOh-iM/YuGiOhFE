@@ -11,6 +11,7 @@ const ICONS = {
   talk: 'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5',
   good: 'M7 11l4-8c2 0 3 1.5 2.5 3.5L13 9h6l-1.6 11H7M3 11h4v9H3z',
   bad: 'M7 13l4 8c2 0 3-1.5 2.5-3.5L13 15h6L17.4 4H7M3 4h4v9H3z',
+  prep: 'M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6',
   sales: 'M4 20V4M4 20h16M8 15l4-4 3 2 5-6',
 }
 

@@ -6,6 +6,7 @@ import { verdict } from '../options'
 import { CONDITIONS } from '../plan/conditions'
 import { MedianBudget } from '../plan/MedianBudget'
 import { isEstimated, liftScale, tally } from '../plan/scale'
+import type { PrepRow } from '../review/prep'
 import { LiftCells, LiftHeads } from './LiftCells'
 import { OpinionPart, Paper, Part } from './Paper'
 
@@ -15,6 +16,8 @@ type Props = {
   name: string
   /** 기획자가 적은 칸만 */
   written: readonly (readonly [label: string, text: string])[]
+  /** 지난 축제 후기에서 골라 적은 준비할 일 */
+  prep: PrepRow[]
   /** 기획자가 내린 결론. 회의에서 먼저 보도록 맨 위에 싣는다. */
   conclusion: string
   params: URLSearchParams
@@ -26,7 +29,7 @@ type Props = {
 }
 
 /** 기획자가 적은 내용에 지난 축제의 근거를 붙인 기획 메모 */
-export function MemoPaper({ name, written, conclusion, params, past, similar, picked, opinion }: Props) {
+export function MemoPaper({ name, written, prep, conclusion, params, past, similar, picked, opinion }: Props) {
   const recent = similar?.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS) ?? []
   const rows = picked.length ? picked : recent
   const position = liftScale(rows.filter(isEstimated))
@@ -54,6 +57,32 @@ export function MemoPaper({ name, written, conclusion, params, past, similar, pi
               </div>
             ))}
           </dl>
+        </Part>
+      )}
+      {prep.length > 0 && (
+        <Part title="준비할 일">
+          <table className="paper-prep">
+            <thead>
+              <tr>
+                <th>준비할 일</th>
+                <th>지난 축제 후기의 아쉬운 점</th>
+                <th>담당</th>
+                <th>언제까지</th>
+              </tr>
+            </thead>
+            <tbody>
+              {prep.map(({ keyword, count, text }) => (
+                <tr key={keyword}>
+                  <td>{text.trim()}</td>
+                  <td>
+                    {keyword} <small>{count}건 언급</small>
+                  </td>
+                  <td />
+                  <td />
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </Part>
       )}
       {past && (
