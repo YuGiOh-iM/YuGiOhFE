@@ -362,7 +362,7 @@ const residents: Question = {
 }
 
 export const GROUPS = [
-  { basis: 'known', short: '바로 답하기', title: '바로 답할 수 있는 질문', guide: '분석 결과가 분명합니다. 아래 답변을 그대로 읽어도 됩니다.' },
+  { basis: 'known', short: '바로 답하기', title: '바로 답할 수 있는 질문', guide: '분석 결과가 분명합니다. 답변을 그대로 읽어도 됩니다.' },
   { basis: 'partly', short: '일부만 답하기', title: '일부만 답할 수 있는 질문', guide: '분석 결과가 있지만 분명하지 않습니다. 아는 만큼만 답하세요.' },
   { basis: 'unknown', short: '자료 준비하기', title: '자료를 더 준비해야 하는 질문', guide: '우리 분석에는 답이 없습니다. 적어 둔 자료를 회의 전에 챙기세요.' },
 ] as const satisfies readonly { basis: Basis; short: string; title: string; guide: string }[]

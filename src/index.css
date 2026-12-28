@@ -432,12 +432,16 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .lift-rows .lift-plot i { top: calc(50% - 3px); height: 6px; border-radius: 3px; opacity: 0.6; }
 .lift-rows .lift-plot b { top: calc(50% - 9px); width: 18px; height: 18px; margin-left: -9px; box-shadow: 0 0 0 3px #fffdf8; }
 
-/* 질문은 붉은 칸, 답변은 흰 칸, 근거는 그 안의 옅은 칸. 색을 못 가려도 이름표로 구별된다. */
+/* 질문만 줄로 놓고, 누르면 아래에 답변과 근거가 펼쳐진다 */
 .council, .council ul { margin: 0; padding: 0; list-style: none; }
-.council { display: grid; gap: 18px; }
-.council > li { border: 1px solid #e2d3cd; border-radius: 14px; overflow: hidden; background: #fff; }
-.council-ask, .council-answer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; margin: 0; padding: 16px; word-break: keep-all; }
-.council-ask { background: #f9e4e1; font-size: 18px; font-weight: 700; line-height: 1.5; }
+.council > li + li { border-top: 1px solid #e6dcd0; }
+.council summary { display: grid; grid-template-columns: minmax(0, 1fr) 24px; gap: 12px; align-items: center; min-height: 64px; padding: 14px 18px; font-size: 18px; font-weight: 700; line-height: 1.45; word-break: keep-all; list-style: none; cursor: pointer; }
+.council summary::-webkit-details-marker { display: none; }
+.council summary::after { content: ''; justify-self: center; width: 10px; height: 10px; margin-top: -5px; border: solid var(--muted); border-width: 0 2.5px 2.5px 0; rotate: 45deg; }
+.council [open] > summary::after { margin-top: 5px; rotate: 225deg; }
+.council summary:hover { background: color-mix(in srgb, var(--basis) 9%, transparent); }
+.council summary:focus-visible { outline: 3px solid var(--basis); outline-offset: -3px; }
+.council-answer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 2px 18px 20px; word-break: keep-all; }
 .council i { margin-top: 1px; padding: 2px 9px; border-radius: 6px; background: var(--red); color: #fff; font-size: 14px; font-style: normal; font-weight: 700; line-height: 1.55; white-space: nowrap; }
 .council-answer i { background: var(--green); }
 .council p { margin: 0; font-size: 17px; line-height: 1.6; }
@@ -472,14 +476,9 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .drawer-body { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 30px 30px 36px; }
 .drawer-head p { margin: 0; padding-right: 44px; color: var(--muted); font-size: 16px; line-height: 1.5; word-break: keep-all; }
 .drawer-head h2 { margin: 2px 0 20px; padding-right: 44px; font-size: 28px; line-height: 1.3; word-break: keep-all; }
-.drawer-head .council-print { width: 100%; min-height: 48px; padding: 0 18px; border: 2px solid var(--red); border-radius: 12px; background: #fff; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; }
-.drawer-head .council-print:hover { background: #fae6e8; }
-.drawer-head .council-source { margin-top: 10px; padding: 0; font-size: 14px; text-align: center; }
-.drawer section { margin: 40px 0 0; }
-.drawer section { scroll-margin-top: 16px; }
-.council-group { margin: 0 0 14px; padding: 14px 18px 15px; border-radius: 14px; background: var(--basis); color: var(--on-basis, #fff); word-break: keep-all; }
-.council-group h3 { margin: 0 0 2px; font-size: 20px; line-height: 1.4; }
-.council-group p { margin: 0; font-size: 15px; line-height: 1.5; }
+.drawer .council-print { width: 100%; min-height: 48px; margin-top: 22px; padding: 0 18px; border: 2px solid var(--red); border-radius: 12px; background: #fff; color: var(--red); font-weight: 700; font-size: 16px; cursor: pointer; }
+.drawer .council-print:hover { background: #fae6e8; }
+.council-source { margin: 10px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
 .read-key { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 14px 0; padding: 0; list-style: none; color: var(--muted); font-size: 15px; }
 .council .read-key { display: grid; gap: 2px; margin: 4px 0 10px; font-size: 14px; }
 .read-key li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: center; margin: 0; }
@@ -490,10 +489,16 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .drawer [data-basis='known'] { --basis: var(--green); }
 .drawer [data-basis='partly'] { --basis: #ffd873; --on-basis: #3a2a06; }
 .drawer [data-basis='unknown'] { --basis: var(--red); }
-.council-tally { display: flex; margin: 0 0 12px; padding: 0; border-radius: 12px; overflow: hidden; list-style: none; }
-.council-tally li { flex: 1 1 auto; }
-.council-tally button { width: 100%; border-radius: 0; min-height: 46px; padding: 0 10px; border: 0; background: var(--basis); color: var(--on-basis, #fff); font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.council-tally button:hover { filter: brightness(1.08); }
+/* 서류철처럼, 고른 색인표가 아래 칸과 이어진다 */
+.council-tabs { display: flex; gap: 6px; align-items: flex-end; }
+.council-tabs button { flex: 1 1 0; min-width: 0; padding: 10px 6px 11px; border: 2px solid var(--basis); border-bottom: 0; border-radius: 14px 14px 0 0; background: color-mix(in srgb, var(--basis) 12%, #fffdf8); color: var(--ink); font: inherit; line-height: 1.35; cursor: pointer; }
+.council-tabs b { display: block; font-size: 16px; letter-spacing: -0.03em; white-space: nowrap; }
+.council-tabs span { font-size: 14px; }
+.council-tabs button:hover { background: color-mix(in srgb, var(--basis) 26%, #fffdf8); }
+.council-tabs [aria-pressed='true'], .council-tabs [aria-pressed='true']:hover { padding-block: 15px 14px; background: var(--basis); color: var(--on-basis, #fff); }
+.council-tabs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.drawer .council-panel { margin: 0; border: 2px solid var(--basis); border-radius: 0 0 16px 16px; overflow: hidden; background: #fff; }
+.council-panel > p { margin: 0; padding: 12px 18px 13px; background: var(--basis); color: var(--on-basis, #fff); font-size: 15px; line-height: 1.5; word-break: keep-all; }
 .drawer-close { position: absolute; z-index: 1; right: 16px; top: 16px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #f4ece0; cursor: pointer; }
 .drawer-close:hover { background: #fae6e8; }
 .drawer-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
