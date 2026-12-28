@@ -1,9 +1,9 @@
 import type { FestivalItem } from '../api/client'
 
-/** 이만큼까지는 회차를 하나씩 이름과 함께 견주고, 넘으면 구간으로 묶는다. */
+/** 이만큼까지는 축제를 하나씩 이름과 함께 견주고, 넘으면 구간으로 묶는다. */
 export const MAX_ROWS = 12
 
-/** 이보다 사례가 적으면 가운데 절반을 말하지 않고 회차의 값을 그대로 보여 준다. */
+/** 이보다 사례가 적으면 가운데 절반을 말하지 않고 축제의 값을 그대로 보여 준다. */
 export const MIN_DISTRIBUTION_CASES = 5
 
 export type Spent = FestivalItem & { budget_mwon: number }

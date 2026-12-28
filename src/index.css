@@ -650,11 +650,12 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .step-key { display: flex; flex-wrap: wrap; gap: 0 18px; }
   .step-key span { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
   .step-key i { width: 14px; height: 14px; border-radius: 3px; }
-  .step-bars { display: grid; gap: 10px; margin: 18px 0 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .step-caption { margin: 18px 0 0; color: var(--muted); font-size: 15px; }
+  .step-bars { display: grid; gap: 10px; margin: 10px 0 0; font-size: 16px; font-variant-numeric: tabular-nums; }
   .step-bars > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 28px; }
   .step-bars dt { font-weight: 600; white-space: nowrap; }
   .step-bars dd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0; }
-  .step-bars dd > span { display: flex; gap: 2px; width: calc((100% - 66px) * var(--share)); height: 26px; overflow: hidden; border-radius: 0 6px 6px 0; }
+  .step-bars dd > span { display: flex; gap: 2px; width: calc((100% - 84px) * var(--share)); height: 26px; overflow: hidden; border-radius: 0 6px 6px 0; }
   .step-bars dd i { flex: 1 1 0; }
   .step-bars dd b { white-space: nowrap; }
   .step-bars dd b[data-none] { color: var(--muted); font-weight: 400; }
@@ -1088,6 +1089,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .similar-heading h2 { margin: 0; }
   .similar-count { margin: 0; color: var(--muted); font-size: 15px; }
   .similar-count strong { color: #fffdf4; }
+  .similar-years { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 15px; word-break: keep-all; }
   .case-panel { --ink: #1a3328; --muted: #4f6459; --case-line: #d7e1d8; --case-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.25fr) 112px; padding: 14px 18px; border: 1px solid #d8dfd5; border-radius: 14px; background: #fffdf4; color: var(--ink); font-variant-numeric: tabular-nums; }
   .case-note { margin: 0 0 12px; padding: 8px 10px; border-left: 3px solid #91b6dc; background: var(--accent-surface); color: #2e465d; font-size: 14px; }
   .case-columns, .case-row { display: grid; grid-template-columns: var(--case-columns); align-items: center; gap: 8px 28px; padding-inline: 10px; }

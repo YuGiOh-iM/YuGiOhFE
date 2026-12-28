@@ -30,15 +30,15 @@ export function Findings({ rows, sum, city, period, chance, category }: Props) {
   return (
     <div className="findings budget-findings" aria-live="polite">
       <p className="findings-scope">
-        {city ? `${city}시` : '전체 시'} · {periodLabel(period)} · {sum.count}회차
+        {city ? `${city}시` : '전체 시'} · {periodLabel(period)} · 축제 {sum.count}개{period === 'all' && ' (해마다 따로 셈)'}
       </p>
       <p className="findings-main">
         {sales} 증가 추정 <strong>{sum.up}건</strong>
       </p>
       {others.length > 0 && <p>{others.join(' · ')}</p>}
       <p>
-        {sum.total === null ? '공시 결산이 확인된 회차가 없습니다.' : (
-          <>공시 결산 {sum.count - sum.unknown}회차의 합계는 <b>{budget(sum.total)}</b>입니다.</>
+        {sum.total === null ? '결산이 공개된 축제가 없습니다.' : (
+          <>결산이 공개된 축제 {sum.count - sum.unknown}개의 결산을 더하면 <b>{budget(sum.total).replace(' ', '\u00a0')}</b>입니다.</>
         )}
         {sum.unclear > 0 && ' 효과 불분명은 늘었는지 줄었는지 판단하기 어렵다는 뜻입니다.'}
       </p>
@@ -61,7 +61,7 @@ export function Findings({ rows, sum, city, period, chance, category }: Props) {
           ))}
         </ul>
       )}
-      {up.length > 5 && <p>증가 추정 회차 전체는 아래 비교 목록에서 볼 수 있습니다.</p>}
+      {up.length > 5 && <p>증가 추정 축제 전체는 아래 비교 목록에서 볼 수 있습니다.</p>}
       {/* 우연히 나올 건수는 전체 매출로만 계산했다. */}
       {chance !== undefined && !category && <p>{expectedChance(chance)}</p>}
     </div>

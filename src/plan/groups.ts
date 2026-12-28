@@ -9,7 +9,7 @@ export const BUDGET_STEPS: Step[] = [
   { label: '5억 원 미만', from: 0, to: 500 },
 ]
 
-/** 매출 변화 추정치. 0을 경계로 나눠 늘고 준 회차가 한 줄에 섞이지 않는다. */
+/** 매출 변화 추정치. 0을 경계로 나눠 늘고 준 축제가 한 줄에 섞이지 않는다. */
 export const LIFT_STEPS: Step[] = [
   { label: '+20% 이상', from: 0.2, to: Infinity },
   { label: '+10% ~ +20%', from: 0.1, to: 0.2 },
