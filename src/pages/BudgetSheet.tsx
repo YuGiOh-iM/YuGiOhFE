@@ -11,9 +11,9 @@ import { sameFestival } from '../room/search'
 import { BUDGET_CHOICES, OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
 import { checksFor, dependsOnMethod } from '../sheet/checks'
+import { Effect } from '../sheet/Effect'
 import { Nearby } from '../sheet/Nearby'
 import { YearHistory } from '../sheet/YearHistory'
-import { Split } from '../Split'
 
 // 그래프 도구가 커서 검토서를 열 때만 받는다.
 const DailyChart = lazy(() => import('../sheet/DailyChart'))
@@ -67,15 +67,8 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         )}
 
         {total && (
-          <div className="answer">
-            <div>
-              <Split result={total} />
-              {total.lift_pct > 0 && total.naive_pct > total.lift_pct && (
-                <p className="note">
-                  막대 전체가 축제 전보다 늘어난 매출이고, 오른쪽 부분이 그중 축제 덕분으로 추정되는 몫입니다.
-                </p>
-              )}
-            </div>
+          <div className="result">
+            <Effect result={total} />
             <dl className="amounts">
               <div>
                 <dt>이 해의 결산</dt>
