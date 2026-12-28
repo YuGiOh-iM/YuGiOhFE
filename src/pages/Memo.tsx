@@ -1,25 +1,33 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useFestival, useFestivals, useSimilar } from '../api/queries'
-import { Loaded, StatusBadge } from '../components'
-import { budget, interval, pct } from '../format'
+import { Loaded } from '../components'
+import { budget, interval } from '../format'
 import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
 import { chosenLabels, toFilter } from '../plan/conditions'
 import { memoFacts } from '../plan/facts'
 import { pickedFrom, picksOf } from '../plan/picks'
+import { LiftRows } from '../plan/LiftRows'
 import { PlanSteps } from '../plan/PlanSteps'
 import { isEstimated, tally } from '../plan/scale'
 import { MemoPaper } from '../report/MemoPaper'
 
 const FIELDS = [
-  ['name', '축제 이름', '예: 2027 봄 축제'],
   ['goal', '무엇을 위한 축제인가요?', '예: 평일 저녁에도 상점가를 찾게 한다'],
   ['budget', '예산은 얼마이고, 그렇게 정한 까닭은 무엇인가요?', '예: 12억 원. 비슷한 지난 축제의 가운데 값에 맞췄다'],
   ['change', '지난 축제와 무엇을 다르게 하나요?', '예: 야간 행사를 하루 늘린다'],
   ['conclusion', '결론: 그래서 어떻게 하기로 했나요?', '예: 예산은 지난해 수준으로 두고, 저녁 행사를 늘려 연다'],
 ] as const
-type Draft = Partial<Record<(typeof FIELDS)[number][0], string>>
+/** 질문마다 붙이는 그림. 24칸 안에 선으로 그린다. */
+const ICONS: Record<(typeof FIELDS)[number][0], string> = {
+  goal: 'M6 21V4M6 5h12l-3 4 3 4H6',
+  budget: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M7.5 9l2 6L12 9.5l2.5 5.5 2-6M7 12h10',
+  change: 'M4 8h14l-4-4M20 16H6l4 4',
+  conclusion: 'M4 13l5 5L20 6',
+}
+type Key = 'name' | (typeof FIELDS)[number][0]
+type Draft = Partial<Record<Key, string>>
 const SAVED = 'plan-memo'
 const isEmpty = (draft: Draft) => !Object.values(draft).some((text) => text.trim())
 const ROWS = 5
@@ -55,18 +63,34 @@ export function Memo() {
   }, [draft])
   const [opinion, setOpinion] = useOpinion('기획 메모')
   const chosen = chosenLabels(params)
-  const insert = (key: keyof typeof facts, fact: string) => {
+  const write = (key: Key, text: string) => setDraft({ ...draft, [key]: text })
+  const insert = (key: Key, fact: string) => {
     const text = draft[key]?.trimEnd()
-    setDraft({ ...draft, [key]: text ? `${text}\n${fact}` : fact })
+    write(key, text ? `${text}\n${fact}` : fact)
   }
+  const factList = (key: Key) =>
+    facts[key].length > 0 && (
+      <ul className="memo-facts">
+        {facts[key].map((fact) => {
+          const used = draft[key]?.includes(fact) ?? false
+          return (
+            <li key={fact}>
+              <button type="button" disabled={used} onClick={() => insert(key, fact)}>
+                <span aria-hidden="true">{used ? '✓' : '+'}</span> {fact}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    )
 
   return (
-    <article className="sheet memo">
+    <article className="sheet chalk memo">
       <MemoPaper
         name={draft.name?.trim() ?? ''}
         written={FIELDS.flatMap(([key, label]) => {
           const text = draft[key]?.trim()
-          return key !== 'name' && key !== 'conclusion' && text ? [[label, text]] : []
+          return key !== 'conclusion' && text ? [[label, text]] : []
         })}
         conclusion={draft.conclusion?.trim() ?? ''}
         params={params}
@@ -77,40 +101,41 @@ export function Memo() {
       />
       <div className="hero">
         <PlanSteps current={2} from={from} search={params.toString()} />
-        <h1>{draft.name?.trim() || '새 축제 기획 메모'}</h1>
+        <h1 className="unseen">축제 기획 메모</h1>
+        <input
+          className="memo-name"
+          aria-label="축제 이름"
+          placeholder="축제 이름을 적으세요"
+          autoComplete="off"
+          value={draft.name ?? ''}
+          onChange={(event) => write('name', event.target.value)}
+        />
+        {!draft.name?.trim() && factList('name')}
         <p className="lead">
           {chosen.length > 0 ? chosen.join(', ') : '조건을 고르지 않아 모든 지난 축제와 견줍니다.'}
         </p>
       </div>
 
       <section className="memo-form">
-        <h2>기획 내용</h2>
-        <p className="note">칸 아래의 근거는 앞에서 본 값입니다. 누르면 칸에 들어갑니다.</p>
+        <h2 className="unseen">기획 내용</h2>
+        <p className="note">+가 붙은 근거는 앞에서 본 값입니다. 누르면 답에 들어갑니다.</p>
         {FIELDS.map(([key, label, example]) => (
           <div key={key} className="memo-field" data-field={key}>
             <label>
-              {label}
+              <span className="memo-tag">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={ICONS[key]} />
+                </svg>
+                {label}
+              </span>
               <textarea
-                rows={key === 'name' ? 1 : 2}
+                rows={1}
                 placeholder={example}
                 value={draft[key] ?? ''}
-                onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+                onChange={(event) => write(key, event.target.value)}
               />
             </label>
-            {facts[key].length > 0 && (
-              <ul className="memo-facts">
-                {facts[key].map((fact) => {
-                  const used = draft[key]?.includes(fact) ?? false
-                  return (
-                    <li key={fact}>
-                      <button type="button" disabled={used} onClick={() => insert(key, fact)}>
-                        <span aria-hidden="true">{used ? '✓' : '+'}</span> {fact}
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
+            {factList(key)}
           </div>
         ))}
         <div className="memo-end">
@@ -141,31 +166,24 @@ export function Memo() {
         </div>
       </section>
 
-      {past && (
-        <section>
-          <h2>지난 축제는 어땠나요?</h2>
+      <section className="memo-past">
+        <h2>근거로 본 지난 축제</h2>
+        {past && (
           <p>
             <b>
               {past.name} {past.year}
-            </b>{' '}
-            {past.start} ~ {past.end}, 결산 {budget(past.budget_mwon)}
+            </b>
+            : {verdict(past.status, past.lift_pct)}
           </p>
-          <p>
-            <StatusBadge status={past.status} lift={past.lift_pct} /> {verdict(past.status, past.lift_pct)}
-            {isEstimated(past) &&
-              ` 매출 효과 추정 ${pct(past.lift_pct)} (90% 구간 ${interval(past.lift_low, past.lift_high)})`}
-          </p>
-        </section>
-      )}
-
-      <section>
-        <h2>비슷한 지난 축제</h2>
+        )}
         <Loaded query={similar}>
           {(data) => {
             if (data.count === 0 && picked.length === 0) return <p>조건이 모두 맞는 지난 축제가 없습니다.</p>
             const rows = picked.length
               ? picked
               : data.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS)
+            const shown = past && !rows.some((item) => item.event_id === past.event_id) ? [past, ...rows] : rows
+            const unknown = shown.filter((item) => !isEstimated(item))
             return (
               <>
                 {data.count > 0 && (
@@ -180,43 +198,20 @@ export function Memo() {
                   </p>
                 )}
                 <h3>{picked.length ? '참고하려고 고른 축제' : '최근에 열린 비슷한 축제'}</h3>
-                <div className="table-scroll past-table">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>축제</th>
-                        <th>기간</th>
-                        <th>결산</th>
-                        <th>매출 효과 추정 (90% 구간)</th>
-                        <th>판정</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((item) => (
-                        <tr key={item.event_id}>
-                          <td>
-                            {item.name} {item.year} ({item.city}시)
-                          </td>
-                          <td>{item.days}일</td>
-                          <td className="spent">{budget(item.budget_mwon)}</td>
-                          <td>
-                            {isEstimated(item) ? (
-                              <>
-                                <span className="lift">{pct(item.lift_pct)}</span>{' '}
-                                <span className="range">({interval(item.lift_low, item.lift_high)})</span>
-                              </>
-                            ) : (
-                              '추정 없음'
-                            )}
-                          </td>
-                          <td>
-                            <StatusBadge status={item.status} lift={item.lift_pct} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {unknown.length < shown.length && (
+                  <LiftRows
+                    rows={shown.filter(isEstimated).map((item) => ({
+                      name: `${item.name} ${item.year}`,
+                      note: `${item.event_id === from ? '처음에 고른 축제, ' : ''}${item.days}일, 결산 ${budget(item.budget_mwon)}`,
+                      lift_pct: item.lift_pct,
+                      range: [item.lift_low, item.lift_high],
+                      status: item.status,
+                    }))}
+                  />
+                )}
+                {unknown.length > 0 && (
+                  <p>매출 효과를 추정하지 않은 축제: {unknown.map((item) => `${item.name} ${item.year}`).join(', ')}</p>
+                )}
                 {picked.length === 0 && (
                   <p className="note">
                     {data.count > ROWS && `최근 ${ROWS}건만 적었습니다. `}
@@ -227,7 +222,7 @@ export function Memo() {
             )
           }}
         </Loaded>
-        <p className="note">지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다. 카드 매출만 다룹니다.</p>
+        <p className="note">점은 매출 효과 추정값, 가로선은 90% 구간입니다. 지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다. 카드 매출만 다룹니다.</p>
       </section>
       <OpinionForm title="협의 의견을 남기세요" opinion={opinion} onChange={setOpinion} />
     </article>
