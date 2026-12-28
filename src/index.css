@@ -650,7 +650,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .step-key { display: flex; flex-wrap: wrap; gap: 0 18px; }
   .step-key span { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
   .step-key i { width: 14px; height: 14px; border-radius: 3px; }
-  .step-caption { margin: 18px 0 0; color: var(--muted); font-size: 15px; }
+  .step-heads { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px solid rgb(255 255 255 / 0.25); color: var(--muted); font-size: 15px; }
   .step-bars { display: grid; gap: 10px; margin: 10px 0 0; font-size: 16px; font-variant-numeric: tabular-nums; }
   .step-bars > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 28px; }
   .step-bars dt { font-weight: 600; white-space: nowrap; }
@@ -691,7 +691,7 @@ ol.compare-years, .compare-years { margin-top: 20px; }
 @media screen and (max-width: 820px) { footer dl { grid-template-columns: minmax(0, 1fr); } }
 @media screen and (max-width: 820px) {
   .past-look { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .step-bars > div { grid-template-columns: 100px minmax(0, 1fr); gap: 10px; }
+  .step-heads, .step-bars > div { grid-template-columns: 100px minmax(0, 1fr); gap: 10px; }
   .step-bars { font-size: 15px; }
   .stage .board .sheet.chalk .plot-panel { padding: 16px; }
   .stage .board .chalk .picked { padding: 10px 14px; gap: 10px; }

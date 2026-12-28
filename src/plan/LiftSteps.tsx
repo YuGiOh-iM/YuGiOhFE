@@ -24,7 +24,7 @@ export function LiftSteps({ items }: { items: FestivalItem[] }) {
         ))}
       </p>
       <StepBars
-        caption="막대가 길수록 그만큼 달라진 축제가 많습니다."
+        by="매출 변화"
         rows={intoSteps(LIFT_STEPS, estimated, (item) => item.lift_pct).map(({ label, items: found }) => ({
           label,
           parts: KINDS.map((kind) => ({ tone: kind, count: count(found, kind) })),

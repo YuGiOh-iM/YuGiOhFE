@@ -22,7 +22,7 @@ export function BudgetSteps({ items, from }: { items: FestivalItem[]; from?: Fes
         축제 {spent.length}개 중 가운데 절반이 쓴 돈입니다. 가운데 값은 {budget(spread.median)}입니다.
       </p>
       <StepBars
-        caption="막대가 길수록 그만큼 쓴 축제가 많습니다."
+        by="쓴 돈"
         rows={intoSteps(BUDGET_STEPS, spent, (item) => item.budget_mwon).map(({ label, items: found }) => ({
           label,
           parts: [{ tone: 'budget', count: found.length }],
