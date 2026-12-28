@@ -24,6 +24,12 @@ export function gap(value: number) {
   return `${Math.abs(diff)}% ${diff > 0 ? '많음' : '적음'}`
 }
 
+/** 검토서 결론의 큰 글자. "매출이 축제가 없었을 때보다" 뒤에 이어 읽는다. */
+export const change = (lift: number) => {
+  const size = (Math.abs(lift) * 100).toFixed(1)
+  return size === '0.0' ? '거의 같았습니다' : `${size}% ${lift > 0 ? '많았습니다' : '적었습니다'}`
+}
+
 /** 비율 옆에 붙여 크기를 어떻게 읽을지 말한다. */
 export function effectLine(result: Pick<Compared, 'lift_pct' | 'status'>) {
   if (result.status === '공개') return `축제가 없었을 때의 ${(1 + result.lift_pct).toFixed(2)}배가 팔린 것으로 추정됩니다.`
