@@ -11,7 +11,10 @@ export const pct = (ratio: number) => signed(ratio * 100, '%')
 /** 두 비율의 차이나 구성비 변화 */
 export const pctPoint = (ratio: number) => signed(ratio * 100, '%p')
 
-export const interval = (low: number, high: number) => `${pct(low)} ~ ${pct(high)}`
+/** 범위가 두 줄로 갈라지지 않게 줄을 바꾸지 않는 빈칸을 쓴다. */
+export const range = (from: string, to: string) => `${from} ~ ${to}`.replaceAll(' ', '\u00a0')
+
+export const interval = (low: number, high: number) => range(pct(low), pct(high))
 
 /** 부호 없는 비율. 예측 평균을 100%로 둔 날짜별 매출에 쓴다. */
 export const percent = (ratio: number) => `${Math.round(ratio * 100)}%`
@@ -39,4 +42,4 @@ export const day = (iso: string) => {
 }
 
 /** 하루짜리는 날짜 하나로 쓴다. */
-export const period = (start: string, end: string) => (start === end ? day(start) : `${day(start)} ~ ${day(end)}`)
+export const period = (start: string, end: string) => (start === end ? day(start) : range(day(start), day(end)))

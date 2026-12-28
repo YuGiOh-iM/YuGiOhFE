@@ -35,9 +35,9 @@ function errorMessage(status: number | null) {
 /** 축제가 열린 날. 좁은 화면에서 날짜 가운데가 끊기지 않게 한다. */
 export function Held({ festival: { start, end, days } }: { festival: { start: string; end: string; days: number } }) {
   return (
-    <>
-      <span className="date">{start}</span> ~ <span className="date">{end}</span> ({days}일)
-    </>
+    <span className="date">
+      {start} ~ {end} ({days}일)
+    </span>
   )
 }
 
