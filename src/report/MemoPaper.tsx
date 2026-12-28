@@ -32,7 +32,7 @@ type Props = {
 export function MemoPaper({ name, written, prep, conclusion, params, past, similar, picked, opinion }: Props) {
   const recent = similar?.items.toSorted((a, b) => b.start.localeCompare(a.start)).slice(0, ROWS) ?? []
   const rows = picked.length ? picked : recent
-  const position = liftScale(rows.filter(isEstimated))
+  const position = liftScale(rows.filter(isEstimated).filter((item) => item.status === '공개'))
   return (
     <Paper
       kind="축제 기획 메모"
@@ -97,7 +97,9 @@ export function MemoPaper({ name, written, prep, conclusion, params, past, simil
           <p>
             {verdict(past.status, past.lift_pct)}
             {isEstimated(past) &&
-              ` 매출 효과 추정은 ${pct(past.lift_pct)}입니다(90% 구간 ${interval(past.lift_low, past.lift_high)}).`}
+              (past.status === '공개'
+                ? ` 매출 효과 추정은 ${pct(past.lift_pct)}입니다(90% 구간 ${interval(past.lift_low, past.lift_high)}).`
+                : ` 90% 구간은 ${interval(past.lift_low, past.lift_high)}입니다.`)}
           </p>
         </Part>
       )}
@@ -144,7 +146,7 @@ export function MemoPaper({ name, written, prep, conclusion, params, past, simil
                         </small>
                       </td>
                       <td className="number">{budget(item.budget_mwon)}</td>
-                      <LiftCells item={item} position={position} />
+                      <LiftCells item={item} position={position} rangeOnlyWhenUnclear />
                     </tr>
                   ))}
                 </tbody>

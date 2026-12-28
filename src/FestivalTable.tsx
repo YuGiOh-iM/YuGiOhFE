@@ -6,7 +6,7 @@ import { budget, interval, pct } from './format'
 
 export const festivalPath = (eventId: string) => `/festivals/${encodeURIComponent(eventId)}`
 
-export function FestivalTable({ items }: { items: FestivalItem[] }) {
+export function FestivalTable({ items, budgetSearch }: { items: FestivalItem[]; budgetSearch: string }) {
   return (
     <div className="table-scroll">
       <table>
@@ -42,7 +42,7 @@ export function FestivalTable({ items }: { items: FestivalItem[] }) {
               </td>
               <td>{publishedLift(item)}</td>
               <td className="links">
-                <Link to={festivalPath(item.event_id)}>검토서</Link>
+                <Link to={festivalPath(item.event_id)} state={{ budgetSearch }}>검토서</Link>
                 <Link to={`${festivalPath(item.event_id)}/review`}>돌아보기</Link>
               </td>
             </tr>

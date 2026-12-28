@@ -6,7 +6,8 @@ import { BudgetCell, LiftCell, liftRange } from '../budget/cells'
 import { Loaded, StatusBadge, YearLabel } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
-import { interval } from '../format'
+import { budget, interval, pct } from '../format'
+import { statusLabel } from '../options'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import { caseConditions } from '../plan/conditions'
 import { comparedIds } from '../plan/picks'
@@ -51,7 +52,7 @@ function SideBySide({ details, from, memo }: { details: FestivalDetail[]; from: 
   const foods = details.map(foodOf)
   const largest = Math.max(0, ...festivals.map((item) => item.budget_mwon ?? 0))
   // 전체 매출과 음식 업종도 서로 견줄 수 있게 길이 기준을 하나로 쓴다.
-  const range = liftRange([...festivals, ...foods].filter((item) => item !== null && isClear(item)) as FestivalItem[])
+  const range = liftRange([...festivals, ...foods].filter(isClear))
   const shared = sharedComplaints(details)
 
   const row = (title: string, cell: (detail: FestivalDetail, index: number) => ReactNode, note?: string) => (
@@ -62,7 +63,7 @@ function SideBySide({ details, from, memo }: { details: FestivalDetail[]; from: 
       </th>
       {details.map((detail, i) => (
         <td key={detail.festival.event_id}>
-          <span className="side-name" aria-hidden="true">
+          <span className="side-name">
             {detail.festival.name} <YearLabel year={detail.festival.year} />
           </span>
           {cell(detail, i)}
@@ -135,8 +136,13 @@ function Face({ item, first }: { item: FestivalItem; first: boolean }) {
         {item.name}
       </Link>{' '}
       <YearLabel year={item.year} />
-      <small>
+      <small className="side-condition">
         {item.city}시 · {caseConditions(item)}
+      </small>
+      <small className="side-mobile-summary">
+        {first && <b>기준 축제</b>}
+        <span>결산 {budget(item.budget_mwon)}</span>
+        <span>카드 매출 {isClear(item) ? pct(item.lift_pct) : statusLabel(item.status, item.lift_pct)}</span>
       </small>
     </>
   )

@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { useFestival, useFestivals, useSimilar, useSummary } from '../api/queries'
 import { Loaded, YearLabel } from '../components'
 import { interval } from '../format'
 import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { chosenLabels, toFilter } from '../plan/conditions'
+import { draftOpinionKey, memoStorageKey, newDraftId, readDraftId, rememberDraft } from '../plan/drafts'
 import { memoFacts } from '../plan/facts'
 import { pickedFrom, picksOf } from '../plan/picks'
 import { MedianBudget } from '../plan/MedianBudget'
@@ -25,16 +26,14 @@ const FIELDS = [
 ] as const
 type Key = 'name' | (typeof FIELDS)[number][0]
 type Draft = Partial<Record<Key, string>> & { prep?: Prep }
-/** 축제마다 따로 쓴다. 새로 만드는 축제는 처음부터 쓰던 이름을 그대로 쓴다. */
-const savedAs = (from: string | null) => (from ? `plan-memo:${from}` : 'plan-memo')
 const isEmpty = ({ prep = {}, ...texts }: Draft) =>
   !Object.values(texts).some((text) => text.trim()) && !Object.values(prep).some(({ on }) => on)
 const ROWS = 5
 const ALL = {}
 
-function load(from: string | null): Draft {
+function load(storageKey: string): Draft {
   try {
-    return JSON.parse(localStorage.getItem(savedAs(from)) ?? '{}')
+    return JSON.parse(localStorage.getItem(storageKey) ?? '{}')
   } catch {
     return {}
   }
@@ -42,17 +41,27 @@ function load(from: string | null): Draft {
 
 /** 기획자가 적은 내용에 비슷한 지난 축제의 근거를 붙여 보고서로 인쇄한다. */
 export function Memo() {
-  const from = useSearchParams()[0].get('from')
-  return <MemoFor key={from} from={from} />
+  const [params] = useSearchParams()
+  const { hash } = useLocation()
+  const from = params.get('from')
+  const draftId = readDraftId(params)
+  const [fallbackId] = useState(newDraftId)
+  if (!from && !draftId) {
+    const next = new URLSearchParams(params)
+    next.set('draft', fallbackId)
+    return <Navigate replace to={{ pathname: '/plan/memo', search: `?${next}`, hash }} />
+  }
+  const storageKey = memoStorageKey(from, draftId)
+  return <MemoFor key={storageKey} from={from} draftId={draftId} storageKey={storageKey} />
 }
 
-function MemoFor({ from }: { from: string | null }) {
+function MemoFor({ from, draftId, storageKey }: { from: string | null; draftId: string | null; storageKey: string }) {
   const [params] = useSearchParams()
   const similar = useSimilar(toFilter(params))
   const festivalList = useFestivals(ALL)
   const festivals = festivalList.data?.items ?? []
   const summary = useSummary()
-  const printPending = similar.isPending || similar.isPlaceholderData || festivalList.isPending || summary.isPending
+  const printPending = similar.isPending || festivalList.isPending || summary.isPending
   const past = festivals.find((item) => item.event_id === from)
   const picked = pickedFrom(festivals, picksOf(params))
   const detail = useFestival(from ?? '').data
@@ -68,17 +77,20 @@ function MemoFor({ from }: { from: string | null }) {
   useEffect(() => {
     if (hash === '#review-evidence' && hasReviewEvidence) reviewEvidence.current?.scrollIntoView({ block: 'start' })
   }, [hash, hasReviewEvidence])
-  const [draft, setDraft] = useState(() => load(from))
+  const [draft, setDraft] = useState(() => load(storageKey))
   // 잘못 지워도 되돌릴 수 있게 지우기 전 내용을 들고 있는다.
   const [erased, setErased] = useState<{ draft: Draft; said: string }>()
+  const [opinion, setOpinion] = useOpinion(draftOpinionKey(from, draftId))
+  const search = params.toString()
+  const hasContent = !isEmpty(draft) || Boolean(opinion.text.trim() || opinion.author.trim())
   useEffect(() => {
     try {
-      localStorage.setItem(savedAs(from), JSON.stringify(draft))
+      localStorage.setItem(storageKey, JSON.stringify(draft))
+      if (!from && draftId) rememberDraft(draftId, search, draft.name ?? '', hasContent)
     } catch {
       // 저장이 막힌 브라우저에서도 쓰고 인쇄할 수 있다.
     }
-  }, [draft, from])
-  const [opinion, setOpinion] = useOpinion(from ? `기획 메모-${from}` : '기획 메모')
+  }, [draft, from, draftId, storageKey, search, hasContent])
   const prep = prepRows(reviews, draft.prep)
   const chosen = chosenLabels(params)
   const write = (key: Key, text: string) => setDraft({ ...draft, [key]: text })
