@@ -13,13 +13,13 @@ export function LiftSteps({ items }: { items: FestivalItem[] }) {
   return (
     <>
       <p className="step-answer">
-        축제 {estimated.length}개 중 {count(estimated, '증가 추정')}개 증가 추정
+        추정한 {estimated.length}회차 중 {count(estimated, '증가 추정')}회차에서 증가 추정
       </p>
       <p className="step-key">
         {KINDS.map((kind) => (
           <span key={kind}>
             <i data-tone={kind} />
-            {kind} {count(estimated, kind)}개
+            {kind} {count(estimated, kind)}회차
           </span>
         ))}
       </p>

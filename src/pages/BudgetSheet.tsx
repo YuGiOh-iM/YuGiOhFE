@@ -47,6 +47,8 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
   const asking = useMatch('/festivals/:eventId/questions') !== null
   const location = useLocation()
   const { state } = location
+  const budgetSearch = typeof state?.budgetSearch === 'string' ? state.budgetSearch : null
+  const comparisonSearch = budgetSearch ?? new URLSearchParams({ city: festival.city, year: String(festival.year) }).toString()
   // 기획하다가 참고로 연 검토서에서 새 기획을 또 시작하게 하지 않는다.
   const planning = viewOf(location) === 'plan'
   const estimated = years.some(isEstimated)
@@ -57,7 +59,9 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
       <Outlet />
       <div className="hero">
         <p className="hero-top">
-          <Link to={`/budget?${new URLSearchParams({ city: festival.city, year: String(festival.year) })}`}>{festival.year}년 {festival.city}시 축제와 비교하기</Link>
+          <Link to={{ pathname: '/budget', search: comparisonSearch }}>
+            {budgetSearch !== null ? '예산 비교표로 돌아가기' : `${festival.year}년 ${festival.city}시 축제와 비교하기`}
+          </Link>
           <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>홈에서 보기</Link>
         </p>
         <h1>{festival.name} {festival.year}년 예산 검토서</h1>

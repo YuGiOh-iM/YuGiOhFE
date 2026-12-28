@@ -15,10 +15,11 @@ type Props = {
   chance: number | undefined
   /** 고른 업종. 비어 있으면 전체 매출이다. */
   category: string
+  budgetSearch: string
 }
 
 /** 비교 범위와 결산·판정의 요약을 비교 목록 위에 둔다. */
-export function Findings({ rows, sum, city, period, chance, category }: Props) {
+export function Findings({ rows, sum, city, period, chance, category, budgetSearch }: Props) {
   const sales = category ? `${category} 업종 매출` : '카드 매출'
   const up = rows.map((row) => row.item).filter(isEstimated).filter((item) => item.status === '공개' && item.lift_pct > 0)
   const others = [
@@ -46,7 +47,7 @@ export function Findings({ rows, sum, city, period, chance, category }: Props) {
         <ul>
           {up.slice(0, 5).map((item) => (
             <li key={item.event_id}>
-              <Link to={festivalPath(item.event_id)}>
+              <Link to={festivalPath(item.event_id)} state={{ budgetSearch }}>
                 <span className="findings-photo">
                   {PHOTOS[item.name] ? <img src={thumbSrc(PHOTOS[item.name]!)} alt="" /> : <Ornament date={item.start} />}
                 </span>

@@ -20,6 +20,8 @@ type Props = { detail: FestivalDetail; years: FestivalItem[]; change: ReturnType
 export function SheetPaper({ detail, years, change, opinion }: Props) {
   const { festival, results, daily, nearby } = detail
   const total = results.find((result) => result.category === '전체')
+  const categories = results.filter((result) => result !== total)
+  const singleCategory = total && categories.length === 1 ? categories[0] : undefined
   const position = liftScale(years.filter(isEstimated))
   return (
     <Paper
@@ -48,6 +50,13 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
           </div>
           {total && <Amounts result={total} />}
           {total && <p className="paper-why">{beforeReason(total, weekBefore(daily, festival))}</p>}
+          {singleCategory && (
+            <p className="paper-category">
+              <b>{singleCategory.category} 업종 참고</b> · 축제 전 대비 {pct(singleCategory.naive_pct)} · 축제가 없었을 때보다{' '}
+              <b>{pct(singleCategory.lift_pct)}</b> (90% 구간 {interval(singleCategory.lift_low, singleCategory.lift_high)}){' '}
+              <StatusBadge status={singleCategory.status} lift={singleCategory.lift_pct} />
+            </p>
+          )}
           {dependsOnMethod(detail) && (
             <p className="paper-caution">
               다른 계산 방법으로는 같은 판정이 나오지 않았습니다. 이 결과만으로 예산을 정하지 마세요.
@@ -68,7 +77,7 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
         </Part>
       )}
 
-      {results.length > 1 && (
+      {results.length > 1 && !singleCategory && (
         <Part title="업종별 매출 (축제의 판정은 전체 매출로만 합니다)">
           <table>
             <thead>
