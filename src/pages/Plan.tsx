@@ -1,10 +1,10 @@
 import { Link, useSearchParams } from 'react-router'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Choices, Loaded } from '../components'
-import { budget, interval } from '../format'
+import { budget } from '../format'
 import { CONDITIONS, toFilter } from '../plan/conditions'
+import { LiftDots } from '../plan/LiftDots'
 import { PlanSteps } from '../plan/PlanSteps'
-import { tally } from '../plan/scale'
 import { SimilarList } from '../plan/SimilarList'
 
 const FEW = 5
@@ -80,14 +80,9 @@ export function Plan() {
                   <dd>{budget(data.budget_median_mwon)}</dd>
                 </div>
                 <div>
-                  <dt>매출 효과 추정이 가장 작은 축제 ~ 큰 축제</dt>
-                  <dd>
-                    {data.lift_min !== null && data.lift_max !== null
-                      ? interval(data.lift_min, data.lift_max)
-                      : '분석 전'}
-                  </dd>
-                  <dd className="note">
-                    효과를 추정한 {data.analyzed_count}건: {tally(data.items)}
+                  <dt>축제마다 매출이 얼마나 달라졌을까요?</dt>
+                  <dd className="dots-cell">
+                    <LiftDots items={data.items} />
                   </dd>
                 </div>
               </dl>

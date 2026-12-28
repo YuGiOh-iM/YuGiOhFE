@@ -28,6 +28,15 @@ export function SimilarList({ items, from }: { items: FestivalItem[]; from?: str
           <CutNote items={estimated} />
         </p>
       )}
+      {estimated.length > 0 && (
+        <p className="similar-axis" aria-hidden="true">
+          <span>
+            <span style={{ right: `calc(${100 - position(0)}% + 22px)` }}>← 줄었음</span>
+            <b style={{ left: `${position(0)}%` }}>0%</b>
+            <span style={{ left: `calc(${position(0)}% + 22px)` }}>늘었음 →</span>
+          </span>
+        </p>
+      )}
       <ol className="similar">
         {(all ? recent : recent.slice(0, FIRST)).map((item) => (
           <li key={item.event_id}>
