@@ -14,7 +14,7 @@ export function Effect({ result }: { result: ResultItem }) {
       <p className="effect-line">{effectLine(result)}</p>
       <Amounts result={result} />
       <p className="note">
-        막대는 축제가 없었을 때의 매출을 기준으로 견준 비율입니다. 실제 차이는 {interval(low, high)} 사이일 수 있습니다(90% 구간).
+        막대는 축제가 없었을 때의 매출을 기준으로 견준 비율이고, 축제 전 7일은 축제가 시작하기 바로 전 7일의 하루 평균 매출입니다. 실제 차이는 {interval(low, high)} 사이일 수 있습니다(90% 구간).
       </p>
     </div>
   )

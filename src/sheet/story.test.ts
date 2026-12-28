@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { CompositionItem, FestivalItem } from '../api/client'
 import { amounts, beforeReason, effectLine, gap, grown, yearLine } from './story'
 
-test('직전 7일과 실제 매출을 축제가 없었을 때와 견줘 말한다', () => {
+test('축제 전 7일과 실제 매출을 축제가 없었을 때와 견줘 말한다', () => {
   const { before, real } = amounts({ naive_pct: 0.5, lift_pct: 0.2 })
   expect([gap(before!), gap(real), gap(100.2)]).toEqual(['20% 적음', '20% 많음', '비슷함'])
 })
@@ -13,7 +13,7 @@ test('판정이 분명하지 않으면 늘었다고 말하지 않는다', () => 
   expect(effectLine({ lift_pct: 0.003, status: '효과 불분명' })).toContain('거의 같게')
 })
 
-test('직전 7일과 견준 숫자가 왜 다른지 방향에 맞춰 쓴다', () => {
+test('축제 전 7일과 견준 숫자가 왜 다른지 방향에 맞춰 쓴다', () => {
   expect(beforeReason({ naive_pct: 1, lift_pct: 0.25, status: '공개' })).toContain('60% 더 팔렸을 때')
   expect(beforeReason({ naive_pct: -0.3, lift_pct: 0.4, status: '공개' })).toContain('50% 덜 팔렸을 때')
   expect(beforeReason({ naive_pct: 0.21, lift_pct: 0.24, status: '공개' })).toContain('크게 다르지 않습니다')

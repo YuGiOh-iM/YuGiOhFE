@@ -118,11 +118,11 @@ function beforeAfter({ detail }: Source): Question | null {
   const change = size(total.naive_pct) === '0.0%' ? '비슷했다' : `${size(total.naive_pct)} ${total.naive_pct < 0 ? '줄었다' : '늘었다'}`
   return {
     basis: 'known',
-    question: `축제 직전 7일보다 매출이 ${change}는 숫자를 그대로 써도 됩니까?`,
+    question: `축제 전 7일보다 매출이 ${change}는 숫자를 그대로 써도 됩니까?`,
     answer: '그대로 쓰면 안 됩니다. 요일과 연휴처럼 축제가 아닌 이유로 달라진 매출이 섞일 수 있습니다.',
     chart: {
       kind: 'lift',
-      rows: [{ name: '직전 7일 평균과 비교', lift_pct: total.naive_pct }, liftRow('축제가 없었을 때와 비교', total)],
+      rows: [{ name: '축제 전 7일 평균과 비교', lift_pct: total.naive_pct }, liftRow('축제가 없었을 때와 비교', total)],
     },
     evidence: [],
   }

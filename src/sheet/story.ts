@@ -6,7 +6,7 @@ import { eventKinds } from './checks'
 type Compared = Pick<ResultItem, 'naive_pct' | 'lift_pct' | 'status'>
 
 const BASE = 100
-/** 직전 7일과 이만큼 안에서 다르면 비슷한 때로 본다. */
+/** 축제 전 7일과 이만큼 안에서 다르면 비슷한 때로 본다. */
 const NEAR = 0.05
 const SMALL = 0.01
 
@@ -31,16 +31,16 @@ export function effectLine(result: Pick<Compared, 'lift_pct' | 'status'>) {
   return '이 정도 차이는 축제가 없어도 생길 수 있습니다.'
 }
 
-/** 직전 7일과 견준 숫자와 축제 효과가 왜 다른지 */
+/** 축제 전 7일과 견준 숫자와 축제 효과가 왜 다른지 */
 export function beforeReason(result: Compared) {
-  // 직전 7일에서 축제가 없었을 때까지 달라진 비율
+  // 축제 전 7일에서 축제가 없었을 때까지 달라진 비율
   const shift = (1 + result.naive_pct) / (1 + result.lift_pct) - 1
-  const compared = `축제 직전 7일보다 매출이 ${(Math.abs(result.naive_pct) * 100).toFixed(1)}% ${result.naive_pct < 0 ? '줄었습니다' : '늘었습니다'}.`
-  if (Math.abs(shift) < NEAR) return `${compared} 축제가 없었어도 직전 7일과 비슷하게 팔렸을 때라, 축제 효과와 크게 다르지 않습니다.`
+  const compared = `축제 전 7일보다 매출이 ${(Math.abs(result.naive_pct) * 100).toFixed(1)}% ${result.naive_pct < 0 ? '줄었습니다' : '늘었습니다'}.`
+  if (Math.abs(shift) < NEAR) return `${compared} 축제가 없었어도 축제 전 7일과 비슷하게 팔렸을 때라, 축제 효과와 크게 다르지 않습니다.`
   const size = `${Math.round(Math.abs(shift) * 100)}%`
   return shift > 0
-    ? `${compared} 하지만 축제가 없었어도 직전 7일보다 ${size} 더 팔렸을 때입니다. 요일, 공휴일, 날씨처럼 축제가 아닌 이유로 늘었을 몫은 축제 효과에서 뺐습니다.`
-    : `${compared} 하지만 축제가 없었다면 직전 7일보다 ${size} 덜 팔렸을 때입니다. 요일, 공휴일, 날씨처럼 축제가 아닌 이유로 줄었을 몫을 감안해 축제 효과를 계산했습니다.`
+    ? `${compared} 하지만 축제가 없었어도 축제 전 7일보다 ${size} 더 팔렸을 때입니다. 요일, 공휴일, 날씨처럼 축제가 아닌 이유로 늘었을 몫은 축제 효과에서 뺐습니다.`
+    : `${compared} 하지만 축제가 없었다면 축제 전 7일보다 ${size} 덜 팔렸을 때입니다. 요일, 공휴일, 날씨처럼 축제가 아닌 이유로 줄었을 몫을 감안해 축제 효과를 계산했습니다.`
 }
 
 /** 바로 앞에 열린 같은 축제와 효과를 견준다. 추정 범위가 겹치면 어느 쪽이 크다고 하지 않는다. */
