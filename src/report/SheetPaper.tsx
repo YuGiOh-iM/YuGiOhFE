@@ -69,7 +69,7 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
       )}
 
       {results.length > 1 && (
-        <Part title="업종별 매출">
+        <Part title="업종별 매출 (축제의 판정은 전체 매출로만 합니다)">
           <table>
             <thead>
               <tr>

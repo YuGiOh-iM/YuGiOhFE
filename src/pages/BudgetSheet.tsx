@@ -5,7 +5,7 @@ import { changeFrom } from '../budget/compare'
 import { useFestival, useFestivals, useSummary } from '../api/queries'
 import { Held, Loaded, StatusBadge } from '../components'
 import { festivalPath } from '../FestivalTable'
-import { budget, interval, pct } from '../format'
+import { budget } from '../format'
 import { SheetPaper } from '../report/SheetPaper'
 import { sameFestival } from '../room/search'
 import { viewOf } from '../room/view'
@@ -13,6 +13,7 @@ import { BUDGET_CHOICES, OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
 import { isEstimated } from '../plan/scale'
 import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
+import { CategoryEffect } from '../sheet/CategoryEffect'
 import { Effect } from '../sheet/Effect'
 import { Spent } from '../sheet/Spent'
 import { Nearby } from '../sheet/Nearby'
@@ -88,6 +89,9 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           <div className="result">
             <Effect result={total} />
             <Spent year={festival.year} mwon={festival.budget_mwon} change={change} />
+            {results.filter((result) => result !== total).map((result) => (
+              <CategoryEffect key={result.category} result={result} />
+            ))}
           </div>
         )}
       </div>
@@ -119,38 +123,6 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           <Suspense fallback={<p className="daily-plot">그래프를 불러오는 중입니다.</p>}>
             <DailyChart daily={daily} start={festival.start} end={festival.end} />
           </Suspense>
-        </section>
-      )}
-
-      {results.length > 1 && (
-        <section>
-          <h2>어떤 업종이 달라졌을까요?</h2>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>업종</th>
-                  <th>축제 전과 비교</th>
-                  <th>축제가 없었을 때와 비교 (90% 구간)</th>
-                  <th>판정</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((result) => (
-                  <tr key={result.category}>
-                    <td>{result.category}</td>
-                    <td>{pct(result.naive_pct)}</td>
-                    <td>
-                      <b>{pct(result.lift_pct)}</b> <span className="range">({interval(result.lift_low, result.lift_high)})</span>
-                    </td>
-                    <td>
-                      <StatusBadge status={result.status} lift={result.lift_pct} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </section>
       )}
 
