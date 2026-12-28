@@ -6,6 +6,7 @@ import { isEstimated, type Estimated } from '../plan/scale'
 import { dependsOnMethod } from '../sheet/checks'
 import { overlapText } from '../sheet/overlap'
 import { MEANING, nearbyRows } from '../sheet/nearby-rows'
+import { oneSidedNote } from '../sheet/story'
 
 /** 이 자료로 어디까지 답할 수 있는지 */
 export type Basis = 'known' | 'partly' | 'unknown'
@@ -96,7 +97,7 @@ function effect({ detail }: Source): Question {
       evidence: [
         ...evidence,
         // 0%에 걸치는 것은 그래프에서 보인다. 걸치지 않는데도 불분명한 까닭만 적는다.
-        ...(total.lift_low <= 0 && total.lift_high >= 0 ? [] : ['구간이 한쪽으로 치우쳤지만 판정 기준을 모두 넘지는 못했습니다.']),
+        ...[oneSidedNote(total) ?? []].flat(),
       ],
     }
   }

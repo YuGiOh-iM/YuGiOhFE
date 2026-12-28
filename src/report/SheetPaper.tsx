@@ -8,7 +8,7 @@ import { verdict } from '../options'
 import { isEstimated, liftScale } from '../plan/scale'
 import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
 import { Amounts } from '../sheet/Amounts'
-import { beforeReason, effectLine, weekBefore, yearLine } from '../sheet/story'
+import { beforeReason, effectLine, oneSidedNote, weekBefore, yearLine } from '../sheet/story'
 import { MEANING } from '../sheet/nearby-rows'
 import { DailyPlot } from './charts'
 import { LiftCells, LiftHeads } from './LiftCells'
@@ -42,7 +42,7 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
             {total && (
               <p>
                 매출 차이는 <b>{pct(total.lift_pct)}</b>이고, 실제 값은{' '}
-                {interval(total.lift_low, total.lift_high)} 사이에 있을 것으로 봅니다(90% 구간). {effectLine(total)}
+                {interval(total.lift_low, total.lift_high)} 사이에 있을 것으로 봅니다(90% 구간). {effectLine(total)} {oneSidedNote(total)}
               </p>
             )}
           </div>

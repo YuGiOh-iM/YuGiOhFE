@@ -10,6 +10,8 @@ const plain = (text: string) =>
   text
     .replace(/([가-힣])와\(과\)/g, (_, last: string) => `${last}${hasFinal(last) ? '과' : '와'}`)
     .replaceAll('단순 이중차분으로는', '더 간단한 계산 방법으로는')
+    .replaceAll('지금 모델', '이 검토서에서는')
+    .replaceAll('이전 모델', '앞서 쓰던 계산 방법으로는')
     .replaceAll('순증률', '매출 효과')
     .replaceAll('개최 동', '축제가 열린 동')
 

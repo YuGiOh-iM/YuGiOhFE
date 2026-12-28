@@ -21,9 +21,10 @@ export const amounts = ({ naive_pct, lift_pct }: { naive_pct?: number; lift_pct:
 
 /** 축제가 없었을 때보다 얼마나 많고 적은지. 실제 매출액으로 읽히지 않게 금액으로 쓰지 않는다. */
 export function gap(value: number) {
-  const diff = Math.round(value - BASE)
-  if (diff === 0) return '비슷함'
-  return `${Math.abs(diff)}% ${diff > 0 ? '많음' : '적음'}`
+  // 늘 때와 줄 때를 똑같이 반올림한다. 옆에 적힌 소수 한 자리 값에서 반올림해 둘이 어긋나지 않게 한다.
+  const size = Math.round(Number(Math.abs(value - BASE).toFixed(1)))
+  if (size === 0) return '비슷함'
+  return `${size}% ${value > BASE ? '많음' : '적음'}`
 }
 
 /** 판정이 분명한 검토서 결론의 큰 글자. "축제가 없었을 때보다" 뒤에 이어 읽는다. */
@@ -37,6 +38,12 @@ export function unclearLine(lift: number) {
   const size = (Math.abs(lift) * 100).toFixed(1)
   if (size === '0.0') return '추정치로는 축제가 없었을 때와 거의 같습니다.'
   return `추정치는 ${size}% ${lift > 0 ? '많지만' : '적지만'}, 이 정도 차이는 축제가 없어도 생길 수 있습니다.`
+}
+
+/** 구간이 0%에 걸치지 않는데도 불분명하면, 숫자와 판정이 어긋나 보이지 않게 까닭을 적는다. */
+export function oneSidedNote({ status, lift_low, lift_high }: Pick<ResultItem, 'status' | 'lift_low' | 'lift_high'>) {
+  if (status !== '효과 불분명' || (lift_low <= 0 && lift_high >= 0)) return null
+  return `범위가 모두 ${lift_low > 0 ? '늘어난' : '줄어든'} 쪽이지만, 판정 기준은 다 넘지 못해 불분명으로 봅니다.`
 }
 
 /** 비율 옆에 붙여 크기를 어떻게 읽을지 말한다. */

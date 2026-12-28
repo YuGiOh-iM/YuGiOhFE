@@ -63,7 +63,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
         <h1>{festival.name} {festival.year}년 예산 검토서</h1>
         <p className="hero-name">
           {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, <Held festival={festival} />
-          {!total && `, 공시 결산 ${budget(festival.budget_mwon)}`}
+          {!total && `, ${festival.budget_mwon === null ? '결산' : '공시 결산'} ${budget(festival.budget_mwon)}`}
         </p>
         <p className="hero-decision">{verdict(festival.status, festival.lift_pct)}</p>
         {/* 나머지 판정은 제목이 이미 같은 말을 한다. */}
