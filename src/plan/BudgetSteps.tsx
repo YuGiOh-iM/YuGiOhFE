@@ -19,7 +19,7 @@ export function BudgetSteps({ items, from }: { items: FestivalItem[]; from?: Fes
     <>
       <p className="step-answer">{usual.from === usual.to ? budget(usual.from) : `${short(usual.from)}~${budget(usual.to)}`}</p>
       <p className="step-about">
-        축제 {spent.length}개 중 가운데 절반이 쓴 돈입니다. 가운데 값은 {budget(spread.median)}입니다.
+        축제 {spent.length}개 중 절반쯤이 이만큼 썼습니다. 중간값은 {budget(spread.median)}입니다.
       </p>
       <StepBars
         by="쓴 돈"

@@ -23,7 +23,7 @@ export function StepBars({ by, rows }: { by: string; rows: Row[] }) {
                   {row.parts.map(({ tone, count }) => count > 0 && <i key={tone} data-tone={tone} style={{ flexGrow: count }} />)}
                 </span>
               )}
-              <b data-none={total(row) === 0 || undefined}>{total(row) > 0 ? `축제 ${total(row)}개` : '없음'}</b>
+              <b data-none={total(row) === 0 || undefined}>{total(row) > 0 ? `${total(row)}개` : '없음'}</b>
             </dd>
           </div>
         ))}
