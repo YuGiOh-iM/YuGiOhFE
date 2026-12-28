@@ -46,11 +46,12 @@ export function Findings({ rows, sum, city, period, chance }: Props) {
                 <span className="findings-photo">
                   {PHOTOS[item.name] ? <img src={thumbSrc(PHOTOS[item.name]!)} alt="" /> : <Ornament date={item.start} />}
                 </span>
-                <b>{item.name} {item.year}</b>
-                <span>
-                  카드 매출 {pct(item.lift_pct)}
-                  <small>90% 구간 <span className="text-accent">{interval(item.lift_low, item.lift_high)}</span></small>
-                </span>
+                <b className="findings-name">{item.name} {item.year}</b>
+                <span className="findings-lift">카드 매출 {pct(item.lift_pct)}</span>
+                <small className="findings-range">
+                  <span>90% 구간</span>
+                  <span className="text-accent">{interval(item.lift_low, item.lift_high)}</span>
+                </small>
               </Link>
             </li>
           ))}
