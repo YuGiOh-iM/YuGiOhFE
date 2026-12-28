@@ -5,6 +5,7 @@ import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { budget, interval, pct } from '../format'
+import { IN_PLAN } from '../room/view'
 import { CutNote } from './CutNote'
 import { LiftPlot } from './LiftPlot'
 import { isEstimated, liftScale } from './scale'
@@ -32,7 +33,7 @@ export function SimilarList({ items, from }: { items: FestivalItem[]; from?: str
             <span className="similar-name with-ornament">
               <Ornament date={item.start} />
               <span>
-                <Link to={festivalPath(item.event_id)}>
+                <Link to={festivalPath(item.event_id)} state={IN_PLAN}>
                   {item.name} {item.year}
                 </Link>
                 <small>

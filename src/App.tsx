@@ -6,20 +6,22 @@ import { Council } from './pages/Council'
 import { Home } from './pages/Home'
 import { Memo } from './pages/Memo'
 import { Plan } from './pages/Plan'
+import { PlanStart } from './pages/PlanStart'
 import { Review } from './pages/Review'
-import { Stage, viewOf } from './room/Stage'
+import { Stage } from './room/Stage'
+import { viewOf } from './room/view'
 import { Carol } from './sound/Carol'
 
 const MENU = [
-  { view: 'tree', to: '/', name: '트리' },
+  { view: 'tree', to: '/', name: '홈' },
   { view: 'budget', to: '/budget', name: '예산 검토' },
   { view: 'plan', to: '/plan', name: '축제 기획' },
 ] as const
 
 export function App() {
   const { data: summary } = useSummary()
-  const { pathname, search } = useLocation()
-  const view = viewOf(pathname)
+  const location = useLocation()
+  const view = viewOf(location)
   const footer = (
     <footer>
       카드 매출만 다루며 현금과 주민 만족은 들어 있지 않습니다. 모든 수치는 추정입니다. 첫 화면 벽에 걸린 지도의 경계는 통계청
@@ -50,12 +52,13 @@ export function App() {
           <Route element={<Stage footer={footer} />}>
             <Route path="/" element={<Home />} />
             <Route path="/budget" element={<Budget />} />
-            <Route path="/festivals" element={<Navigate to={`/budget${search}`} replace />} />
+            <Route path="/festivals" element={<Navigate to={`/budget${location.search}`} replace />} />
             <Route path="/festivals/:eventId" element={<BudgetSheet />}>
               <Route path="questions" element={<Council />} />
             </Route>
             <Route path="/festivals/:eventId/review" element={<Review />} />
-            <Route path="/plan" element={<Plan />} />
+            <Route path="/plan" element={<PlanStart />} />
+            <Route path="/plan/similar" element={<Plan />} />
             <Route path="/plan/memo" element={<Memo />} />
             <Route path="*" element={<p className="lost">없는 화면입니다. 위 메뉴에서 다시 골라 주세요.</p>} />
           </Route>

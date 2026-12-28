@@ -1,9 +1,8 @@
 import { Link, useSearchParams } from 'react-router'
-import type { FestivalItem } from '../api/client'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Choices, Loaded } from '../components'
 import { budget, interval } from '../format'
-import { CONDITIONS, planPath, toFilter } from '../plan/conditions'
+import { CONDITIONS, toFilter } from '../plan/conditions'
 import { PlanSteps } from '../plan/PlanSteps'
 import { tally } from '../plan/scale'
 import { SimilarList } from '../plan/SimilarList'
@@ -11,20 +10,12 @@ import { SimilarList } from '../plan/SimilarList'
 const FEW = 5
 const ALL = {}
 
-const byName = (items: FestivalItem[]) =>
-  items.toSorted((a, b) => a.city.localeCompare(b.city, 'ko') || a.name.localeCompare(b.name, 'ko') || b.year - a.year)
-
 export function Plan() {
   // 조건을 주소에 두어 돌아보기에서 이어 오거나 링크로 나눌 수 있게 한다.
   const [params, setParams] = useSearchParams()
   const query = useSimilar(toFilter(params))
   const festivals = useFestivals(ALL).data?.items ?? []
   const from = festivals.find((item) => item.event_id === params.get('from'))
-  /** 지난 축제를 고르면 그 축제의 조건을 그대로 채운다. */
-  const start = (eventId: string) => {
-    const festival = festivals.find((item) => item.event_id === eventId)
-    setParams(festival ? planPath(festival).split('?')[1] : {}, { replace: true })
-  }
   const choose = (key: string, value: string) =>
     setParams(
       (previous) => {
@@ -39,23 +30,21 @@ export function Plan() {
     <article className="sheet">
       <div className="hero">
         <PlanSteps current={1} from={params.get('from')} search={params.toString()} />
-        <h1>어떤 축제를 준비하나요?</h1>
+        <h1>어떤 조건의 축제인가요?</h1>
         <p className="lead">조건이 비슷한 지난 축제의 예산과 효과를 찾습니다. 새 축제의 매출을 예측하지는 않습니다.</p>
-        <label className="field start-from">
-          지난 축제에서 시작하기
-          <select value={from?.event_id ?? ''} onChange={(event) => start(event.target.value)}>
-            <option value="">고르지 않음 (새로 만드는 축제)</option>
-            {[...Map.groupBy(byName(festivals), (item) => item.city)].map(([city, items]) => (
-              <optgroup key={city} label={city}>
-                {items.map((item) => (
-                  <option key={item.event_id} value={item.event_id}>
-                    {item.name} {item.year}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <p className="start-from">
+          {from ? (
+            <>
+              <b>
+                {from.name} {from.year}
+              </b>
+              의 조건에서 시작했습니다.
+            </>
+          ) : (
+            '새로 만드는 축제로 시작했습니다.'
+          )}{' '}
+          <Link to="/plan">{from ? '다른 축제 고르기' : '지난 축제에서 시작하기'}</Link>
+        </p>
         <div className="conditions">
           {CONDITIONS.map(({ key, label, options }) => (
             <Choices
