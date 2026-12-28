@@ -42,3 +42,6 @@ export const useSimilar = (query: SimilarFilter) =>
     // 조건을 바꾸는 동안 앞 결과를 남겨 화면이 깜빡이지 않게 한다.
     placeholderData: keepPreviousData,
   })
+
+export const useModelComparison = () =>
+  useQuery({ queryKey: ['model-comparison'], queryFn: () => unwrap(api.GET('/api/model-comparison')) })

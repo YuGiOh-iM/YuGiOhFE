@@ -5,6 +5,7 @@ import { BudgetSheet } from './pages/BudgetSheet'
 import { Council } from './pages/Council'
 import { Home } from './pages/Home'
 import { Memo } from './pages/Memo'
+import { Models } from './pages/Models'
 import { Plan } from './pages/Plan'
 import { PlanStart } from './pages/PlanStart'
 import { Review } from './pages/Review'
@@ -36,7 +37,9 @@ export function App() {
         <div>
           <dt>정확한 값인가요?</dt>
           <dd>매출이 달라진 비율은 추정한 값입니다.</dd>
-          <dd>실제로 잰 값이 아닙니다.</dd>
+          <dd>
+            <Link to="/models">예측이 얼마나 맞는지 보기</Link>
+          </dd>
         </div>
         <div>
           <dt>언제 자료인가요?</dt>
@@ -81,6 +84,7 @@ export function App() {
             <Route path="/plan" element={<PlanStart />} />
             <Route path="/plan/similar" element={<Plan />} />
             <Route path="/plan/memo" element={<Memo />} />
+            <Route path="/models" element={<Models />} />
             <Route path="*" element={<p className="lost">없는 화면입니다. 위 메뉴에서 다시 골라 주세요.</p>} />
           </Route>
         </Routes>
