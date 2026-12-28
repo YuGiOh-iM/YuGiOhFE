@@ -905,7 +905,7 @@ button.open { border: 0; cursor: pointer; }
   .compare-budget, .compare-lift { grid-column: 1 / -1; grid-template-columns: 30px 78px minmax(0, 1fr); gap: 10px; }
   .compare :is(.compare-budget, .compare-lift)::before { content: '결산'; color: var(--muted); font-size: 14px; }
   .compare .compare-lift::before { content: '매출'; }
-  .compare-none { display: none; }
+  .compare-none { grid-column: 1 / -1; font-size: 14px; }
   .compare-lift > span { height: 24px; }
   .compare-lift i { top: 4px; height: 16px; }
   .compare-name a { font-size: 16px; }

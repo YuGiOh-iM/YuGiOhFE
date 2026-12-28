@@ -3,7 +3,7 @@ import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
 import { budget, pct } from '../format'
-import { statusLabel } from '../options'
+import { statusLabel, whyNotJudged } from '../options'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import { isEstimated } from '../plan/scale'
 import type { FestivalRow } from './compare'
@@ -59,7 +59,7 @@ export function CompareList({ rows }: { rows: FestivalRow[] }) {
                 </span>
               </span>
             ) : (
-              <span className="compare-none">추정하지 않음</span>
+              <span className="compare-none">{whyNotJudged(latest.status)}</span>
             )}
             <StatusBadge status={latest.status} lift={latest.lift_pct} />
           </li>
