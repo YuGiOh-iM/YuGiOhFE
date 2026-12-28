@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { FestivalItem } from '../api/client'
-import { festivalRows, summarize } from './compare'
+import { budgetOpinionKey, festivalRows, summarize } from './compare'
 
 const item = (name: string, year: number, budget: number | null, more: Partial<FestivalItem> = {}) =>
   ({
@@ -20,6 +20,12 @@ const lift = (status: FestivalItem['status'], value: number) => ({
   lift_pct: value,
   lift_low: value - 0.1,
   lift_high: value + 0.1,
+})
+
+test('기존 전체 매출 의견을 이어 쓰고 음식 업종 의견은 따로 보관한다', () => {
+  expect(budgetOpinionKey('수원', 'latest', '')).toBe('비교표-수원')
+  expect(budgetOpinionKey('수원', 2024, '')).toBe('비교표-수원-2024')
+  expect(budgetOpinionKey('수원', 2024, '음식')).toBe('비교표-수원-2024-음식')
 })
 
 test('같은 축제를 묶고 최근 결산이 큰 순서로 놓는다', () => {

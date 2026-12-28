@@ -30,6 +30,7 @@
   .paper .amounts > div { gap: 3mm; }
   .paper .amounts :is(dt, dd) { padding: 0; }
   .paper .paper-why { grid-column: 1 / -1; margin-top: 2mm; padding-top: 2mm; border-top: 0.2mm solid #cfc9ca; }
+  .paper .paper-category { grid-column: 1 / -1; margin-top: 1.2mm; }
   .paper .paper-caution { margin-top: 2mm; padding-left: 2.5mm; border-left: 0.8mm solid var(--amber); font-weight: 600; }
 
   .paper-chart { display: block; width: 100%; }
@@ -123,7 +124,9 @@
   .paper-opinion .paper-sign { justify-content: flex-end; color: var(--muted); }
   .paper[data-compact] { padding-block: 3mm 2mm; line-height: 1.4; zoom: 0.91; }
   .paper[data-compact] .paper-part { margin-top: 2mm; }
-  .paper[data-compact] .paper-chart { max-height: 34mm; }
+  .paper[data-compact] h1 { margin-block: 2.4mm 2mm; }
+  .paper[data-compact] .paper-chart { max-height: 31mm; }
+  .paper[data-compact] .paper-why { margin-top: 1mm; padding-top: 1mm; }
   .paper[data-compact] .paper-result { padding-block: 1.8mm; }
   .paper[data-compact] :is(th, td) { padding-block: 0.75mm; }
   .paper[data-compact] .paper-opinion > * { min-height: 6.5mm; }
@@ -132,4 +135,5 @@
   /* 출처만 다음 장으로 넘어가지 않게 한다 */
   .paper-part:has(+ .paper-source) { break-after: avoid; }
   .paper-source { margin-top: 3mm; padding-top: 1.5mm; border-top: 0.2mm solid #cfc9ca; font-size: 8pt; color: var(--muted); break-inside: avoid; }
+  .paper[data-compact] .paper-source { margin-top: 2mm; padding-top: 1.1mm; }
 }

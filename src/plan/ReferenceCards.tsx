@@ -12,6 +12,7 @@ import { IN_PLAN } from '../room/view'
 import { caseConditions } from './conditions'
 import { MAX_PICKS } from './picks'
 import { isEstimated, liftRange } from './scale'
+import { isClear } from './sideBySide'
 
 const FIRST = 10
 
@@ -66,8 +67,8 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
 /** 축제가 적을 때 이름, 결산, 매출, 선택을 한 줄에서 비교한다. 매출이 많이 늘어난 축제부터 놓고, 추정하지 않은 축제는 뒤에 둔다. */
 export function ReferenceRows({ items, from, picks, onPick }: Props) {
   const largest = Math.max(0, ...items.map((item) => item.budget_mwon ?? 0))
-  const range = liftRange(items)
-  const lift = (item: FestivalItem) => (isEstimated(item) ? item.lift_pct : -Infinity)
+  const range = liftRange(items.filter(isClear))
+  const lift = (item: FestivalItem) => (isClear(item) ? item.lift_pct : -Infinity)
   const rows = items.toSorted((a, b) => (lift(a) === lift(b) ? 0 : lift(b) - lift(a)))
   return (
     <>
@@ -93,7 +94,7 @@ export function ReferenceRows({ items, from, picks, onPick }: Props) {
             </div>
             <div className="case-effect">
               <span className="case-field">카드 매출 변화 추정</span>
-              <LiftCell item={item} range={range} />
+              {item.status !== '효과 불분명' && <LiftCell item={item} range={range} />}
               {isEstimated(item) && (
                 <small>
                   <StatusBadge status={item.status} lift={item.lift_pct} /> 90% 구간{' '}

@@ -3,6 +3,12 @@ import { isEstimated } from '../plan/scale'
 
 export type BudgetPeriod = 'latest' | 'all' | number
 
+/** 전체 매출의 기존 보관 키를 유지하고, 고른 업종은 별도의 의견으로 저장한다. */
+export function budgetOpinionKey(city: string, period: BudgetPeriod, category: string) {
+  const scope = `비교표-${city || '전체'}${period === 'latest' ? '' : `-${period}`}`
+  return category ? `${scope}-${category}` : scope
+}
+
 export function budgetPeriod(value: string | null): BudgetPeriod {
   if (value === 'all') return value
   return value && /^\d{4}$/.test(value) ? Number(value) : 'latest'

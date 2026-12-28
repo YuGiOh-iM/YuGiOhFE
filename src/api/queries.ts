@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions, useQueries, useQuery } from '@tanstack/react-query'
+import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import type { paths } from './schema'
 
@@ -25,7 +25,6 @@ export const useFestivals = (query: FestivalFilter) =>
   useQuery({
     queryKey: ['festivals', query],
     queryFn: () => unwrap(api.GET('/api/festivals', { params: { query } })),
-    placeholderData: keepPreviousData,
   })
 
 const festivalQuery = (eventId: string) =>
@@ -43,6 +42,4 @@ export const useSimilar = (query: SimilarFilter) =>
   useQuery({
     queryKey: ['similar', query],
     queryFn: () => unwrap(api.GET('/api/similar-festivals', { params: { query } })),
-    // 조건을 바꾸는 동안 앞 결과를 남겨 화면이 깜빡이지 않게 한다.
-    placeholderData: keepPreviousData,
   })

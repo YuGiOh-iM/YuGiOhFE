@@ -5,19 +5,25 @@ import { statusLabel, whyNotJudged } from '../options'
 import { LiftBar } from '../plan/LiftBar'
 import { isEstimated, type LiftRange } from '../plan/scale'
 
+type Props = { item: FestivalItem; range: LiftRange; rangeOnlyWhenUnclear?: boolean }
+
 /** 표 한 줄의 효과 세 칸: 그림, 숫자, 판정 */
-export const LiftCells = ({ item, range }: { item: FestivalItem; range: LiftRange }) => (
+export const LiftCells = ({ item, range, rangeOnlyWhenUnclear }: Props) => (
   <>
     {isEstimated(item) ? (
-      <>
-        <td className="plot">
-          <LiftBar lift={item.lift_pct} range={range} status={statusLabel(item.status, item.lift_pct)} />
-        </td>
-        <td className="lift">
-          <b>{pct(item.lift_pct)}</b>{' '}
-          <small>{interval(item.lift_low, item.lift_high)}</small>
-        </td>
-      </>
+      rangeOnlyWhenUnclear && item.status !== '공개' ? (
+        <td className="lift" colSpan={2}>90% 구간 {interval(item.lift_low, item.lift_high)}</td>
+      ) : (
+        <>
+          <td className="plot">
+            <LiftBar lift={item.lift_pct} range={range} status={statusLabel(item.status, item.lift_pct)} />
+          </td>
+          <td className="lift">
+            <b>{pct(item.lift_pct)}</b>{' '}
+            <small>{interval(item.lift_low, item.lift_high)}</small>
+          </td>
+        </>
+      )
     ) : (
       <td colSpan={2} className="none">
         {whyNotJudged(item.status)}
