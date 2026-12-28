@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useFestival, useFestivals, useSimilar, useSummary } from '../api/queries'
 import { Loaded } from '../components'
-import { budget, interval } from '../format'
+import { interval } from '../format'
 import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { chosenLabels, toFilter } from '../plan/conditions'
 import { memoFacts } from '../plan/facts'
 import { pickedFrom, picksOf } from '../plan/picks'
+import { MedianBudget } from '../plan/MedianBudget'
 import { PastEffects } from '../plan/PastEffects'
 import { PlanSteps } from '../plan/PlanSteps'
 import { isEstimated, tally } from '../plan/scale'
@@ -197,7 +198,7 @@ function MemoFor({ from }: { from: string | null }) {
               <>
                 {data.count > 0 && picked.length === 0 && (
                   <p>
-                    조건이 비슷한 {data.count}건의 결산 가운데 값은 <b>{budget(data.budget_median_mwon)}</b>입니다.{' '}
+                    <MedianBudget similar={data} />{' '}
                     {data.lift_min !== null && data.lift_max !== null && (
                       <>
                         효과를 추정한 {data.analyzed_count}건은 매출이 <b>{interval(data.lift_min, data.lift_max)}</b>{' '}

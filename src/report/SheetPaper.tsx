@@ -8,7 +8,7 @@ import { verdict } from '../options'
 import { isEstimated, liftScale } from '../plan/scale'
 import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
 import { Amounts } from '../sheet/Amounts'
-import { beforeReason, effectLine, yearLine } from '../sheet/story'
+import { beforeReason, effectLine, weekBefore, yearLine } from '../sheet/story'
 import { MEANING } from '../sheet/nearby-rows'
 import { DailyPlot } from './charts'
 import { LiftCells, LiftHeads } from './LiftCells'
@@ -47,7 +47,7 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
             )}
           </div>
           {total && <Amounts result={total} />}
-          {total && <p className="paper-why">{beforeReason(total)}</p>}
+          {total && <p className="paper-why">{beforeReason(total, weekBefore(daily, festival))}</p>}
           {dependsOnMethod(detail) && (
             <p className="paper-caution">
               다른 계산 방법으로는 같은 판정이 나오지 않았습니다. 이 결과만으로 예산을 정하지 마세요.
