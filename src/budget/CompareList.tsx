@@ -2,83 +2,69 @@ import { Link } from 'react-router'
 import { StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../FestivalTable'
-import { budget, budgetChange, interval, pct } from '../format'
-import { LiftPlot } from '../plan/LiftPlot'
-import { isEstimated, liftScale } from '../plan/scale'
+import { budget, pct } from '../format'
+import { statusLabel, whyNotJudged } from '../options'
+import { PHOTOS, thumbSrc } from '../photo/photos'
+import { isEstimated } from '../plan/scale'
 import type { FestivalRow } from './compare'
 
-/** 한 시의 축제를 결산, 연도별 변화, 효과로 나란히 견준다. 효과는 모두 같은 축에 그린다. */
+/** 작은 변화만 있는 시에서 막대가 부풀어 보이지 않게, 축은 적어도 +30%까지 그린다. */
+const LEAST = 0.3
+
+/**
+ * 축제를 결산과 매출 변화의 막대 두 개로 나란히 견준다. 막대는 줄끼리 같은 길이 기준을 쓴다.
+ * 해마다의 결산과 90% 구간은 검토서에 있어 여기에는 적지 않는다.
+ */
 export function CompareList({ rows }: { rows: FestivalRow[] }) {
-  const position = liftScale(rows.map((row) => row.latest).filter(isEstimated))
+  const largest = Math.max(...rows.map(({ latest }) => latest.budget_mwon ?? 0))
+  const lifts = rows.map(({ latest }) => latest).filter(isEstimated).map((item) => item.lift_pct)
+  const low = Math.min(0, ...lifts)
+  const span = Math.max(LEAST, ...lifts) - low
+  const part = (value: number) => `${(value / span) * 100}%`
   return (
     <>
       <p className="compare-head" aria-hidden="true">
-        <span>축제와 최근 해</span>
-        <span>결산</span>
-        <span>해마다의 결산</span>
+        <span>축제</span>
+        <span>최근 결산</span>
         <span>축제가 없었을 때보다 매출이</span>
-        <span>판정</span>
       </p>
       <ol className="compare">
-        {rows.map(({ name, city, years, latest, change: diff }) => (
+        {rows.map(({ name, city, latest }) => (
           <li key={latest.event_id}>
-            <span className="compare-name with-ornament">
-              <Ornament date={latest.start} />
+            <span className="compare-name">
+              <span className="compare-photo">
+                {PHOTOS[name] ? <img src={thumbSrc(PHOTOS[name])} alt="" loading="lazy" /> : <Ornament date={latest.start} />}
+              </span>
               <span>
                 <Link to={festivalPath(latest.event_id)}>{name}</Link>
                 <small>
-                  {city}시, {latest.year}년 {latest.days}일
+                  {city}시, {latest.year}년
                 </small>
               </span>
             </span>
             <span className="compare-budget">
-              <strong>{budget(latest.budget_mwon)}</strong>
-              {diff && (
-                <small>
-                  {diff.year}년보다 {budgetChange(diff.mwon)}
-                </small>
+              <strong data-none={latest.budget_mwon === null || undefined}>{budget(latest.budget_mwon)}</strong>
+              {latest.budget_mwon !== null && largest > 0 && (
+                <span aria-hidden="true">
+                  <i style={{ width: `${(latest.budget_mwon / largest) * 100}%` }} />
+                </span>
               )}
             </span>
-            <YearBars years={years} />
             {isEstimated(latest) ? (
-              <>
-                <LiftPlot value={latest} position={position} status={latest.status} />
-                <span className="compare-lift">
-                  <strong>{pct(latest.lift_pct)}</strong>
-                  <small>{interval(latest.lift_low, latest.lift_high)}</small>
+              <span className="compare-lift" data-status={statusLabel(latest.status, latest.lift_pct)}>
+                <strong>{pct(latest.lift_pct)}</strong>
+                <span aria-hidden="true">
+                  <s style={{ left: part(-low) }} />
+                  <i style={{ left: part(Math.min(0, latest.lift_pct) - low), width: part(Math.abs(latest.lift_pct)) }} />
                 </span>
-              </>
+              </span>
             ) : (
-              <span className="compare-none">{latest.status_reason ?? '효과를 추정하지 않았습니다.'}</span>
+              <span className="compare-none">{whyNotJudged(latest.status)}</span>
             )}
             <StatusBadge status={latest.status} lift={latest.lift_pct} />
           </li>
         ))}
       </ol>
     </>
-  )
-}
-
-/** 해마다의 결산. 막대를 누르면 그 해의 검토서로 간다. */
-function YearBars({ years }: { years: FestivalRow['years'] }) {
-  const largest = Math.max(...years.map((item) => item.budget_mwon ?? 0))
-  return (
-    <span className="year-bars">
-      {years.map((item) => (
-        <Link
-          key={item.event_id}
-          to={festivalPath(item.event_id)}
-          aria-label={`${item.year}년 결산 ${budget(item.budget_mwon)}, 검토서 보기`}
-          title={`${item.year}년 결산 ${budget(item.budget_mwon)}`}
-        >
-          <span>
-            {item.budget_mwon !== null && largest > 0 && (
-              <i style={{ height: `${(item.budget_mwon / largest) * 100}%` }} />
-            )}
-          </span>
-          {`’${String(item.year).slice(2)}`}
-        </Link>
-      ))}
-    </span>
   )
 }

@@ -1,18 +1,16 @@
 import { Link, useSearchParams } from 'react-router'
-import type { FestivalItem } from '../api/client'
 import { useFestivals, useSimilar } from '../api/queries'
 import { Choices, Loaded } from '../components'
-import { budget, interval } from '../format'
-import { CONDITIONS, planPath, toFilter } from '../plan/conditions'
+import { BudgetDots } from '../plan/BudgetDots'
+import { CONDITIONS, toFilter } from '../plan/conditions'
+import { LiftDots } from '../plan/LiftDots'
+import { MAX_PICKS, pickedFrom, picksOf, togglePick } from '../plan/picks'
 import { PlanSteps } from '../plan/PlanSteps'
-import { tally } from '../plan/scale'
-import { SimilarList } from '../plan/SimilarList'
+import { ReferenceCards } from '../plan/ReferenceCards'
+import { Tag } from '../plan/Tag'
 
 const FEW = 5
 const ALL = {}
-
-const byName = (items: FestivalItem[]) =>
-  items.toSorted((a, b) => a.city.localeCompare(b.city, 'ko') || a.name.localeCompare(b.name, 'ko') || b.year - a.year)
 
 export function Plan() {
   // 조건을 주소에 두어 돌아보기에서 이어 오거나 링크로 나눌 수 있게 한다.
@@ -20,11 +18,11 @@ export function Plan() {
   const query = useSimilar(toFilter(params))
   const festivals = useFestivals(ALL).data?.items ?? []
   const from = festivals.find((item) => item.event_id === params.get('from'))
-  /** 지난 축제를 고르면 그 축제의 조건을 그대로 채운다. */
-  const start = (eventId: string) => {
-    const festival = festivals.find((item) => item.event_id === eventId)
-    setParams(festival ? planPath(festival).split('?')[1] : {}, { replace: true })
-  }
+  const picks = picksOf(params)
+  const picked = pickedFrom(festivals, picks)
+  const pick = (id: string) => setParams((previous) => togglePick(previous, id), { replace: true })
+  // 조건만 지우고 고른 축제는 남긴다.
+  const cleared = new URLSearchParams(picks.map((id) => ['ref', id]))
   const choose = (key: string, value: string) =>
     setParams(
       (previous) => {
@@ -35,27 +33,30 @@ export function Plan() {
       { replace: true },
     )
 
+  const chosen = CONDITIONS.flatMap(({ key, label, options }) => {
+    const text = options.find(([option]) => option === params.get(key))?.[1]
+    return text ? [{ key, label, text }] : []
+  })
+
   return (
-    <article className="sheet">
+    <article className="sheet chalk">
       <div className="hero">
         <PlanSteps current={1} from={params.get('from')} search={params.toString()} />
-        <h1>어떤 축제를 준비하나요?</h1>
-        <p className="lead">조건이 비슷한 지난 축제의 예산과 효과를 찾습니다. 새 축제의 매출을 예측하지는 않습니다.</p>
-        <label className="field start-from">
-          지난 축제에서 시작하기
-          <select value={from?.event_id ?? ''} onChange={(event) => start(event.target.value)}>
-            <option value="">고르지 않음 (새로 만드는 축제)</option>
-            {[...Map.groupBy(byName(festivals), (item) => item.city)].map(([city, items]) => (
-              <optgroup key={city} label={city}>
-                {items.map((item) => (
-                  <option key={item.event_id} value={item.event_id}>
-                    {item.name} {item.year}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <h1>어떤 조건의 축제인가요?</h1>
+        <p className="lead">조건이 비슷한 지난 축제가 얼마를 썼는지 보고, 참고할 축제를 고릅니다. 새 축제의 매출을 예측하지는 않습니다.</p>
+        <p className="start-from">
+          {from ? (
+            <>
+              <b>
+                {from.name} {from.year}
+              </b>
+              의 조건에서 시작했습니다.
+            </>
+          ) : (
+            '새로 만드는 축제로 시작했습니다.'
+          )}{' '}
+          <Link to="/plan">{from ? '다른 축제 고르기' : '지난 축제에서 시작하기'}</Link>
+        </p>
         <div className="conditions">
           {CONDITIONS.map(({ key, label, options }) => (
             <Choices
@@ -73,52 +74,74 @@ export function Plan() {
         {(data) =>
           data.count === 0 ? (
             <div role="status" className="no-match">
-              <p>조건이 모두 맞는 지난 축제가 없습니다. 조건을 하나씩 ‘상관없음’으로 바꿔 보세요.</p>
-              <button type="button" onClick={() => setParams({}, { replace: true })}>
+              <p>
+                {chosen.length > 1
+                  ? '조건이 모두 맞는 지난 축제가 없습니다. 하나씩 빼고 찾아보세요.'
+                  : '이 조건에 맞는 지난 축제가 없습니다.'}
+              </p>
+              {chosen.length > 1 &&
+                chosen.map(({ key, label, text }) => (
+                  <button key={key} type="button" onClick={() => choose(key, '')}>
+                    {label} ‘{text}’ 빼기
+                  </button>
+                ))}
+              <button type="button" onClick={() => setParams(cleared, { replace: true })}>
                 조건 모두 지우기
               </button>
             </div>
           ) : (
             <>
-              <dl className="plan-answer" aria-live="polite">
-                <div>
-                  <dt>비슷한 지난 축제</dt>
-                  <dd>{data.count}건</dd>
-                  {data.count < FEW && <dd className="note">사례가 적으니 참고만 하세요.</dd>}
-                </div>
-                <div>
-                  <dt>결산 가운데 값</dt>
-                  <dd>{budget(data.budget_median_mwon)}</dd>
-                </div>
-                <div>
-                  <dt>매출 효과 추정이 가장 작은 축제 ~ 큰 축제</dt>
-                  <dd>
-                    {data.lift_min !== null && data.lift_max !== null
-                      ? interval(data.lift_min, data.lift_max)
-                      : '분석 전'}
-                  </dd>
-                  <dd className="note">
-                    효과를 추정한 {data.analyzed_count}건: {tally(data.items)}
-                  </dd>
-                </div>
-              </dl>
+              <div className="past-look">
+                <section>
+                  <h2>
+                    <Tag icon="budget">비슷한 축제는 보통 얼마를 썼을까요?</Tag>
+                  </h2>
+                  <BudgetDots items={data.items} picks={picks} from={from} />
+                </section>
+                <section>
+                  <h2>
+                    <Tag icon="sales">매출은 얼마나 달라졌을까요?</Tag>
+                  </h2>
+                  <LiftDots items={data.items} picks={picks} />
+                </section>
+                <p className="note">점 하나가 축제 하나입니다. 점을 가리키면 이름이 나오고, 흰 테두리는 참고하려고 고른 축제입니다.</p>
+              </div>
               <section>
-                <h2>지난 축제는 효과가 어땠을까요?</h2>
-                <SimilarList items={data.items} from={from?.event_id} />
-              </section>
-              <section className="next-step next-plan">
-                <div>
-                  <h2>찾은 근거로 기획 메모를 써 보세요</h2>
-                  <p>목적과 바꿀 점을 적으면 비슷한 축제의 예산과 효과를 붙여 한 장으로 만듭니다.</p>
-                </div>
-                <Link className="open" to={`/plan/memo?${params}`}>
-                  기획 메모 쓰기
-                </Link>
+                <h2>참고할 축제를 골라 보세요</h2>
+                <p className="note" aria-live="polite">
+                  조건이 비슷한 지난 축제는 {data.count}건입니다.{data.count < FEW && ' 사례가 적으니 참고만 하세요.'} 판정이
+                  분명한 축제부터 놓았고, 같은 축제는 가장 최근 해만 놓았습니다. 금액은 그해 결산입니다. 카드를 누르면 검토서가 열립니다.
+                </p>
+                <ReferenceCards items={data.items} from={from?.event_id} picks={picks} onPick={pick} />
               </section>
             </>
           )
         }
       </Loaded>
+      <section className="picked" data-any={picks.length > 0 || undefined}>
+        <div aria-live="polite">
+          <h2>
+            참고할 축제 {picks.length}/{MAX_PICKS}
+          </h2>
+          {picked.length > 0 ? (
+            <ul>
+              {picked.map((item) => (
+                <li key={item.event_id}>
+                  <button type="button" onClick={() => pick(item.event_id)}>
+                    {item.name} {item.year} <span aria-hidden="true">×</span>
+                    <span className="unseen">빼기</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>고른 축제는 기획 메모에 근거로 들어갑니다.</p>
+          )}
+        </div>
+        <Link className="open" to={`/plan/memo?${params}`}>
+          기획 메모 쓰기
+        </Link>
+      </section>
     </article>
   )
 }

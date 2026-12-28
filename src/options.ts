@@ -12,12 +12,19 @@ export function statusLabel(status: Status | null, lift: number | null) {
     case '검증 부족':
       return '자료 부족'
     case '장기':
-      return '11일 이상'
+      return '판정 안 함'
     case '효과 불분명':
       return '효과 불분명'
     case null:
       return '분석 전'
   }
+}
+
+/** 효과를 추정하지 않은 까닭을 목록 한 줄에 들어가게 짧게 쓴다. */
+export function whyNotJudged(status: Status | null) {
+  if (status === '장기') return '11일 이상 열린 긴 축제라 추정하지 않음'
+  if (status === '검증 부족') return '비교할 자료가 모자라 추정하지 않음'
+  return '아직 분석하지 않음'
 }
 
 /** 판정마다 화면에 쓰는 결론. `공개`는 줄어든 경우도 있어 순증률의 방향을 본다. */
@@ -30,7 +37,7 @@ export function verdict(status: Status | null, lift: number | null): string {
     case '검증 부족':
       return '비교할 자료가 모자라 효과를 판정하지 않았습니다.'
     case '장기':
-      return '11일 이상 열린 축제라 효과를 따로 재지 않았습니다.'
+      return '11일 이상 열린 긴 축제라 매출 효과를 추정하지 않았습니다.'
     case null:
       return '아직 분석하지 않은 축제입니다.'
   }

@@ -6,15 +6,24 @@ import { festivalPath } from '../FestivalTable'
 import { pctPoint } from '../format'
 import { planPath } from '../plan/conditions'
 import { PlanSteps } from '../plan/PlanSteps'
+import { Tag, type TagIcon } from '../plan/Tag'
 import { headline } from '../review/headline'
 import { Reviews } from '../review/Reviews'
+import { IN_PLAN } from '../room/view'
 
-const QUESTIONS = [
-  ['시간대', '평소보다 언제 더 썼을까요?'],
-  ['업종', '어디에 더 썼을까요?'],
-  ['연령', '어느 연령이 더 썼을까요?'],
-  ['성별', '남녀 비중은 달라졌을까요?'],
+/** 두 줄의 높이가 비슷하도록 항목이 많은 질문과 적은 질문을 나눠 놓는다. */
+const COLUMNS = [
+  [
+    ['시간대', '평소보다 언제 더 썼을까요?', 'time'],
+    ['성별', '남녀 비중은 달라졌을까요?', 'people'],
+  ],
+  [
+    ['업종', '어디에 더 썼을까요?', 'shop'],
+    ['연령', '어느 연령이 더 썼을까요?', 'person'],
+  ],
 ] as const
+/** 0.1%p 단위로 견준 차이 */
+const change = (row: CompositionItem) => Math.round((row.during - row.before) * 1000) / 1000
 const share = (ratio: number) => `${(ratio * 100).toFixed(1)}%`
 
 export function Review() {
@@ -23,11 +32,14 @@ export function Review() {
   return (
     <Loaded query={query}>
       {({ festival, composition, reviews }) => (
-        <article className="sheet">
+        <article className="sheet chalk review">
           <div className="hero">
             <PlanSteps current={0} from={eventId} search={planPath(festival).split('?')[1]!} />
             <p className="hero-top">
-              <Link to={festivalPath(eventId)}>예산 검토서 보기</Link>
+              <Link to="/plan">다른 축제 고르기</Link>
+              <Link to={festivalPath(eventId)} state={IN_PLAN}>
+                예산 검토서 보기
+              </Link>
             </p>
             <p className="hero-name">
               <b>
@@ -49,10 +61,14 @@ export function Review() {
                 <li data-key="now">축제 기간</li>
               </ul>
               <div className="shares">
-                {QUESTIONS.map(([kind, question]) => {
-                  const rows = composition.filter((row) => row.kind === kind)
-                  return rows.length > 0 && <Shares key={kind} kind={kind} question={question} rows={rows} />
-                })}
+                {COLUMNS.map((questions) => (
+                  <div key={questions[0][0]}>
+                    {questions.map(([kind, question, icon]) => {
+                      const rows = composition.filter((row) => row.kind === kind)
+                      return rows.length > 0 && <Shares key={kind} kind={kind} question={question} icon={icon} rows={rows} />
+                    })}
+                  </div>
+                ))}
               </div>
             </>
           )}
@@ -73,12 +89,19 @@ export function Review() {
   )
 }
 
-function Shares({ kind, question, rows }: { kind: string; question: string; rows: CompositionItem[] }) {
+type SharesProps = { kind: string; question: string; icon: TagIcon; rows: CompositionItem[] }
+
+function Shares({ kind, question, icon, rows }: SharesProps) {
   const largest = Math.max(...rows.flatMap((row) => [row.before, row.during]))
+  // 비중이 가장 커진 줄을 칠해 먼저 보이게 한다.
+  const most = Math.max(...rows.map(change))
+  const top = most > 0 ? rows.find((row) => change(row) === most) : undefined
   const bar = (ratio: number) => ({ width: `${(ratio / largest) * 100}%` })
   return (
-    <section>
-      <h2>{question}</h2>
+    <section data-kind={kind}>
+      <h2>
+        <Tag icon={icon}>{question}</Tag>
+      </h2>
       <table>
         <thead>
           <tr>
@@ -89,7 +112,7 @@ function Shares({ kind, question, rows }: { kind: string; question: string; rows
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.label}>
+            <tr key={row.label} data-top={row === top || undefined}>
               <th scope="row">{row.label}</th>
               <td>
                 <span className="share-bar" data-key="before">
@@ -107,6 +130,7 @@ function Shares({ kind, question, rows }: { kind: string; question: string; rows
               </td>
               <td>
                 <b>{pctPoint(row.during - row.before)}</b>
+                {row === top && <small>가장 커짐</small>}
               </td>
             </tr>
           ))}

@@ -4,6 +4,7 @@ import * as THREE from 'three'
 const W = 2048
 const H = 980
 const CREAM = '#fff3dc'
+const FONT = "'Pretendard Variable', sans-serif"
 type Pen = CanvasRenderingContext2D
 
 const at = (pen: Pen, x: number, y: number, turn: number, draw: () => void) => {
@@ -26,11 +27,11 @@ function budgetSign(pen: Pen) {
   pen.textBaseline = 'alphabetic'
   shade(pen, 14, 12)
   pen.fillStyle = CREAM
-  pen.font = '262px Jua'
+  pen.font = `800 232px ${FONT}`
   pen.fillText('예산 검토', 100, 400)
   shade(pen, 6, 5)
   pen.fillStyle = '#ffd98a'
-  pen.font = '84px Jua'
+  pen.font = `600 78px ${FONT}`
   pen.fillText('시별로 축제 예산과', 108, 570)
   pen.fillText('효과를 나란히 봅니다', 108, 682)
 
@@ -68,7 +69,7 @@ function budgetSign(pen: Pen) {
   })
   paper(1828, 300, 320, 430, 0.07, '#ffe9ae', () => {
     pen.fillStyle = '#990018'
-    pen.font = '62px Jua'
+    pen.font = `800 58px ${FONT}`
     pen.textAlign = 'center'
     pen.fillText('검토서', 0, 120)
     pen.fillStyle = 'rgb(93 81 72 / 0.45)'
@@ -102,15 +103,15 @@ function budgetSign(pen: Pen) {
   })
 }
 
-/** 칠판: 분필로 쓴 제목과 세 단계 그림 */
+/** 칠판: 제목과 세 단계 그림 */
 function planSign(pen: Pen) {
   Object.assign(pen, { fillStyle: CREAM, strokeStyle: CREAM, lineWidth: 11, lineCap: 'round', lineJoin: 'round' })
-  pen.font = '700 360px Gaegu'
+  pen.font = `800 250px ${FONT}`
   pen.fillText('축제 기획', 100, 400)
   pen.strokeStyle = '#ffd98a'
   pen.beginPath()
   pen.moveTo(110, 470)
-  pen.bezierCurveTo(400, 430, 700, 505, 1230, 452)
+  pen.bezierCurveTo(340, 435, 600, 500, 1010, 455)
   pen.stroke()
 
   // 만국기
@@ -141,7 +142,7 @@ function planSign(pen: Pen) {
       pen.strokeStyle = color
       draw()
       pen.fillStyle = CREAM
-      pen.font = '700 96px Gaegu'
+      pen.font = `700 80px ${FONT}`
       pen.fillText(name, 0, 215)
     })
   step(330, '돌아보기', '#ffe08a', () => {
@@ -180,10 +181,9 @@ function planSign(pen: Pen) {
 
 export async function boardSigns(width: number, height: number) {
   // 글꼴을 받지 못해도 기본 글꼴로 적는다
-  await Promise.allSettled([
-    document.fonts.load('330px Jua', '예산 검토시별로축제과효과를나란히봅니다서'),
-    document.fonts.load('700 360px Gaegu', '축제 기획돌아보기비슷한메모'),
-  ])
+  await document.fonts
+    .load(`800 232px ${FONT}`, '예산 검토시별로축제과효과를나란히봅니다서기획돌아보비슷한메모')
+    .catch(() => {})
   const make = (draw: (pen: Pen) => void) => {
     const canvas = document.createElement('canvas')
     canvas.width = W

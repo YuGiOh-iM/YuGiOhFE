@@ -50,3 +50,11 @@ export function groupFestivals(items: FestivalItem[]): FestivalGroup[] {
         a.name.localeCompare(b.name, 'ko'),
     )
 }
+
+/** 해마다 열렸으면 '2022~2025년', 거른 해가 있으면 '2022~2025년 중 3번' */
+export function held(years: number[]) {
+  const [first = 0] = years
+  const last = years.at(-1)!
+  if (first === last) return `${first}년`
+  return last - first + 1 === years.length ? `${first}~${last}년` : `${first}~${last}년 중 ${years.length}번`
+}

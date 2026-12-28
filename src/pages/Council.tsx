@@ -1,9 +1,12 @@
+import { useRef } from 'react'
 import { useParams } from 'react-router'
 import type { FestivalDetail, FestivalItem } from '../api/client'
 import { useFestival, useFestivals, useSummary } from '../api/queries'
 import { Loaded } from '../components'
 import { Drawer } from '../Drawer'
+import { EvidenceChart } from '../council/EvidenceChart'
 import { GROUPS, questionsFor, type Question } from '../council/questions'
+import { ReadKey } from '../plan/ReadKey'
 import { CouncilPaper } from '../report/CouncilPaper'
 import { sameFestival } from '../room/search'
 import { useGoBack } from '../room/useGoBack'
@@ -44,35 +47,50 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
   const groups = GROUPS.map((group) => ({ ...group, items: questions.filter(({ basis }) => basis === group.basis) })).filter(
     ({ items }) => items.length > 0,
   )
-  const known = questions.filter(({ basis }) => basis === 'known').length
+  // 그래프 읽는 법은 처음 나오는 그래프 아래에 한 번만 적는다.
+  const firstLift = groups.flatMap(({ items }) => items).find(({ chart }) => chart?.kind === 'lift')
+  const sections = useRef<Partial<Record<string, HTMLElement | null>>>({})
   return (
     <>
       <CouncilPaper festival={festival} groups={groups} />
       <div className="drawer-head">
         <p>
-          <b>
-            {festival.name} {festival.year}
-          </b>{' '}
-          시의회 예산 심의 준비
+          {festival.name} {festival.year}
         </p>
-        <h2>
-          예상 질문 {questions.length}개 가운데 {known > 0 ? `${known}개는 근거를 들어 답할 수 있습니다.` : '바로 답할 수 있는 것은 없습니다.'}
-        </h2>
-        <p>
-          시의회가 이 축제의 예산을 심의할 때 나올 만한 질문입니다. 실제 회의록이 아니라 분석 결과를 보고 만들었습니다.
-        </p>
-        <button type="button" onClick={() => window.print()}>
-          인쇄하거나 PDF로 저장
+        <h2>시의회 예상 질문 {questions.length}개</h2>
+        {groups.length > 1 && (
+          <ul className="council-tally">
+            {groups.map(({ basis, short, items }) => (
+              <li key={basis}>
+                <button type="button" data-basis={basis} onClick={() => sections.current[basis]?.scrollIntoView({ behavior: 'smooth' })}>
+                  {short} <strong>{items.length}</strong>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button type="button" className="council-print" onClick={() => window.print()}>
+          질문과 답변 PDF로 저장
         </button>
+        <p className="council-source">분석 결과를 보고 만든 질문이며, 실제 회의록이 아닙니다.</p>
       </div>
-      {groups.map(({ basis, title, items }) => (
-        <section key={basis}>
-          <h3>
-            {title} {items.length}개
-          </h3>
+      {groups.map(({ basis, title, guide, items }) => (
+        <section
+          key={basis}
+          data-basis={basis}
+          ref={(element) => {
+            sections.current[basis] = element
+          }}
+        >
+          <div className="council-group">
+            <h3>
+              {title} {items.length}개
+            </h3>
+            <p>{guide}</p>
+          </div>
           <ul className="council">
             {items.map((item) => (
-              <Answer key={item.question} item={item} />
+              <Answer key={item.question} item={item} showKey={item === firstLift} />
             ))}
           </ul>
         </section>
@@ -81,22 +99,34 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
   )
 }
 
-const Answer = ({ item: { question, answer, evidence, prepare } }: { item: Question }) => (
+const Answer = ({ item: { question, answer, chart, evidence, prepare }, showKey }: { item: Question; showKey: boolean }) => (
   <li>
-    <h4>{question}</h4>
-    <div>
+    <h4 className="council-ask">
+      <i>질문</i>
+      <span>{question}</span>
+    </h4>
+    <div className="council-answer">
+      <i>답변</i>
       <p>{answer}</p>
-      {evidence.length > 0 && (
-        <ul>
-          {evidence.map((text) => (
-            <li key={text}>{text}</li>
-          ))}
-        </ul>
+      {(chart || evidence.length > 0) && (
+        <div className="council-more">
+          <b>근거</b>
+          {chart && <EvidenceChart chart={chart} />}
+          {showKey && <ReadKey />}
+          {evidence.length > 0 && (
+            <ul>
+              {evidence.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
       {prepare && (
-        <p className="council-prepare">
-          <b>따로 준비할 자료</b> {prepare}
-        </p>
+        <div className="council-more" data-kind="prepare">
+          <b>따로 준비할 자료</b>
+          <p>{prepare}</p>
+        </div>
       )}
     </div>
   </li>

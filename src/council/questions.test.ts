@@ -31,7 +31,7 @@ test('증가로 판정한 축제는 추정과 구간으로 답한다', () => {
   const found = ask(detail(), '예산을 쓴 효과')!
   expect(found.basis).toBe('known')
   expect(found.answer).toContain('26.0% 늘어난')
-  expect(found.evidence[0]).toContain('+12.0% ~ +45.0%')
+  expect(found.chart).toMatchObject({ kind: 'lift', rows: [{ lift_pct: 0.26, range: [0.12, 0.45], status: '공개' }] })
 })
 
 test('감소로 판정한 축제는 줄었다고 답한다', () => {
@@ -46,11 +46,11 @@ test('방법에 따라 달라지는 판정은 단정하지 않는다', () => {
   expect(found.answer).toContain('단정할 수는 없습니다')
 })
 
-test('불분명하면 효과가 없다고 하지 않고, 0%가 구간 밖이면 그렇게 쓴다', () => {
+test('불분명하면 효과가 없다고 하지 않고, 0%가 구간 밖일 때만 까닭을 쓴다', () => {
   const unclear = (low: number, high: number) =>
     detail({ results: [result({ status: '효과 불분명', lift_low: low, lift_high: high })] }, { status: '효과 불분명' })
   expect(ask(unclear(-0.1, 0.2), '예산을 쓴 효과')!.answer).toContain('효과가 없었다는 뜻은 아닙니다')
-  expect(ask(unclear(-0.1, 0.2), '예산을 쓴 효과')!.evidence).toContainEqual(expect.stringContaining('0%가 들어 있어'))
+  expect(ask(unclear(-0.1, 0.2), '예산을 쓴 효과')!.evidence).toEqual([])
   expect(ask(unclear(-0.2, -0.01), '예산을 쓴 효과')!.evidence).toContainEqual(expect.stringContaining('치우쳤지만'))
   expect(ask(unclear(-0.1, 0.2), '우연')).toBeUndefined()
 })

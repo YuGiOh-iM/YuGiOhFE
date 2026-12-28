@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { ReviewKeyword, ReviewSummary } from '../api/client'
-import { keywordsOf, overview } from './overview'
+import { keywordsOf, overview, tallies } from './overview'
 
 const row = (sentiment: ReviewKeyword['sentiment'], keyword: string, count: number): ReviewKeyword => ({
   area: '혼잡·안전',
@@ -42,4 +42,12 @@ test('후기가 없으면 나빴다는 뜻이 아니라고 쓴다', () => {
 test('한쪽 키워드만 많은 순서로 고른다', () => {
   const keywords = [row('아쉬웠던 점', '주차', 6), row('좋았던 점', '먹거리', 2), row('좋았던 점', '체험', 8)]
   expect(keywordsOf(reviews({ keywords }), '좋았던 점').map((r) => r.keyword)).toEqual(['체험', '먹거리'])
+})
+
+test('글 수가 0인 갈래는 빼고 나눈다', () => {
+  expect(tallies(reviews({ tie_count: 0, negative_count: 9 })).map(({ key, count }) => [key, count])).toEqual([
+    ['good', 9],
+    ['bad', 9],
+    ['none', 2],
+  ])
 })

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { FestivalDetail } from '../api/client'
-import { checksFor, dependsOnMethod } from './checks'
+import { checksFor, dependsOnMethod, mixedNote } from './checks'
 
 const detail = (over: object, festival: object = {}) =>
   ({
@@ -37,6 +37,18 @@ test('겹친 일 목록에 있는 공휴일과 장기 축제는 한 번만 쓴�
 test('방법에 따라 판정이 달라지는 것은 겹친 일의 영향이라고 쓰지 않는다', () => {
   const value = detail({ overlaps: [overlap('방법에 따라 다름', '단순 이중차분으로는 같은 판정이 나오지 않습니다.')] })
   expect(dependsOnMethod(value)).toBe(true)
-  expect(texts(value)[0]).toBe('방법에 따라 다름: 단순 이중차분으로는 같은 판정이 나오지 않습니다.')
+  expect(mixedNote(value)).toBeNull()
+  expect(texts(value)[0]).toBe('방법에 따라 다름: 더 간단한 계산 방법으로는 같은 판정이 나오지 않습니다.')
   expect(dependsOnMethod(detail({}))).toBe(false)
+})
+
+test('겹친 일은 쉬운 말로 쓰고, 영향이 섞였을 수 있다는 말은 한 번만 한다', () => {
+  const value = detail({
+    overlaps: [overlap('장기 축제', '수원화성 미디어아트와(과) 기간이 겹칩니다.'), overlap('지역화폐 혜택', '9/27~30 순증률 +21.8%.')],
+  })
+  expect(texts(value).slice(0, 2)).toEqual([
+    '장기 축제: 수원화성 미디어아트와 기간이 겹칩니다.',
+    '지역화폐 혜택: 9/27~30 매출 효과 +21.8%.',
+  ])
+  expect(mixedNote(value)).toContain('섞였을 수 있습니다')
 })

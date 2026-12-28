@@ -22,6 +22,9 @@ export function toFilter(params: URLSearchParams): SimilarFilter {
   return known as SimilarFilter
 }
 
+/** 지난 축제나 조건을 하나라도 골라 둔 주소인지 */
+export const hasPlan = (params: URLSearchParams) => ['from', ...CONDITIONS.map(({ key }) => key)].some((key) => params.has(key))
+
 /** 고른 조건을 읽을 말로 바꾼다. 예: 기간 1~3일 */
 export const chosenLabels = (params: URLSearchParams) =>
   CONDITIONS.flatMap(({ key, label, options }) => {
@@ -31,7 +34,7 @@ export const chosenLabels = (params: URLSearchParams) =>
 
 const SEASONS = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter']
 
-/** 지난 축제에서 시작해 같은 조건으로 계획 화면을 여는 주소 */
+/** 지난 축제에서 시작해 같은 조건으로 비슷한 축제를 찾는 주소 */
 export function planPath(festival: Pick<FestivalItem, 'event_id' | 'type' | 'start' | 'main_dong_name' | 'holiday_overlap'>) {
   const params = new URLSearchParams({ from: festival.event_id })
   if (festival.type !== '장기') params.set('length', festival.type === '주말 단발형' ? 'short' : 'week')
@@ -39,5 +42,5 @@ export function planPath(festival: Pick<FestivalItem, 'event_id' | 'type' | 'sta
   params.set('season', SEASONS[month - 1] ?? '')
   if (festival.main_dong_name) params.set('place', festival.main_dong_name.endsWith('동') ? 'dong' : 'eupmyeon')
   params.set('holiday', String(festival.holiday_overlap.length > 0))
-  return `/plan?${params}`
+  return `/plan/similar?${params}`
 }
