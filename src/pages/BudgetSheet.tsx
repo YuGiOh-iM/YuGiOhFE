@@ -11,7 +11,7 @@ import { sameFestival } from '../room/search'
 import { viewOf } from '../room/view'
 import { BUDGET_CHOICES, OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { verdict } from '../options'
-import { checksFor, dependsOnMethod } from '../sheet/checks'
+import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
 import { Effect } from '../sheet/Effect'
 import { Nearby } from '../sheet/Nearby'
 import { YearHistory } from '../sheet/YearHistory'
@@ -49,7 +49,6 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
       <div className="hero">
         <p className="hero-top">
           <Link to={`/budget?city=${encodeURIComponent(festival.city)}`}>{festival.city}시 축제와 비교하기</Link>
-          {!planning && <Link to={`${festivalPath(festival.event_id)}/review`}>이 축제로 내년 기획하기</Link>}
           <Link to={`/?festival=${encodeURIComponent(festival.event_id)}`}>홈에서 보기</Link>
         </p>
         <p className="hero-name">
@@ -162,6 +161,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
 
       <section className="before-change">
         <h2>예산을 바꾸기 전에 확인하세요</h2>
+        {mixedNote(detail) && <p>{mixedNote(detail)}</p>}
         <ul className="checks">
           {checksFor(detail).map((check) => (
             <li key={check.text}>
@@ -174,7 +174,7 @@ function Sheet({ detail }: { detail: FestivalDetail }) {
           ))}
         </ul>
       </section>
-      <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} />
+      <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} choices={BUDGET_CHOICES} save="검토서 PDF로 저장" />
       {!planning && (
         <section className="next-step">
           <div>

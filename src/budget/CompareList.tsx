@@ -35,7 +35,7 @@ export function CompareList({ rows }: { rows: FestivalRow[] }) {
               </span>
             </span>
             <span className="compare-budget">
-              <strong>{budget(latest.budget_mwon)}</strong>
+              <strong data-none={latest.budget_mwon === null || undefined}>{budget(latest.budget_mwon)}</strong>
               {diff && (
                 <small>
                   {diff.year}년보다 {budgetChange(diff.mwon)}
@@ -74,11 +74,10 @@ function YearBars({ years }: { years: FestivalRow['years'] }) {
           aria-label={`${item.year}년 결산 ${budget(item.budget_mwon)}, 검토서 보기`}
           title={`${item.year}년 결산 ${budget(item.budget_mwon)}`}
         >
-          <span>
-            {item.budget_mwon !== null && largest > 0 && (
-              <i style={{ height: `${(item.budget_mwon / largest) * 100}%` }} />
-            )}
-          </span>
+          {/* 한 해도 공시하지 않았으면 빈 막대 자리를 두지 않는다. */}
+          {largest > 0 && (
+            <span>{item.budget_mwon !== null && <i style={{ height: `${(item.budget_mwon / largest) * 100}%` }} />}</span>
+          )}
           {`’${String(item.year).slice(2)}`}
         </Link>
       ))}

@@ -6,7 +6,7 @@ import { BUDGET_CHOICES } from '../opinion/OpinionForm'
 import type { Opinion } from '../opinion/store'
 import { verdict } from '../options'
 import { isEstimated, liftScale } from '../plan/scale'
-import { checksFor, dependsOnMethod } from '../sheet/checks'
+import { checksFor, dependsOnMethod, mixedNote } from '../sheet/checks'
 import { MEANING } from '../sheet/nearby-rows'
 import { DailyPlot, TwoWays } from './charts'
 import { LiftCells, LiftHeads } from './LiftCells'
@@ -129,6 +129,7 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
       )}
 
       <Part title="예산을 정하기 전에 확인할 것">
+        {mixedNote(detail) && <p>{mixedNote(detail)}</p>}
         <ul className="paper-checks">
           {checksFor(detail).map((check) => (
             <li key={check.text}>{check.text}</li>

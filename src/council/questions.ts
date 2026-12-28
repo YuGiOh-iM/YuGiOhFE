@@ -1,9 +1,10 @@
 import type { FestivalDetail, FestivalItem } from '../api/client'
-import { budget, period } from '../format'
+import { budget } from '../format'
 import { statusLabel, verdict } from '../options'
 import type { LiftRow } from '../plan/LiftRows'
 import { isEstimated, type Estimated } from '../plan/scale'
 import { dependsOnMethod } from '../sheet/checks'
+import { overlapText } from '../sheet/overlap'
 import { MEANING, nearbyRows } from '../sheet/nearby-rows'
 
 /** 이 자료로 어디까지 답할 수 있는지 */
@@ -157,9 +158,7 @@ function holiday({ detail }: Source): Question | null {
   }
 }
 
-type Overlap = FestivalDetail['overlaps'][number]
 const overlapsOf = ({ overlaps }: FestivalDetail, ...kinds: string[]) => overlaps.filter(({ kind }) => kinds.includes(kind))
-const described = ({ kind, start, end, note }: Overlap) => `${kind}${start && end ? ` (${period(start, end)})` : ''}: ${note}`
 
 function weather({ detail }: Source): Question | null {
   const found = overlapsOf(detail, '강한 비', '기상특보')
@@ -169,7 +168,7 @@ function weather({ detail }: Source): Question | null {
     question: '날씨의 영향이 섞인 것 아닙니까?',
     answer:
       '예측할 때 기온과 비를 함께 넣어, 날씨에 따라 보통 달라지는 만큼은 빼고 견줬습니다. 다만 날씨 때문에 축제 손님이 얼마나 줄었는지는 따로 재지 않았습니다.',
-    evidence: found.map(described),
+    evidence: found.map(overlapText),
   }
 }
 
@@ -188,7 +187,7 @@ function otherEvents({ detail }: Source): Question | null {
     ]
       .filter(Boolean)
       .join(' '),
-    evidence: [...festivals.map((name) => `오래 열린 축제: ${name}`), ...events.map(described)],
+    evidence: [...festivals.map((name) => `오래 열린 축제: ${name}`), ...events.map(overlapText)],
     prepare: '겹친 행사의 관객 수와 행사장 위치',
   }
 }
@@ -206,7 +205,7 @@ function benefits({ detail }: Source): Question | null {
     ]
       .filter(Boolean)
       .join(' '),
-    evidence: [...coupon, ...localPay].map(described),
+    evidence: [...coupon, ...localPay].map(overlapText),
     prepare: localPay.length > 0 ? '축제 기간의 지역화폐 혜택률과 사용액' : undefined,
   }
 }
@@ -218,7 +217,7 @@ function alreadyChanging({ detail }: Source): Question | null {
     basis: 'partly',
     question: '축제와 상관없이 그 동네 매출이 바뀌고 있던 것 아닙니까?',
     answer: '그럴 수 있습니다. 이 동네는 축제와 무관하게 매출이 크게 바뀐 기간이 있어, 그 영향이 섞였을 수 있습니다.',
-    evidence: found.map(described),
+    evidence: found.map(overlapText),
     prepare: '그 무렵 새로 열거나 닫은 큰 매장, 입주, 공사 기록',
   }
 }

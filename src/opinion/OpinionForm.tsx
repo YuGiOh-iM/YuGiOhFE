@@ -23,10 +23,12 @@ type Props = {
   opinion: Opinion
   onChange: (part: Partial<Opinion>) => void
   choices?: readonly string[]
+  /** 저장 버튼에 적을 말. 화면 위쪽의 버튼과 같은 문서이면 같은 말을 쓴다. */
+  save: string
 }
 
 /** 화면에서 적는 의견 칸. 적은 내용은 PDF의 의견 칸에 그대로 들어간다. */
-export function OpinionForm({ title, opinion, onChange, choices }: Props) {
+export function OpinionForm({ title, opinion, onChange, choices, save }: Props) {
   return (
     <section className="opinion">
       <h2>{title}</h2>
@@ -55,7 +57,7 @@ export function OpinionForm({ title, opinion, onChange, choices }: Props) {
       <div className="opinion-end">
         <p className="note">적은 내용은 이 브라우저에만 저장되고 PDF에 함께 담깁니다. 서버로 보내지 않습니다.</p>
         <button type="button" className="open" onClick={() => window.print()}>
-          의견까지 담아 PDF로 저장
+          {save}
         </button>
       </div>
     </section>

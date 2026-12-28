@@ -58,7 +58,7 @@ export function Budget() {
         </div>
         <p className="hero-actions">
           <button type="button" onClick={() => window.print()}>
-            비교표 인쇄하거나 PDF로 저장
+            비교표 PDF로 저장
           </button>
         </p>
       </div>
@@ -88,7 +88,7 @@ export function Budget() {
                   </p>
                 )}
               </section>
-              <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} />
+              <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="비교표 PDF로 저장" />
               <section>
                 <details className="all-years">
                   <summary>모든 해를 표로 보기 ({items.length}건)</summary>

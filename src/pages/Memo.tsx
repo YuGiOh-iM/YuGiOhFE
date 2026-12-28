@@ -219,7 +219,7 @@ export function Memo() {
         </Loaded>
         <p className="note">점은 매출 효과 추정값, 가로선은 90% 구간입니다. 지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다. 카드 매출만 다룹니다.</p>
       </section>
-      <OpinionForm title="협의 의견을 남기세요" opinion={opinion} onChange={setOpinion} />
+      <OpinionForm title="협의 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="기획 메모 PDF로 저장" />
     </article>
   )
 }
