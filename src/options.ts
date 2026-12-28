@@ -1,8 +1,8 @@
 import type { Status } from './api/client'
 
 export const CITIES = ['광명', '부천', '수원', '시흥', '안산', '안양', '용인', '포천', '하남', '화성']
-/** 효과를 고를 수 있는 업종. 업종별 결과가 아직 없어 비워 두었고, 비어 있으면 예산 검토에서 선택 칸이 나오지 않는다. */
-export const CATEGORIES: string[] = []
+/** 전체 매출 말고 효과를 따로 고를 수 있는 업종. 비우면 예산 검토에서 선택 칸이 나오지 않는다. */
+export const CATEGORIES: string[] = ['음식']
 
 /** 판정의 짧은 이름. `공개`는 결과를 써도 된다는 내부 이름이라 화면에는 방향을 쓴다. */
 export function statusLabel(status: Status | null, lift: number | null) {

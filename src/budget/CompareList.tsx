@@ -10,7 +10,7 @@ import type { FestivalRow } from './compare'
  * 축제를 결산과 매출 변화의 막대 두 개로 나란히 견준다. 막대는 줄끼리 같은 길이 기준을 쓴다.
  * 해마다의 결산과 90% 구간은 검토서에 있어 여기에는 적지 않는다.
  */
-export function CompareList({ rows }: { rows: FestivalRow[] }) {
+export function CompareList({ rows, category = '' }: { rows: FestivalRow[]; category?: string }) {
   const largest = Math.max(...rows.map(({ item }) => item.budget_mwon ?? 0))
   const range = liftRange(rows.map(({ item }) => item))
   return (
@@ -18,7 +18,7 @@ export function CompareList({ rows }: { rows: FestivalRow[] }) {
       <p className="compare-head" aria-hidden="true">
         <span>축제</span>
         <span>공시 결산</span>
-        <span>카드 매출 변화 추정</span>
+        <span>{category ? `${category} 업종` : '카드'} 매출 변화 추정</span>
       </p>
       <ol className="compare">
         {rows.map(({ name, city, item }) => (

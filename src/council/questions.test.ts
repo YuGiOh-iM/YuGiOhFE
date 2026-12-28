@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import type { FestivalDetail, FestivalItem } from '../api/client'
+import type { ResultItem, FestivalDetail, FestivalItem } from '../api/client'
 import { questionsFor } from './questions'
 
 const item = (over: object = {}) =>
@@ -104,7 +104,11 @@ test('업종은 효과를 계산하지 않았으면 비중만 말한다', () => 
   expect(found.basis).toBe('partly')
   expect(found.answer).toContain('‘음식’')
   expect(found.evidence[0]).toContain('효과를 추정한 값이 아닙니다')
-  expect(ask(detail({ results: [result(), result({ category: '음식' })] }), '어느 업종')!.basis).toBe('known')
+  const food = (over: Partial<ResultItem>) => ask(detail({ results: [result(), result({ category: '음식', ...over })] }), '어느 업종')!
+  expect(food({}).basis).toBe('known')
+  expect(food({}).answer).toContain('늘어난 것으로 추정')
+  expect(food({ lift_pct: -0.09 }).answer).toContain('줄어든 것으로 추정')
+  expect(food({ status: '효과 불분명' })).toMatchObject({ basis: 'partly', answer: expect.stringContaining('가리기 어렵습니다') })
 })
 
 test('답할 수 없는 질문에는 준비할 자료를 적는다', () => {

@@ -114,7 +114,7 @@ export function ComparePaper({ city, category, period, rows, sum, chance, opinio
       <Part title="읽을 때 주의할 것">
         <ul className="paper-dots">
           <li>효과 불분명은 효과가 없다는 뜻이 아닙니다.</li>
-          {chance !== undefined && <li>{expectedChance(chance)}</li>}
+          {chance !== undefined && !category && <li>{expectedChance(chance)}</li>}
           <li>예산을 정하기 전에 축제마다 예산 검토서에서 겹친 행사와 공휴일을 확인하세요.</li>
         </ul>
       </Part>

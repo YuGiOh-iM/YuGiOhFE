@@ -61,6 +61,7 @@ export function Budget() {
           {CATEGORIES.length > 0 && (
             <Select
               label="효과를 볼 업종"
+              placeholder="전체 매출"
               value={category}
               onChange={(value) => set('category', value)}
               options={CATEGORIES.map((name) => [name, name] as const)}
@@ -81,11 +82,11 @@ export function Budget() {
           return (
             <>
               <ComparePaper city={city} category={category} period={period} rows={rows} sum={sum} chance={chance} opinion={opinion} />
-              <Findings rows={rows} sum={sum} city={city} period={period} chance={chance} />
+              <Findings rows={rows} sum={sum} city={city} period={period} chance={chance} category={category} />
               <section>
                 <h2>축제별 결산과 카드 매출 변화</h2>
-                <p>공시 결산이 큰 순서입니다. 축제 이름을 누르면 그 회차의 검토서가 열립니다.</p>
-                <CompareList rows={rows} />
+                <p>공시 결산이 큰 순서입니다. 축제 이름을 누르면 그 회차의 검토서가 열립니다.{category && ` 검토서의 결론은 ${category} 업종이 아니라 전체 매출로 냅니다.`}</p>
+                <CompareList rows={rows} category={category} />
               </section>
               <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="비교표 PDF로 저장" printPending={printPending} />
               {period === 'latest' && (

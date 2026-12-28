@@ -292,14 +292,18 @@ function categories({ detail }: Source): Question {
   const question = '어느 업종이 덕을 봤습니까?'
   const judged = detail.results.filter(({ category }) => category !== '전체')
   if (judged.length > 0) {
-    const up = judged.filter(({ status, lift_pct }) => status === '공개' && lift_pct > 0)
+    const named = (kind: string) =>
+      judged.filter(({ status, lift_pct }) => statusLabel(status, lift_pct) === kind).map(({ category }) => category).join(', ')
+    const [up, down, unclear] = ['증가 추정', '감소 추정', '효과 불분명'].map(named)
     return {
-      basis: up.length > 0 ? 'known' : 'partly',
+      basis: up || down ? 'known' : 'partly',
       question,
-      answer:
-        up.length > 0
-          ? `계산한 업종 가운데 늘어난 것으로 추정되는 업종은 ${up.map(({ category }) => category).join(', ')}입니다.`
-          : '계산한 업종 가운데 늘었다고 말할 수 있는 업종은 없습니다.',
+      answer: [
+        up && `${up} 업종의 매출은 축제가 없었을 때보다 늘어난 것으로 추정됩니다.`,
+        down && `${down} 업종의 매출은 축제가 없었을 때보다 줄어든 것으로 추정됩니다.`,
+        unclear && `${unclear} 업종은 매출이 늘었는지 줄었는지 가리기 어렵습니다.`,
+        '다른 업종의 효과는 계산하지 않았습니다.',
+      ].filter(Boolean).join(' '),
       chart: { kind: 'lift', rows: judged.map((item) => liftRow(item.category, item, statusLabel(item.status, item.lift_pct))) },
       evidence: [],
     }
