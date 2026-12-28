@@ -4,8 +4,9 @@ import type { FestivalDetail, FestivalItem } from '../api/client'
 import { useFestival, useFestivals, useSummary } from '../api/queries'
 import { Loaded } from '../components'
 import { Drawer } from '../Drawer'
-import { EvidenceChart, HOW_TO_READ } from '../council/EvidenceChart'
+import { EvidenceChart } from '../council/EvidenceChart'
 import { GROUPS, questionsFor, type Question } from '../council/questions'
+import { ReadKey } from '../plan/ReadKey'
 import { CouncilPaper } from '../report/CouncilPaper'
 import { sameFestival } from '../room/search'
 import { useGoBack } from '../room/useGoBack'
@@ -46,33 +47,30 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
   const groups = GROUPS.map((group) => ({ ...group, items: questions.filter(({ basis }) => basis === group.basis) })).filter(
     ({ items }) => items.length > 0,
   )
+  // 그래프 읽는 법은 처음 나오는 그래프 아래에 한 번만 적는다.
+  const firstLift = groups.flatMap(({ items }) => items).find(({ chart }) => chart?.kind === 'lift')
   const sections = useRef<Partial<Record<string, HTMLElement | null>>>({})
   return (
     <>
       <CouncilPaper festival={festival} groups={groups} />
       <div className="drawer-head">
         <p>
-          <b>
-            {festival.name} {festival.year}
-          </b>{' '}
-          시의회 예산 심의 준비
+          {festival.name} {festival.year}
         </p>
-        <h2>시의회에서 이런 질문 {questions.length}개가 나올 수 있습니다.</h2>
-        <p>실제 회의록이 아니라 분석 결과를 보고 만든 질문입니다. 얼마나 답할 수 있는지에 따라 나눴습니다.</p>
+        <h2>시의회 예상 질문 {questions.length}개</h2>
         <ul className="council-tally">
           {groups.map(({ basis, short, items }) => (
             <li key={basis}>
               <button type="button" data-basis={basis} onClick={() => sections.current[basis]?.scrollIntoView({ behavior: 'smooth' })}>
-                <strong>{items.length}개</strong>
-                {short}
+                {short} <strong>{items.length}</strong>
               </button>
             </li>
           ))}
         </ul>
-        <p>{HOW_TO_READ}</p>
         <button type="button" className="council-print" onClick={() => window.print()}>
           질문과 답변 PDF로 저장
         </button>
+        <p className="council-source">분석 결과를 보고 만든 질문이며, 실제 회의록이 아닙니다.</p>
       </div>
       {groups.map(({ basis, title, guide, items }) => (
         <section
@@ -82,13 +80,15 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
             sections.current[basis] = element
           }}
         >
-          <h3>
-            {title} {items.length}개
-          </h3>
-          <p className="council-guide">{guide}</p>
+          <div className="council-group">
+            <h3>
+              {title} {items.length}개
+            </h3>
+            <p>{guide}</p>
+          </div>
           <ul className="council">
             {items.map((item) => (
-              <Answer key={item.question} item={item} />
+              <Answer key={item.question} item={item} showKey={item === firstLift} />
             ))}
           </ul>
         </section>
@@ -97,7 +97,7 @@ function Questions({ detail, years }: { detail: FestivalDetail; years: FestivalI
   )
 }
 
-const Answer = ({ item: { question, answer, chart, evidence, prepare } }: { item: Question }) => (
+const Answer = ({ item: { question, answer, chart, evidence, prepare }, showKey }: { item: Question; showKey: boolean }) => (
   <li>
     <h4 className="council-ask">
       <i>질문</i>
@@ -110,6 +110,7 @@ const Answer = ({ item: { question, answer, chart, evidence, prepare } }: { item
         <div className="council-more">
           <b>근거</b>
           {chart && <EvidenceChart chart={chart} />}
+          {showKey && <ReadKey />}
           {evidence.length > 0 && (
             <ul>
               {evidence.map((text) => (
