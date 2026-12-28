@@ -14,6 +14,8 @@ import { isEstimated, tally } from '../plan/scale'
 import { Tag } from '../plan/Tag'
 import { MemoPaper } from '../report/MemoPaper'
 import { reviewHighlights } from '../review/overview'
+import { prepRows, type Prep } from '../review/prep'
+import { PrepList } from '../review/PrepList'
 
 const FIELDS = [
   ['goal', '무엇을 위한 축제인가요?', '예: 평일 저녁에도 상점가를 찾게 한다'],
@@ -22,10 +24,11 @@ const FIELDS = [
   ['conclusion', '결론: 그래서 어떻게 하기로 했나요?', '예: 예산은 지난해 수준으로 두고, 저녁 행사를 늘려 연다'],
 ] as const
 type Key = 'name' | (typeof FIELDS)[number][0]
-type Draft = Partial<Record<Key, string>>
+type Draft = Partial<Record<Key, string>> & { prep?: Prep }
 /** 축제마다 따로 쓴다. 새로 만드는 축제는 처음부터 쓰던 이름을 그대로 쓴다. */
 const savedAs = (from: string | null) => (from ? `plan-memo:${from}` : 'plan-memo')
-const isEmpty = (draft: Draft) => !Object.values(draft).some((text) => text.trim())
+const isEmpty = ({ prep = {}, ...texts }: Draft) =>
+  !Object.values(texts).some((text) => text.trim()) && !Object.values(prep).some(({ on }) => on)
 const ROWS = 5
 const ALL = {}
 
@@ -55,12 +58,13 @@ function MemoFor({ from }: { from: string | null }) {
   const detail = useFestival(from ?? '').data
   const facts = memoFacts({ past, composition: detail?.composition ?? [], similar: similar.data?.items ?? [], picked })
   const reviews = detail?.reviews
-  const reviewFacts = detail && reviews ? reviewHighlights(reviews).map(({ sentiment, keyword, count }) =>
+  // 아쉬웠던 점은 아래 준비할 일에서 고르므로 여기에는 좋았던 점만 둔다.
+  const reviewFacts = detail && reviews ? reviewHighlights(reviews).filter((row) => row.sentiment === '좋았던 점').map(({ sentiment, keyword, count }) =>
     `${detail.festival.name} ${detail.festival.year} 온라인 후기 ${reviews.count}건 중 ${count}건 언급 · ${sentiment} ${keyword}`,
   ) : []
   const { hash } = useLocation()
   const reviewEvidence = useRef<HTMLDivElement>(null)
-  const hasReviewEvidence = reviewFacts.length > 0
+  const hasReviewEvidence = Boolean(reviews?.verdict)
   useEffect(() => {
     if (hash === '#review-evidence' && hasReviewEvidence) reviewEvidence.current?.scrollIntoView({ block: 'start' })
   }, [hash, hasReviewEvidence])
@@ -75,6 +79,7 @@ function MemoFor({ from }: { from: string | null }) {
     }
   }, [draft, from])
   const [opinion, setOpinion] = useOpinion(from ? `기획 메모-${from}` : '기획 메모')
+  const prep = prepRows(reviews, draft.prep)
   const chosen = chosenLabels(params)
   const write = (key: Key, text: string) => setDraft({ ...draft, [key]: text })
   const insert = (key: Key, fact: string) => {
@@ -105,6 +110,7 @@ function MemoFor({ from }: { from: string | null }) {
           const text = draft[key]?.trim()
           return key !== 'conclusion' && text ? [[label, text]] : []
         })}
+        prep={prep.filter(({ on }) => on)}
         conclusion={draft.conclusion?.trim() ?? ''}
         params={params}
         past={past}
@@ -136,24 +142,37 @@ function MemoFor({ from }: { from: string | null }) {
           <p className="note">+가 붙은 근거는 앞에서 본 값입니다. 누르면 답에 들어갑니다.</p>
         )}
         {FIELDS.map(([key, label, example]) => (
-          <div key={key} className="memo-field" data-field={key}>
-            <label>
-              <Tag icon={key}>{label}</Tag>
-              <textarea
-                rows={1}
-                placeholder={example}
-                value={draft[key] ?? ''}
-                onChange={(event) => write(key, event.target.value)}
+          <Fragment key={key}>
+            {key === 'conclusion' && reviews && prep.length > 0 && (
+              <PrepList
+                total={reviews.count}
+                rows={prep}
+                onChange={(keyword, value) => setDraft({ ...draft, prep: { ...draft.prep, [keyword]: value } })}
               />
-            </label>
-            {factList(key)}
-            {key === 'change' && hasReviewEvidence && (
-              <div className="memo-review-evidence" id="review-evidence" ref={reviewEvidence}>
-                <p className="text-accent-inverse">후기에서 본 운영 근거</p>
-                {factList('change', reviewFacts)}
-              </div>
             )}
-          </div>
+            <div
+              className="memo-field"
+              data-field={key}
+              {...(key === 'change' && { id: 'review-evidence', ref: reviewEvidence })}
+            >
+              <label>
+                <Tag icon={key}>{label}</Tag>
+                <textarea
+                  rows={1}
+                  placeholder={example}
+                  value={draft[key] ?? ''}
+                  onChange={(event) => write(key, event.target.value)}
+                />
+              </label>
+              {factList(key)}
+              {key === 'change' && reviewFacts.length > 0 && (
+                <div className="memo-review-evidence">
+                  <p className="text-accent-inverse">후기에서 본 운영 근거</p>
+                  {factList('change', reviewFacts)}
+                </div>
+              )}
+            </div>
+          </Fragment>
         ))}
         <div className="memo-end">
           {erased && isEmpty(draft) ? (
