@@ -7,9 +7,6 @@ import { Choices, Loaded, Select } from '../components'
 import { FestivalTable } from '../FestivalTable'
 import { OpinionForm, useOpinion } from '../opinion/OpinionForm'
 import { CATEGORIES, CITIES } from '../options'
-import { CutNote } from '../plan/CutNote'
-import { ReadKey } from '../plan/ReadKey'
-import { isEstimated } from '../plan/scale'
 import { ComparePaper } from '../report/ComparePaper'
 
 /** 예산 담당자의 시작 화면. 한 시의 축제를 나란히 놓고 본 뒤 축제마다 검토서를 연다. */
@@ -74,11 +71,7 @@ export function Budget() {
               <Findings rows={rows} sum={sum} city={city} chance={chance} />
               <section>
                 <h2>축제마다 결산과 효과를 견줘 보세요</h2>
-                <p>최근 결산이 큰 순서입니다. 축제 이름을 누르면 예산 검토서가 열립니다.</p>
-                <ReadKey />
-                <p className="note">
-                  <CutNote items={rows.map((row) => row.latest).filter(isEstimated)} />
-                </p>
+                <p>최근 결산이 큰 순서입니다. 이름을 누르면 해마다의 결산과 추정 범위까지 검토서에서 볼 수 있습니다.</p>
                 <CompareList rows={rows} />
               </section>
               <OpinionForm title="검토 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="비교표 PDF로 저장" />

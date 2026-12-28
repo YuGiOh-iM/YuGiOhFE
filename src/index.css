@@ -533,33 +533,30 @@ button.open { border: 0; cursor: pointer; }
 
 /* ---- 예산 검토: 한 시의 축제를 나란히 ---- */
 .compare { margin: 0; padding: 0; list-style: none; }
-.compare-head { margin: 24px 0 8px; font-size: 14px; color: var(--muted); }
-.compare-head > :nth-child(4) { grid-column: span 2; }
-.compare-head > :last-child { text-align: right; }
-.compare-head, .compare li { display: grid; grid-template-columns: minmax(0, 1.9fr) 148px 132px minmax(0, 1fr) 124px 100px; gap: 4px 20px; }
-.compare li { align-items: center; min-height: 104px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.compare-head { margin: 28px 0 10px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.compare-head, .compare li { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.25fr) 104px; gap: 4px 40px; }
+.compare li { align-items: center; min-height: 88px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .compare small { display: block; font-size: 14px; color: var(--muted); }
-.compare-name { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 12px; align-items: center; }
+.compare-name { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: center; }
+.compare-name > span { min-width: 0; overflow-wrap: anywhere; }
 .compare-photo { display: grid; place-items: center; overflow: hidden; aspect-ratio: 1; border-radius: 10px; background: #f6ecd9; }
 .compare-photo > img { width: 100%; height: 100%; object-fit: cover; }
 .compare-photo > :not(img) { width: 60%; height: 60%; }
 .compare-name a { font-weight: 700; font-size: 17px; letter-spacing: -0.03em; line-height: 1.4; color: var(--ink); text-decoration-color: var(--bar); }
-.compare .compare-budget strong { font-size: 23px; letter-spacing: -0.04em; }
-.compare .compare-lift strong { font-size: 19px; letter-spacing: -0.03em; }
-.compare-none { grid-column: span 2; color: var(--muted); font-size: 15px; }
-.compare .badge { justify-self: end; }
-/* 띄어쓰기 없는 긴 축제 이름이 옆 칸을 덮지 않게 한다 */
-.compare-name > span { min-width: 0; overflow-wrap: anywhere; }
-@media screen and (min-width: 821px) and (max-width: 1100px) {
-  .compare-head, .compare li { grid-template-columns: minmax(0, 1.7fr) 130px 114px minmax(0, 1fr) 126px 94px; column-gap: 12px; }
-}
-.year-bars { display: flex; gap: 2px; }
-.year-bars a { display: grid; gap: 4px; justify-items: center; width: 32px; color: var(--muted); font-size: 13px; line-height: 1.2; text-decoration: none; }
-.year-bars a:hover { color: var(--ink); text-decoration: underline; }
-.year-bars a > span { display: flex; align-items: flex-end; width: 22px; height: 48px; border-bottom: 1px solid #b5acac; }
-.year-bars i { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--bar); }
-.year-bars a:last-child { color: var(--ink); font-weight: 600; }
-.year-bars a:last-child i { background: var(--green); }
+.compare .badge { grid-column: 4; justify-self: end; }
+/* 숫자는 왼쪽에 줄을 맞추고, 막대는 그 옆에서 같은 자리부터 시작한다 */
+.compare-budget, .compare-lift { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; }
+.compare strong { font-size: 19px; letter-spacing: -0.035em; white-space: nowrap; }
+.compare-budget i { display: block; height: 18px; min-width: 3px; border-radius: 0 5px 5px 0; background: #c9b9a4; }
+.compare-lift { grid-template-columns: 72px minmax(0, 1fr); }
+.compare-lift > span { position: relative; height: 34px; }
+.compare-lift :is(s, i) { position: absolute; }
+.compare-lift s { top: 0; bottom: 0; border-left: 2px solid #b5acac; translate: -1px; }
+.compare-lift i { top: 8px; height: 18px; min-width: 3px; border-radius: 4px; background: var(--green); }
+.compare-none { color: var(--muted); font-size: 15px; }
+.compare-lift[data-status='감소 추정'] i { background: var(--red); }
+.compare-lift[data-status='효과 불분명'] i { background: #ecd3b1; }
+.compare-lift[data-status='효과 불분명'] strong { color: var(--muted); font-weight: 600; }
 .more { width: 100%; min-height: 48px; margin-top: 20px; font-weight: 600; cursor: pointer; }
 .more:hover { background: var(--snow); }
 .all-years summary { min-height: 32px; font-weight: 600; cursor: pointer; }
@@ -902,15 +899,17 @@ button.open { border: 0; cursor: pointer; }
   .chooser-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
   .compare-head { display: none; }
   .compare { margin-top: 16px; }
-  .compare li { grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; padding: 20px 0; }
+  .compare li { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 18px 0; }
   .compare-name { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
+  .compare .badge { grid-area: 1 / 2; }
+  .compare-budget, .compare-lift { grid-column: 1 / -1; grid-template-columns: 30px 78px minmax(0, 1fr); gap: 10px; }
+  .compare :is(.compare-budget, .compare-lift)::before { content: '결산'; color: var(--muted); font-size: 14px; }
+  .compare .compare-lift::before { content: '매출'; }
+  .compare-none { display: none; }
+  .compare-lift > span { height: 24px; }
+  .compare-lift i { top: 4px; height: 16px; }
   .compare-name a { font-size: 16px; }
   .compare small { font-size: 13px; }
-  .compare .badge { grid-area: 1 / 2; }
-  .compare .year-bars { grid-area: 2 / 2; justify-self: end; }
-  .compare .lift-plot { grid-column: 1; }
-  .compare-lift { text-align: right; }
-  .compare-none { grid-column: 1 / -1; }
 }
 
 @media print {
@@ -974,7 +973,6 @@ button.open { border: 0; cursor: pointer; }
   .compare-budget strong[data-none] { color: var(--muted); font-size: 17px; font-weight: 600; }
   .stage .board .sheet:not(.chalk) section:not(.next-step, :has(> h2)) { margin-top: 32px; border: 3px solid #ffd873; border-radius: 18px; }
   .stage .board .sheet:not(.chalk) section:not(.next-step, :has(> h2))::after { display: none; }
-  .budget p:empty { display: none; }
   /* 위쪽 글, 버튼, 선, 결론 사이를 같은 간격으로 둔다 */
   .stage .board .sheet:not(.chalk) > .hero { padding-bottom: 0; }
   .budget .conditions { margin-top: 28px; }
