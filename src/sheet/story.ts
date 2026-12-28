@@ -10,22 +10,25 @@ const BASE = 100
 const NEAR = 0.05
 const SMALL = 0.01
 
-/** 축제가 없었다면 100만 원 팔렸을 것으로 놓고 견준 값(만 원). 실제 매출액은 공개하지 않아 비율만 바꿔 쓴다. */
+/** 축제가 없었을 때의 매출을 100으로 놓고 견준 값. 막대 길이에만 쓴다. */
 export const amounts = ({ naive_pct, lift_pct }: { naive_pct?: number; lift_pct: number }) => ({
   before: naive_pct === undefined ? null : (BASE * (1 + lift_pct)) / (1 + naive_pct),
   without: BASE,
   real: BASE * (1 + lift_pct),
 })
 
-export const won = (value: number) => `${Math.round(value)}만 원`
+/** 축제가 없었을 때보다 얼마나 많고 적은지. 실제 매출액으로 읽히지 않게 금액으로 쓰지 않는다. */
+export function gap(value: number) {
+  const diff = Math.round(value - BASE)
+  if (diff === 0) return '비슷함'
+  return `${Math.abs(diff)}% ${diff > 0 ? '많음' : '적음'}`
+}
 
-/** 비율을 처음 보는 사람도 크기를 떠올릴 수 있게 금액으로 바꿔 말한다. */
+/** 비율 옆에 붙여 크기를 어떻게 읽을지 말한다. */
 export function effectLine(result: Pick<Compared, 'lift_pct' | 'status'>) {
-  const real = Math.round(amounts(result).real)
-  const sold = `축제가 없었다면 100만 원 팔렸을 곳에서 ${real}만 원이 팔린 셈`
-  if (result.status === '공개') return `${sold}입니다.`
-  if (real === BASE) return '축제가 없었을 때와 거의 같게 팔린 셈입니다.'
-  return `${sold}이지만, 이 정도 차이는 축제가 없어도 생길 수 있습니다.`
+  if (result.status === '공개') return `축제가 없었을 때의 ${(1 + result.lift_pct).toFixed(2)}배가 팔린 것으로 추정됩니다.`
+  if (Math.round(amounts(result).real) === BASE) return '축제가 없었을 때와 거의 같게 팔렸습니다.'
+  return '이 정도 차이는 축제가 없어도 생길 수 있습니다.'
 }
 
 /** 직전 7일과 견준 숫자와 축제 효과가 왜 다른지 */

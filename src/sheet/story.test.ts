@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest'
 import type { CompositionItem, FestivalItem } from '../api/client'
-import { amounts, beforeReason, effectLine, grown, won, yearLine } from './story'
+import { amounts, beforeReason, effectLine, gap, grown, yearLine } from './story'
 
-test('축제가 없었을 때를 100만 원으로 놓고 직전 7일과 실제 매출을 맞춘다', () => {
+test('직전 7일과 실제 매출을 축제가 없었을 때와 견줘 말한다', () => {
   const { before, real } = amounts({ naive_pct: 0.5, lift_pct: 0.2 })
-  expect([won(before!), won(real)]).toEqual(['80만 원', '120만 원'])
+  expect([gap(before!), gap(real), gap(100.2)]).toEqual(['20% 적음', '20% 많음', '비슷함'])
 })
 
 test('판정이 분명하지 않으면 늘었다고 말하지 않는다', () => {
-  expect(effectLine({ lift_pct: 0.239, status: '공개' })).toContain('124만 원이 팔린 셈입니다')
+  expect(effectLine({ lift_pct: 0.239, status: '공개' })).toContain('1.24배가 팔린')
   expect(effectLine({ lift_pct: 0.057, status: '효과 불분명' })).toContain('축제가 없어도 생길 수 있습니다')
   expect(effectLine({ lift_pct: 0.003, status: '효과 불분명' })).toContain('거의 같게')
 })

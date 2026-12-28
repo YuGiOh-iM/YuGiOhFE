@@ -40,8 +40,8 @@ export function SheetPaper({ detail, years, change, opinion }: Props) {
             {festival.status_reason && <p>사유: {festival.status_reason}</p>}
             {total && (
               <p>
-                {effectLine(total)} 매출이 <b>{pct(total.lift_pct)}</b> 달라진 것으로, 실제 값은{' '}
-                {interval(total.lift_low, total.lift_high)} 사이에 있을 것으로 봅니다(90% 구간). 금액은 실제 매출액이 아니라 비율을 바꾼 값입니다.
+                매출 차이는 <b>{pct(total.lift_pct)}</b>이고, 실제 값은{' '}
+                {interval(total.lift_low, total.lift_high)} 사이에 있을 것으로 봅니다(90% 구간). {effectLine(total)}
               </p>
             )}
           </div>

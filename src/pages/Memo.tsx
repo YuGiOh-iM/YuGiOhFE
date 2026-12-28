@@ -208,7 +208,7 @@ function MemoFor({ from }: { from: string | null }) {
             )
           }}
         </Loaded>
-        <p className="note">실제 매출액은 공개하지 않아, 축제가 없었다면 100만 원 팔렸을 것으로 놓고 바꿨습니다. 지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다.</p>
+        <p className="note">막대는 축제가 없었을 때의 매출을 기준으로 견준 비율입니다. 지난 축제의 추정 결과이며, 새 축제의 매출을 예측한 값이 아닙니다.</p>
       </section>
       <OpinionForm title="협의 의견을 남기세요" opinion={opinion} onChange={setOpinion} save="기획 메모 PDF로 저장" />
     </article>
