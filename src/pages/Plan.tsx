@@ -101,7 +101,7 @@ export function Plan() {
               {picked.map((item) => (
                 <li key={item.event_id}>
                   <button type="button" onClick={() => pick(item.event_id)}>
-                    {item.name} {item.year} <span aria-hidden="true">×</span>
+                    {item.name} <span className="reference-year">{item.year}년</span> <span aria-hidden="true">×</span>
                     <span className="unseen">빼기</span>
                   </button>
                 </li>

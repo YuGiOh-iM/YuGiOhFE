@@ -34,8 +34,9 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
                 <span className="chooser-photo">
                   {photo ? <img src={thumbSrc(photo)} alt="" loading="lazy" /> : <Ornament date={latest.start} />}
                 </span>
-                <b>
-                  {latest.name} {latest.year}
+                <b className="reference-title">
+                  <span>{latest.name}</span>
+                  <span className="reference-year">{latest.year}년</span>
                 </b>
                 <small>
                   {latest.city}시{years.length > 1 && ` · 조건이 맞는 해 ${held(years)}`}
@@ -75,7 +76,10 @@ export function ReferenceRows({ items, from, picks, onPick }: Props) {
         {items.map((item) => (
           <li key={item.event_id} className="case-row" data-picked={picks.includes(item.event_id) || undefined}>
             <div className="case-title">
-              <Link to={festivalPath(item.event_id)} state={IN_PLAN}>{item.name} {item.year}</Link>
+              <Link className="reference-title" to={festivalPath(item.event_id)} state={IN_PLAN}>
+                <span className="reference-name">{item.name}</span>
+                <span className="reference-year">{item.year}년</span>
+              </Link>
               <small>{item.city}시 · {caseConditions(item)}</small>
             </div>
             <div className="case-budget">

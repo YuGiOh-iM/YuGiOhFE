@@ -1080,7 +1080,10 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .case-list { margin: 0; padding: 0; list-style: none; }
   .case-row { padding-block: 12px; border-top: 1px solid var(--case-line); }
   .case-row[data-picked] { border-radius: 8px; background: #e7f0e6; }
-  .case-title a { display: inline-block; color: var(--pine); font-size: 17px; font-weight: 750; }
+  .reference-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; }
+  .reference-year { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--accent-surface); color: var(--accent-ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.5; white-space: nowrap; }
+  .case-title a { color: var(--pine); font-size: 17px; font-weight: 750; text-decoration: none; }
+  .case-title .reference-name { text-decoration: underline; text-underline-offset: 3px; }
   .case-title small, .case-effect small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
   .case-budget > span:not(.case-field) { color: var(--muted); }
   .case-budget strong, .case-effect strong { font-size: 17px; white-space: nowrap; }
