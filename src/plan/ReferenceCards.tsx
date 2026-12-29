@@ -57,7 +57,7 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
       </ul>
       {!all && groups.length > FIRST && (
         <button type="button" className="more" onClick={() => setAll(true)}>
-          {groups.length}개 모두 보기
+          {groups.length}건 모두 보기
         </button>
       )}
     </>

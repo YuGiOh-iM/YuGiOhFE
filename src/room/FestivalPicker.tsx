@@ -61,7 +61,7 @@ export function FestivalPicker({ cities, groups, city, query, picked, onCity, on
         <p className="count" aria-live="polite">
           {groups.length ? (
             <>
-              축제 {groups.length}개 <small>가장 최근 해의 결과</small>
+              축제 {groups.length}건 <small>가장 최근 해의 결과</small>
             </>
           ) : (
             '맞는 축제가 없습니다. 수원처럼 시 이름으로도 찾을 수 있습니다.'

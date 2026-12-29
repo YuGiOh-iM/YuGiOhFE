@@ -58,7 +58,7 @@ export function FestivalChooser({ items }: { items: FestivalItem[] }) {
         onChange={chooseCity}
       />
       <p className="chooser-count" aria-live="polite">
-        {groups.length ? `지난 축제 ${groups.length}개` : '맞는 축제가 없습니다. 수원처럼 시 이름으로도 찾을 수 있습니다.'}
+        {groups.length ? `지난 축제 ${groups.length}건` : '맞는 축제가 없습니다. 수원처럼 시 이름으로도 찾을 수 있습니다.'}
       </p>
       <ul className="chooser-cards">
         {groups.map((group) => {

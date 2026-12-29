@@ -6,20 +6,20 @@ import { StepBars } from './StepBars'
 
 const KINDS = ['증가 추정', '감소 추정', '효과 불분명'] as const
 
-/** 매출이 얼마나 달라졌는지 구간마다 축제가 몇 개인지 막대로 견준다. 판정이 분명한 축제만 진하게 칠한다. */
+/** 매출이 얼마나 달라졌는지 구간마다 축제가 몇 건인지 막대로 견준다. 판정이 분명한 축제만 진하게 칠한다. */
 export function LiftSteps({ items }: { items: FestivalItem[] }) {
   const estimated = items.filter(isEstimated)
   const count = (found: FestivalItem[], kind: string) => found.filter((item) => statusLabel(item.status, item.lift_pct) === kind).length
   return (
     <>
       <p className="step-answer">
-        축제 {estimated.length}개 중 {count(estimated, '증가 추정')}개 증가 추정
+        축제 {estimated.length}건 중 {count(estimated, '증가 추정')}건 증가 추정
       </p>
       <p className="step-key">
         {KINDS.map((kind) => (
           <span key={kind}>
             <i data-tone={kind} />
-            {kind} {count(estimated, kind)}개
+            {kind} {count(estimated, kind)}건
           </span>
         ))}
       </p>
