@@ -26,8 +26,8 @@ export function ComparePaper({ city, category, period, rows, sum, chance, opinio
       kind="축제 예산 비교표"
       title={city ? `${city}시 축제 결산과 카드 매출 변화` : '축제 결산과 카드 매출 변화'}
       facts={[
-        ['비교한 해', `${periodLabel(period)} · 축제 ${sum.count}개`],
-        ['공시 결산 합계', `${budget(sum.total)}${sum.total !== null && sum.unknown > 0 ? ` (공시 없는 축제 ${sum.unknown}개 제외)` : ''}`],
+        ['비교한 해', `${periodLabel(period)} · 축제 ${sum.count}건`],
+        ['공시 결산 합계', `${budget(sum.total)}${sum.total !== null && sum.unknown > 0 ? ` (공시 없는 축제 ${sum.unknown}건 제외)` : ''}`],
         ['효과를 본 매출', category ? `${category} 업종` : '모든 업종'],
         ['판정', `증가 ${sum.up}, 감소 ${sum.down}, 불분명 ${sum.unclear}, 판정 안 함 ${sum.unjudged}`],
       ]}

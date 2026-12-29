@@ -46,7 +46,7 @@ function Averages({ data: { models, events, test_count } }: { data: ModelCompari
     <section>
       <h2>{subject(closest(models).name)} 가장 정확했습니다</h2>
       <p>
-        해마다 따로 센 축제 {events.length}개의 날짜로 모두 {test_count.toLocaleString()}번 시험했습니다. 막대는 열 번 가운데 아홉 번의 오차가 들어간
+        해마다 따로 센 축제 {events.length}건의 날짜로 모두 {test_count.toLocaleString()}번 시험했습니다. 막대는 열 번 가운데 아홉 번의 오차가 들어간
         범위이고, 짧을수록 정확합니다.
       </p>
       <p className="error-axis" aria-hidden="true">
@@ -59,8 +59,8 @@ function Averages({ data: { models, events, test_count } }: { data: ModelCompari
             <b>{model.name}</b>
             <ErrorBar order={order} range={model} limit={limit} />
             <p>
-              {model.description} 하루 매출은 평균 {(model.daily_error * 100).toFixed(1)}% 빗나갔고, 축제 {events.length}개 가운데{' '}
-              {model.best_count}개에서 가장 정확했습니다.
+              {model.description} 하루 매출은 평균 {(model.daily_error * 100).toFixed(1)}% 빗나갔고, 축제 {events.length}건 가운데{' '}
+              {model.best_count}건에서 가장 정확했습니다.
             </p>
           </li>
         ))}
@@ -119,7 +119,7 @@ function Events({ data: { models, events } }: { data: ModelComparison }) {
       </ul>
       {found.length > shown.length && (
         <button type="button" onClick={() => setAll(true)}>
-          나머지 축제 {found.length - shown.length}개 보기
+          나머지 축제 {found.length - shown.length}건 보기
         </button>
       )}
     </section>

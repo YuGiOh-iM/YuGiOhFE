@@ -23,23 +23,23 @@ export function Findings({ rows, sum, city, period, chance, category, budgetSear
   const sales = category ? `${category} 업종 매출` : '카드 매출'
   const up = rows.map((row) => row.item).filter(isEstimated).filter((item) => item.status === '공개' && item.lift_pct > 0)
   const others = [
-    sum.down > 0 && `감소 추정 ${sum.down}개`,
-    sum.unclear > 0 && `효과 불분명 ${sum.unclear}개`,
-    sum.unjudged > 0 && `판정 안 함 ${sum.unjudged}개`,
+    sum.down > 0 && `감소 추정 ${sum.down}건`,
+    sum.unclear > 0 && `효과 불분명 ${sum.unclear}건`,
+    sum.unjudged > 0 && `판정 안 함 ${sum.unjudged}건`,
   ].filter(Boolean)
 
   return (
     <div className="findings budget-findings" aria-live="polite">
       <p className="findings-scope">
-        {city ? `${city}시` : '전체 시'} · {periodLabel(period)} · 축제 {sum.count}개{period === 'all' && ' (해마다 따로 셈)'}
+        {city ? `${city}시` : '전체 시'} · {periodLabel(period)} · 축제 {sum.count}건{period === 'all' && ' (해마다 따로 셈)'}
       </p>
       <p className="findings-main">
-        {sales} 증가 추정 <strong>{sum.up}개</strong>
+        {sales} 증가 추정 <strong>{sum.up}건</strong>
       </p>
       {others.length > 0 && <p>{others.join(' · ')}</p>}
       <p>
         {sum.total === null ? '결산이 공개된 축제가 없습니다.' : (
-          <>결산이 공개된 축제 {sum.count - sum.unknown}개의 결산을 더하면 <b>{budget(sum.total).replace(' ', '\u00a0')}</b>입니다.</>
+          <>결산이 공개된 축제 {sum.count - sum.unknown}건의 결산을 더하면 <b>{budget(sum.total).replace(' ', '\u00a0')}</b>입니다.</>
         )}
         {sum.unclear > 0 && ' 효과 불분명은 늘었는지 줄었는지 판단하기 어렵다는 뜻입니다.'}
       </p>

@@ -28,10 +28,10 @@ export function SimilarResults({ data: { items, count }, from, picks, onPick }: 
       <div className="similar-heading">
         <h2 id="similar-result-title">조건에 맞는 지난 축제</h2>
         <p className="similar-count" aria-live="polite">
-          <strong>축제 {count}개</strong> · <span className="text-accent-inverse">그중 결산이 공개된 축제 {spent.length}개</span>
+          <strong>축제 {count}건</strong> · <span className="text-accent-inverse">그중 결산이 공개된 축제 {spent.length}건</span>
         </p>
         {repeats && (
-          <p className="similar-years">같은 축제가 2023년과 2024년에 열렸으면 2개로 셉니다.</p>
+          <p className="similar-years">같은 축제가 2023년과 2024년에 열렸으면 2건으로 셉니다.</p>
         )}
       </div>
       {count <= MAX_ROWS ? (
@@ -94,7 +94,7 @@ function SampleValues({ rows, empty }: { rows: Sample[]; empty: string }) {
   if (rows.length === 0) return <p className="sample-note">{empty}</p>
   return (
     <>
-      <p className="sample-note">값이 있는 축제 {rows.length}개입니다.</p>
+      <p className="sample-note">값이 있는 축제 {rows.length}건입니다.</p>
       <dl className="sample-values">
         {rows.map(({ id, name, year, value, range }) => (
           <div key={id}>
