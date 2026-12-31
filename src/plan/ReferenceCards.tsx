@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { BudgetCell, LiftCell } from '../budget/cells'
-import { StatusBadge, YearLabel } from '../components'
+import { FestivalName, StatusBadge, YearLabel } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../festivalPath'
 import { budget, interval } from '../format'
@@ -37,7 +37,7 @@ export function ReferenceCards({ items, from, picks, onPick }: Props) {
                   {photo ? <img src={thumbSrc(photo)} alt="" loading="lazy" /> : <Ornament date={latest.start} />}
                 </span>
                 <b className="reference-title">
-                  <span>{latest.name}</span>
+                  <span><FestivalName name={latest.name} /></span>
                   <YearLabel year={latest.year} />
                 </b>
                 <small>

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import type { FestivalItem } from '../api/client'
 import { useFestival } from '../api/queries'
-import { Held, Loaded, StatusBadge, YearLabel } from '../components'
+import { FestivalName, Held, Loaded, StatusBadge, YearLabel } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../festivalPath'
 import { budget } from '../format'
@@ -49,7 +49,7 @@ export function FestivalLetter({ festival, years, onPick, onStep, onClose }: Pro
       </button>
       <div className="letter-body" ref={body}>
         <h2 ref={heading} tabIndex={-1}>
-          {festival.name} <YearLabel year={festival.year} />
+          <FestivalName name={festival.name} /> <YearLabel year={festival.year} />
         </h2>
         <p className="letter-when">
           {festival.city}시 {festival.main_dong_name ?? '(동 모름)'}, <Held festival={festival} />
