@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
-import { StatusBadge } from '../components'
+import { FestivalName, StatusBadge } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { PHOTOS, thumbSrc } from '../photo/photos'
 import { type FestivalGroup, groupKey, held } from './search'
@@ -25,6 +25,13 @@ export function FestivalPicker({ cities, groups, city, query, picked, onCity, on
   useEffect(() => {
     if (picked) list.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
   }, [picked])
+  // 휴대폰에서는 시 단추가 옆으로 넘어가므로, 고른 시가 가운데 보이게 한다.
+  const cityRow = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = cityRow.current
+    const button = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (row && button) row.scrollLeft += button.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - button.clientWidth) / 2
+  }, [city])
   return (
     <div className="picker">
       <form
@@ -50,7 +57,7 @@ export function FestivalPicker({ cities, groups, city, query, picked, onCity, on
         <Link to={city ? `/budget?city=${encodeURIComponent(city)}` : '/budget'}>축제 예산 비교</Link>
         <Link to={city ? `/plan?city=${encodeURIComponent(city)}` : '/plan'}>축제 기획 시작</Link>
       </div>
-      <div className="cities" role="group" aria-label="시로 골라 보기">
+      <div className="cities" ref={cityRow} role="group" aria-label="시로 골라 보기">
         {['', ...cities].map((name) => (
           <button key={name} type="button" aria-pressed={name === city} onClick={() => onCity(name)}>
             {name || '전체'}
@@ -85,7 +92,7 @@ export function FestivalPicker({ cities, groups, city, query, picked, onCity, on
                   <span className="hung">
                     {photo ? <img className="thumb" src={thumbSrc(photo)} alt="" /> : <Ornament date={latest.start} />}
                   </span>
-                  <b>{name}</b>
+                  <b><FestivalName name={name} /></b>
                   <small>
                     {group.city}시, {held(years)}
                   </small>

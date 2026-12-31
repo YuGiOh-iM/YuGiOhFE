@@ -1,5 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Status } from './api/client'
 import { ApiError } from './api/queries'
@@ -18,7 +18,7 @@ export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; child
           축제 목록 보기
         </Link>
       ) : (
-        <button type="button" onClick={() => query.refetch()}>
+        <button type="button" className="open" onClick={() => query.refetch()}>
           다시 불러오기
         </button>
       )}
@@ -32,11 +32,25 @@ function errorMessage(status: number | null) {
   return '결과를 불러오지 못했습니다. 잠시 뒤에 다시 불러와 주세요.'
 }
 
-/** 축제가 열린 날. 좁은 화면에서 날짜 가운데가 끊기지 않게 한다. */
+/** 이보다 짧은 이름은 휴대폰의 좁은 칸에서도 한 줄에 들어간다. */
+const LONG_NAME = 9
+
+/** 붙여 쓴 긴 축제 이름이 좁은 칸에서 '페/스티벌'처럼 낱말 가운데서 끊기지 않게, 끊어도 되는 자리를 알려 준다. */
+export function FestivalName({ name }: { name: string }) {
+  if (name.length < LONG_NAME) return name
+  return name.split(/(?<=[^ ])(?=애니메이션|판타스틱|페스티벌|영화제|박람회|과학축제|스포츠제전|거리극축제)/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ))
+}
+
+/** 축제가 열린 날. 좁은 화면에서도 날짜 하나의 가운데는 끊기지 않게 한다. */
 export function Held({ festival: { start, end, days } }: { festival: { start: string; end: string; days: number } }) {
   return (
     <span className="date">
-      {start} ~ {end} ({days}일)
+      <span>{start} ~</span> <span>{end} ({days}일)</span>
     </span>
   )
 }

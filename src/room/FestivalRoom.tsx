@@ -66,7 +66,7 @@ export function FestivalRoom({ groups, state, hold, ...on }: Props) {
 
   return (
     <div className={scene ? 'room ready' : 'room'} ref={root}>
-      {failed && <p className="room-failed">이 컴퓨터에서는 트리를 그릴 수 없습니다. 목록에서 축제를 골라 주세요.</p>}
+      {failed && <p className="room-failed">이 기기에서는 트리를 그릴 수 없습니다. 목록에서 축제를 골라 주세요.</p>}
       {!scene && !failed && (
         <p className="room-wait" aria-hidden="true">
           트리를 꾸미는 중입니다

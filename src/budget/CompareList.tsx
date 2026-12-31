@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { StatusBadge, YearLabel } from '../components'
+import { FestivalName, StatusBadge, YearLabel } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../festivalPath'
 import { PHOTOS, thumbSrc } from '../photo/photos'
@@ -29,7 +29,7 @@ export function CompareList({ rows, category, budgetSearch }: { rows: FestivalRo
                 {PHOTOS[name] ? <img src={thumbSrc(PHOTOS[name])} alt="" loading="lazy" /> : <Ornament date={item.start} />}
               </span>
               <span>
-                <Link to={festivalPath(item.event_id)} state={{ budgetSearch }}>{name}</Link>
+                <Link to={festivalPath(item.event_id)} state={{ budgetSearch }}><FestivalName name={name} /></Link>
                 <small>
                   {city}시 <YearLabel year={item.year} />
                 </small>

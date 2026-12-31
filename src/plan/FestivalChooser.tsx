@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { FestivalItem } from '../api/client'
-import { Choices } from '../components'
+import { Choices, FestivalName } from '../components'
 import { Ornament } from '../decor/Ornament'
 import { festivalPath } from '../festivalPath'
 import { PHOTOS, thumbSrc } from '../photo/photos'
@@ -70,7 +70,7 @@ export function FestivalChooser({ items }: { items: FestivalItem[] }) {
               <span className="chooser-photo">
                 {photo ? <img src={thumbSrc(photo)} alt="" loading="lazy" /> : <Ornament date={group.latest.start} />}
               </span>
-              <b>{group.name}</b>
+              <b><FestivalName name={group.name} /></b>
               <small>
                 {group.city}시, {held(group.years)}
               </small>
