@@ -4,7 +4,7 @@ import { intoSteps, LIFT_STEPS } from './groups'
 import { isEstimated } from './scale'
 import { StepBars } from './StepBars'
 
-const KINDS = ['증가 추정', '감소 추정', '효과 불분명'] as const
+const KINDS = ['매출 증가', '매출 감소', '판단 보류'] as const
 
 /** 매출이 얼마나 달라졌는지 구간마다 축제가 몇 건인지 막대로 견준다. 판정이 분명한 축제만 진하게 칠한다. */
 export function LiftSteps({ items }: { items: FestivalItem[] }) {
@@ -13,7 +13,7 @@ export function LiftSteps({ items }: { items: FestivalItem[] }) {
   return (
     <>
       <p className="step-answer">
-        축제 {estimated.length}건 중 {count(estimated, '증가 추정')}건 증가 추정
+        축제 {estimated.length}건 중 {count(estimated, '매출 증가')}건 매출 증가
       </p>
       <p className="step-key">
         {KINDS.map((kind) => (

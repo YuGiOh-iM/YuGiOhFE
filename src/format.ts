@@ -32,7 +32,7 @@ export const budget = (mwon: number | null) => (mwon === null ? '공시 없음' 
 export function expectedChance(chance: number, analyzed?: number) {
   const scope = analyzed === undefined ? '분석한 모든 축제' : `분석한 축제 ${analyzed}건`
   const count = chance < 1 ? '1건 미만이' : `약 ${Math.round(chance)}건이`
-  return `모든 축제에 매출 효과가 없다고 가정하면, ${scope} 중 평균 ${count} 우연히 증가나 감소로 판정될 것으로 예상됩니다.`
+  return `모든 축제에 매출 효과가 없다고 가정하면, ${scope} 중 평균 ${count} 우연히 매출 증가나 매출 감소로 판정될 것으로 예상됩니다.`
 }
 
 /** 2025-09-26 → 9월 26일 */
