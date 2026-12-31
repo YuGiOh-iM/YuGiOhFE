@@ -29,7 +29,7 @@ export function ComparePaper({ city, category, period, rows, sum, chance, opinio
         ['비교한 해', `${periodLabel(period)} · 축제 ${sum.count}건`],
         ['공시 결산 합계', `${budget(sum.total)}${sum.total !== null && sum.unknown > 0 ? ` (공시 없는 축제 ${sum.unknown}건 제외)` : ''}`],
         ['효과를 본 매출', category ? `${category} 업종` : '모든 업종'],
-        ['판정', `증가 ${sum.up}, 감소 ${sum.down}, 불분명 ${sum.unclear}, 판정 안 함 ${sum.unjudged}`],
+        ['판정', `매출 증가 ${sum.up}, 매출 감소 ${sum.down}, 판단 보류 ${sum.unclear}, 판정 안 함 ${sum.unjudged}`],
       ]}
     >
       <Part title="축제별 결산과 카드 매출 추정">
@@ -111,7 +111,7 @@ export function ComparePaper({ city, category, period, rows, sum, chance, opinio
 
       <Part title="읽을 때 주의할 것">
         <ul className="paper-dots">
-          <li>효과 불분명은 효과가 없다는 뜻이 아닙니다.</li>
+          <li>판단 보류는 효과가 없다는 뜻이 아닙니다.</li>
           {chance !== undefined && !category && <li>{expectedChance(chance)}</li>}
           <li>예산을 정하기 전에 축제마다 예산 검토서에서 겹친 행사와 공휴일을 확인하세요.</li>
         </ul>

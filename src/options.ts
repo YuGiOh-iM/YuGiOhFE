@@ -4,17 +4,17 @@ export const CITIES = ['광명', '부천', '수원', '시흥', '안산', '안양
 /** 전체 매출 말고 효과를 따로 고를 수 있는 업종. 비우면 예산 검토에서 선택 칸이 나오지 않는다. */
 export const CATEGORIES: string[] = ['음식']
 
-/** 판정의 짧은 이름. `공개`는 결과를 써도 된다는 내부 이름이라 화면에는 방향을 쓴다. */
+/** 판정의 짧은 이름. `공개`는 결과를 써도 된다는 내부 이름이라 화면에는 방향을 쓰고, `효과 불분명`은 효과가 없다는 뜻으로 읽히지 않게 판단 보류라고 쓴다. */
 export function statusLabel(status: Status | null, lift: number | null) {
   switch (status) {
     case '공개':
-      return lift !== null && lift < 0 ? '감소 추정' : '증가 추정'
+      return lift !== null && lift < 0 ? '매출 감소' : '매출 증가'
     case '검증 부족':
       return '자료 부족'
     case '장기':
       return '판정 안 함'
     case '효과 불분명':
-      return '효과 불분명'
+      return '판단 보류'
     case null:
       return '분석 전'
   }

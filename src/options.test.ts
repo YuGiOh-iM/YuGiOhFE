@@ -7,8 +7,9 @@ test('공개 판정은 순증률의 방향에 맞춰 쓴다', () => {
 })
 
 test('공개된 축제는 방향을 이름으로 쓴다', () => {
-  expect(statusLabel('공개', 0.1)).toBe('증가 추정')
-  expect(statusLabel('공개', -0.1)).toBe('감소 추정')
+  expect(statusLabel('공개', 0.1)).toBe('매출 증가')
+  expect(statusLabel('공개', -0.1)).toBe('매출 감소')
+  expect(statusLabel('효과 불분명', 0.1)).toBe('판단 보류')
   expect(statusLabel(null, null)).toBe('분석 전')
 })
 

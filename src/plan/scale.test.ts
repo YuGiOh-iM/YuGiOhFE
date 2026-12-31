@@ -13,5 +13,5 @@ test('줄어든 축제가 있으면 0%의 왼쪽까지 축에 넣는다', () => 
 test('추정한 축제를 판정마다 센다', () => {
   const lift = (status: string, value: number) => ({ status, lift_pct: value, lift_low: value, lift_high: value })
   const items = [lift('공개', 0.1), lift('공개', -0.1), lift('효과 불분명', 0.1), { status: '장기', lift_pct: null }]
-  expect(tally(items as FestivalItem[])).toBe('증가 1, 감소 1, 불분명 1')
+  expect(tally(items as FestivalItem[])).toBe('매출 증가 1, 매출 감소 1, 판단 보류 1')
 })

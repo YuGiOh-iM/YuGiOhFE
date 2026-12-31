@@ -7,7 +7,7 @@ type Props = {
   status?: string
 }
 
-/** 0%에서 시작하는 매출 변화 막대. 효과 불분명은 연하게 칠한다. 숫자를 옆에 함께 쓰므로 그림은 읽지 않게 한다. */
+/** 0%에서 시작하는 매출 변화 막대. 판단 보류는 연하게 칠한다. 숫자를 옆에 함께 쓰므로 그림은 읽지 않게 한다. */
 export function LiftBar({ lift, range: { low, span }, status }: Props) {
   const part = (value: number) => `${(value / span) * 100}%`
   return (

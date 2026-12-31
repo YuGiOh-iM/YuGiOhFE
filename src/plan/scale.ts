@@ -28,5 +28,5 @@ export function tally(items: FestivalItem[]) {
   const estimated = items.filter(isEstimated)
   const confirmed = estimated.filter((item) => item.status === '공개')
   const down = confirmed.filter((item) => item.lift_pct < 0).length
-  return `증가 ${confirmed.length - down}, 감소 ${down}, 불분명 ${estimated.length - confirmed.length}`
+  return `매출 증가 ${confirmed.length - down}, 매출 감소 ${down}, 판단 보류 ${estimated.length - confirmed.length}`
 }

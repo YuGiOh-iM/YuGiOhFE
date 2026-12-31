@@ -34,7 +34,7 @@ type Source = {
   detail: FestivalDetail
   /** 같은 축제의 모든 해. 오래된 해부터 */
   years: FestivalItem[]
-  /** 효과가 없어도 우연히 증가나 감소로 판정될 수 있는 건수와 분석한 건수 */
+  /** 효과가 없어도 우연히 매출 증가나 매출 감소로 판정될 수 있는 건수와 분석한 건수 */
   chance?: { expected: number; analyzed: number }
 }
 
@@ -295,7 +295,7 @@ function categories({ detail }: Source): Question {
   if (judged.length > 0) {
     const named = (kind: string) =>
       judged.filter(({ status, lift_pct }) => statusLabel(status, lift_pct) === kind).map(({ category }) => category).join(', ')
-    const [up, down, unclear] = ['증가 추정', '감소 추정', '효과 불분명'].map(named)
+    const [up, down, unclear] = ['매출 증가', '매출 감소', '판단 보류'].map(named)
     return {
       basis: up || down ? 'known' : 'partly',
       question,

@@ -15,7 +15,7 @@
   --line: #e8e6e8;
   --bar: #d0c9c9; /* 견줄 기준: 축제 전, 다른 해 */
   --grey: #8e8586; /* 그래프의 예측선 */
-  --amber: #a85f12; /* 효과 불분명 */
+  --amber: #a85f12; /* 판단 보류 */
   color: var(--ink);
   font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   line-height: 1.6;
@@ -214,10 +214,10 @@ section { margin: 28px 0; }
 
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 14px; font-weight: 600; line-height: 1.5; background: #f1eeee; color: var(--muted); white-space: nowrap; }
 .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.badge[data-status='증가 추정'] { background: #e0f0e9; color: var(--green); }
-.badge[data-status='효과 불분명'] { background: #fcf0e0; color: #8a4b0a; }
+.badge[data-status='매출 증가'] { background: #e0f0e9; color: var(--green); }
+.badge[data-status='판단 보류'] { background: #fcf0e0; color: #8a4b0a; }
 
-.badge[data-status='감소 추정'] { background: #fae6e8; color: var(--red); }
+.badge[data-status='매출 감소'] { background: #fae6e8; color: var(--red); }
 
 .nowrap { white-space: nowrap; }
 .table-scroll { overflow-x: auto; }
@@ -235,9 +235,9 @@ thead th { padding-block: 10px; color: var(--muted); font-size: 14px; font-weigh
 .lift-bar > * { position: absolute; }
 .lift-bar s { top: 0; bottom: 0; border-left: 2px solid #b5acac; translate: -1px; }
 .lift-bar i { top: calc(50% - 9px); height: 18px; min-width: 3px; border-radius: 4px; background: var(--grey); }
-.lift-bar[data-status='증가 추정'] i { background: var(--green); }
-.lift-bar[data-status='감소 추정'] i { background: var(--red); }
-.lift-bar[data-status='효과 불분명'] i { background: #ecd3b1; }
+.lift-bar[data-status='매출 증가'] i { background: var(--green); }
+.lift-bar[data-status='매출 감소'] i { background: var(--red); }
+.lift-bar[data-status='판단 보류'] i { background: #ecd3b1; }
 
 /* ---- 첫 화면: 트리에서 축제 찾기 ---- */
 .finder-panel { position: absolute; z-index: 1; inset: 0 auto 0 0; width: clamp(340px, 31vw, 500px); padding: clamp(18px, 3.4svh, 34px) clamp(16px, 1.7vw, 28px) 20px; display: flex; flex-direction: column; gap: 18px; background: linear-gradient(165deg, #a80e24, #740014); box-shadow: 12px 0 40px rgb(40 8 0 / 0.35); }
@@ -567,7 +567,7 @@ button.open { border: 0; cursor: pointer; }
 .compare-budget i { display: block; height: 18px; min-width: 3px; border-radius: 0 5px 5px 0; background: #c9b9a4; }
 .compare-lift { grid-template-columns: 72px minmax(0, 1fr); }
 .compare-none { color: var(--muted); font-size: 15px; }
-.compare-lift[data-status='효과 불분명'] strong { color: var(--muted); font-weight: 600; }
+.compare-lift[data-status='판단 보류'] strong { color: var(--muted); font-weight: 600; }
 ol.compare-years, .compare-years { margin-top: 20px; }
 .compare-head.compare-years, .compare-years li { grid-template-columns: 90px minmax(0, 1.3fr) minmax(0, 1fr) 104px; }
 .compare-years li { min-height: 68px; }
@@ -646,8 +646,8 @@ ol.compare-years, .compare-years { margin-top: 20px; }
   .step-mine { margin: 14px 0 0; color: var(--accent-on-dark); font-size: 15px; }
   .plot-panel i { background: rgb(255 255 255 / 0.42); }
   .plot-panel i[data-tone='budget'] { background: #ffe07a; }
-  .plot-panel i[data-tone='증가 추정'] { background: #9be8bf; }
-  .plot-panel i[data-tone='감소 추정'] { background: #ff9d8f; }
+  .plot-panel i[data-tone='매출 증가'] { background: #9be8bf; }
+  .plot-panel i[data-tone='매출 감소'] { background: #ff9d8f; }
   .reference-cards { margin-top: 20px; }
   .chalk .reference-cards li { --ink: #17382b; --muted: #55665d; }
   .reference-facts { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; font-variant-numeric: tabular-nums; }

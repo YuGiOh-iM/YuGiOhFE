@@ -43,7 +43,7 @@ export function unclearLine(lift: number) {
 /** 구간이 0%에 걸치지 않는데도 불분명하면, 숫자와 판정이 어긋나 보이지 않게 까닭을 적는다. */
 export function oneSidedNote({ status, lift_low, lift_high }: Pick<ResultItem, 'status' | 'lift_low' | 'lift_high'>) {
   if (status !== '효과 불분명' || (lift_low <= 0 && lift_high >= 0)) return null
-  return `범위가 모두 ${lift_low > 0 ? '늘어난' : '줄어든'} 쪽이지만, 판정 기준은 다 넘지 못해 불분명으로 봅니다.`
+  return `범위가 모두 ${lift_low > 0 ? '늘어난' : '줄어든'} 쪽이지만, 판정 기준은 다 넘지 못해 판단을 보류했습니다.`
 }
 
 /** 비율 옆에 붙여 크기를 어떻게 읽을지 말한다. */
